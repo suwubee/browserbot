@@ -1,0 +1,11 @@
+{
+  "appName": {
+    "message": "BrowserBot ブラウザ自動化"
+  },
+  "appDesc": {
+    "message": "社内向けの軽量ブラウザ自動化拡張機能：ビジュアルな記録と編集、AI によるフロー生成とエージェント実行、実入力。データはローカルにのみ保存されます。"
+  },
+  "openPanel": {
+    "message": "BrowserBot パネルを開く"
+  }
+}

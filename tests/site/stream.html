@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>数据流测试</title>
+<style>body{font-family:sans-serif;padding:20px} pre{background:#f6f6f6;min-height:1em;white-space:pre-wrap}</style></head>
+<body>
+  <h1>数据流</h1>
+  <button id="sse">SSE（fetch POST）</button> <pre id="sseOut"></pre>
+  <button id="nd">NDJSON</button> <pre id="ndOut"></pre>
+  <button id="xsse">SSE（XHR）</button> <pre id="xsseOut"></pre>
+  <button id="es">EventSource</button> <pre id="esOut"></pre>
+  <button id="ws">WebSocket</button> <pre id="wsOut"></pre>
+  <button id="fv">持续流</button> <button id="fvCancel">页面取消读取</button> <button id="fvAbort">页面中止请求</button> <pre id="fvOut"></pre>
+  <button id="fvPipe">持续流（pipeThrough）</button> <button id="fvPipeCancel">取消</button> <pre id="fvPipeOut"></pre>
+<script>
+  // 页面自己逐块读取 / 使用这些流；网络监听期间这里的结果必须与不监听时完全一样
+  const $ = (id) => document.getElementById(id);
+  $('sse').onclick = async () => {
+    const r = await fetch('/api/sse?n=5', { method: 'POST', headers: { 'content-type': 'application/json', 'x-req': 'chat' }, body: JSON.stringify({ q: '你好' }) });
+    const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
+    let text = '', chunks = 0;
+    for (;;) { const { done, value } = await reader.read(); if (done) break; text += value; chunks++; }
+    $('sseOut').dataset.chunks = chunks;
+    $('sseOut').textContent = text;
+  };
+  $('nd').onclick = async () => { $('ndOut').textContent = await (await fetch('/api/ndjson?n=4')).text(); };
+  $('xsse').onclick = () => {
+    const x = new XMLHttpRequest();
+    x.open('GET', '/api/sse?n=3');
+    x.setRequestHeader('x-via', 'xhr');
+    x.onload = () => { $('xsseOut').textContent = x.responseText; };
+    x.send();
+  };
+  $('es').onclick = () => {
+    const got = [];
+    const e = new EventSource('/api/sse?n=4&named=1');
+    e.onmessage = (m) => got.push(m.data);
+    e.addEventListener('tick', (m) => got.push('tick:' + m.data));
+    e.onerror = () => { e.close(); $('esOut').textContent = JSON.stringify(got); };
+  };
+  function wsGo() {
+    const w = new WebSocket('ws://' + location.host + '/ws');
+    w.binaryType = 'arraybuffer';
+    const got = [];
+    w.onopen = () => { w.send('hello'); w.send(JSON.stringify({ a: 1 })); w.send(new Uint8Array([1, 2, 3])); };
+    w.onmessage = (m) => {
+      got.push(typeof m.data === 'string' ? m.data : 'bin:' + new Uint8Array(m.data).join(','));
+      if (got.length === 4) { w.close(); $('wsOut').textContent = JSON.stringify(got); }
+    };
+  }
+  $('ws').onclick = wsGo;
+  if (location.search.includes('autows')) wsGo(); // 页面加载时就建立的连接
+  let fv = null;
+  $('fv').onclick = async () => {
+    const ctl = new AbortController();
+    const r = await fetch('/api/forever', { signal: ctl.signal });
+    const reader = r.body.getReader();
+    fv = { ctl, reader };
+    let n = 0;
+    try { for (;;) { const { done } = await reader.read(); if (done) break; $('fvOut').textContent = ++n; } } catch (e) { $('fvOut').dataset.err = e.name; }
+  };
+  $('fvCancel').onclick = () => fv.reader.cancel();
+  $('fvAbort').onclick = () => fv.ctl.abort();
+  // 常见写法：pipeThrough(TextDecoderStream) 后读取，取消时取消的是解码后的流（会传回源头并释放源头的锁）
+  let fvp = null;
+  $('fvPipe').onclick = async () => {
+    const r = await fetch('/api/forever?pipe=1');
+    fvp = r.body.pipeThrough(new TextDecoderStream()).getReader();
+    let n = 0;
+    for (;;) { const { done } = await fvp.read(); if (done) break; $('fvPipeOut').textContent = ++n; }
+  };
+  $('fvPipeCancel').onclick = () => fvp.cancel();
+  // 页面的 message 监听：网络挂钩不应发出任何 postMessage
+  window.__msgEvents = 0;
+  addEventListener('message', () => { window.__msgEvents++; });
+</script>
+</body></html>

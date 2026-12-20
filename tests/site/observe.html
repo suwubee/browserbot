@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>页面观测</title>
+<style>
+  body { margin: 0; height: 780px; font: 14px -apple-system, system-ui, sans-serif; }
+  button, input[type=text], label { position: absolute; box-sizing: border-box; }
+  button { width: 140px; height: 44px; }
+  input[type=text] { width: 260px; height: 34px; }
+  button:hover { outline: 2px solid #2f6feb; }
+  #hoverOut { position: absolute; left: 60px; top: 640px; }
+</style>
+</head>
+<body>
+  <!-- 元素彼此离得远，轨迹才有得看 -->
+  <button id="a" style="left:60px;top:60px"><span>按钮 A</span></button>
+  <button id="b" style="left:1040px;top:120px"><span>按钮 B</span></button>
+  <button id="c" style="left:520px;top:560px"><span>按钮 C</span></button>
+  <button id="d" style="left:1000px;top:600px" onmouseenter="document.getElementById('hoverOut').textContent='hovered'">悬停区</button>
+  <input type="text" id="name" style="left:60px;top:300px" placeholder="姓名">
+  <input type="text" id="mail" style="left:620px;top:360px" placeholder="邮箱">
+  <label style="left:300px;top:180px"><input type="checkbox" id="ok"> 同意</label>
+  <div id="hoverOut"></div>
+<script>
+  // 只记录网页脚本本来就能拿到的东西：事件字段、环境、页面函数。读取方式与普通网页相同。
+  const log = [];
+  window.__log = log;
+  const TYPES = ['pointerover', 'pointerout', 'mouseover', 'mouseout', 'pointermove', 'mousemove', 'pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'dblclick', 'contextmenu', 'auxclick', 'keydown', 'keypress', 'keyup', 'input', 'change', 'wheel'];
+  for (const type of TYPES) {
+    window.addEventListener(type, (e) => {
+      const t = e.target && e.target.nodeType === 1 ? e.target : null;
+      const r = t ? t.getBoundingClientRect() : null;
+      log.push({
+        type, t: performance.now(), trusted: e.isTrusted, x: e.clientX, y: e.clientY, sx: e.screenX, sy: e.screenY,
+        mx: e.movementX, my: e.movementY, target: t ? t.id || t.tagName : null, key: e.key, button: e.button, buttons: e.buttons, detail: e.detail,
+        pointerType: e.pointerType, pressure: e.pressure, caps: e.sourceCapabilities != null,
+        hover: t ? t.matches(':hover') : null, focus: document.hasFocus(), vis: document.visibilityState,
+        rect: r ? { x: r.left, y: r.top, w: r.width, h: r.height } : null,
+      });
+    }, { capture: true, passive: true });
+  }
+  window.__resizes = [];
+  window.addEventListener('resize', () => window.__resizes.push(innerHeight));
+  window.__h0 = innerHeight;
+
+  // 调试连接调用过 Runtime.enable 时，控制台会读取错误对象的 stack，这里能看到
+  window.__runtimeEnabled = false;
+  setInterval(() => {
+    const probe = new Error();
+    Object.defineProperty(probe, 'stack', { get() { window.__runtimeEnabled = true; return ''; } });
+    console.debug(probe);
+  }, 250);
+
+  // 页面的 fetch 是否被替换：用新 iframe 里没被动过的 toString 来看
+  window.__fetchLooksNative = () => {
+    const f = document.createElement('iframe');
+    f.style.display = 'none';
+    document.body.append(f);
+    const out = {
+      sameRealm: Function.prototype.toString.call(window.fetch).includes('[native code]'),
+      freshRealm: f.contentWindow.Function.prototype.toString.call(window.fetch).includes('[native code]'),
+    };
+    f.remove();
+    return out;
+  };
+
+  // 页面里能不能看到插件留下的元素或属性
+  window.__traces = () => ({ overlay: !!document.querySelector('bb-overlay'), attrs: !!document.querySelector('[data-bb-ui],[data-bb-upload]') });
+</script>
+</body>
+</html>

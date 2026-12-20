@@ -1,0 +1,11 @@
+{
+  "appName": {
+    "message": "BrowserBot 浏览器自动化"
+  },
+  "appDesc": {
+    "message": "轻量浏览器自动化插件：可视化录制编辑、AI 生成与代理执行、真实输入，数据只存本地。"
+  },
+  "openPanel": {
+    "message": "打开 BrowserBot 面板"
+  }
+}

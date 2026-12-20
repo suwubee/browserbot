@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>表单测试</title>
+<style>
+  body { font-family: -apple-system, sans-serif; padding: 20px; height: 2200px; }
+  form > * { display: block; margin: 6px 0; }
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 24px; }
+  #far { position: absolute; top: 1700px; left: 40px; }
+  #editor { border: 1px solid #999; min-height: 30px; width: 300px; }
+</style></head>
+<body>
+  <h1>登录</h1>
+  <form id="login">
+    <label for="username">用户名</label>
+    <input id="username" name="username" placeholder="请输入用户名">
+    <label>密码 <input type="password" name="password"></label>
+    <select name="city"><option value="">请选择</option><option value="bj">北京</option><option value="sh">上海</option></select>
+    <label><input type="checkbox" name="agree"> 同意协议</label>
+    <button type="submit" class="btn primary" data-testid="submit">提交</button>
+  </form>
+  <div id="out"></div>
+  <p>受控输入：<input id="ctrl" placeholder="受控输入"> 状态：<span id="ctrlState"></span></p>
+  <button id="later-btn" style="display:none">稍后出现</button>
+  <button id="covered">被遮挡的按钮</button>
+  <button id="confirm-btn">确认框</button>
+  <button id="dbl">双击我</button>
+  <div contenteditable="true" id="editor"></div>
+  <ul class="menu"><li><a href="#a">菜单A</a></li><li><a href="#b">菜单B</a></li></ul>
+  <button id="far">很远的按钮</button>
+  <div class="overlay" id="ov">加载中…</div>
+<script>
+  const log = [];
+  window.__log = log;
+  function out(s) { document.getElementById('out').textContent = s; log.push(s); }
+  document.addEventListener('click', (e) => { window.__lastClickTrusted = e.isTrusted; }, true);
+  document.addEventListener('keydown', (e) => { window.__lastKeyTrusted = e.isTrusted; window.__keys = (window.__keys || '') + e.key + ','; }, true);
+  document.addEventListener('mousemove', (e) => { window.__moves = (window.__moves || 0) + 1; }, true);
+  document.getElementById('login').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const f = e.target;
+    out(`submitted:${f.username.value}|${f.password.value}|${f.city.value}|${f.agree.checked}|trusted=${window.__lastClickTrusted}`);
+  });
+  const c = document.getElementById('ctrl');
+  c.addEventListener('input', () => { document.getElementById('ctrlState').textContent = c.value; });
+  document.getElementById('later-btn').onclick = (e) => out('later clicked:' + e.isTrusted);
+  document.getElementById('covered').onclick = (e) => out('covered clicked:' + e.isTrusted);
+  document.getElementById('confirm-btn').onclick = () => out('confirm:' + confirm('确定吗？'));
+  document.getElementById('dbl').ondblclick = (e) => out('dbl:' + e.isTrusted);
+  document.getElementById('far').onclick = (e) => out('far clicked:' + e.isTrusted + ':' + Math.round(scrollY));
+  setTimeout(() => { document.getElementById('later-btn').style.display = ''; }, 1500);
+  setTimeout(() => { document.getElementById('ov').remove(); }, 800);
+</script>
+</body></html>

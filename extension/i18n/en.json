@@ -1,0 +1,1314 @@
+{
+  "bg": {
+    "restrictedPage": "Cannot run on this page (chrome:// and other restricted pages): ",
+    "tabBusy": "A flow is already running in this tab. Stop it first or use another tab.",
+    "alreadyRecording": "Already recording",
+    "recNeedWebTab": "Start recording on a web page tab first",
+    "flowNotFound": "Flow not found",
+    "noCheckpoint": "There is no checkpoint to resume from",
+    "checkpointStale": "The flow was changed after it stopped, so it cannot resume from the old checkpoint. Clear the checkpoint and run it again.",
+    "adhocName": "Ad-hoc steps",
+    "cannotDetachRunning": "A flow is running; cannot detach now",
+    "aiNotConfigured": "AI is not configured",
+    "agentName": "AI agent",
+    "segPending": "To be compiled: open the matching page and click \"AI explore & compile\" to generate concrete steps",
+    "newWorkflow": "New workflow",
+    "segNotFound": "Segment not found",
+    "exploreFailed": "AI exploration failed: ",
+    "updatedSuffix": " (updated)",
+    "verifyNoItems": "No matching list items on the current page; self-check skipped",
+    "snapshotFailed": "Could not get the page snapshot; continuing without it: ",
+    "unknownMethod": "Unknown method {method}",
+    "debuggerCanceled": "The debugger connection was canceled by the user (clicked \"Cancel\" on the banner); the remaining steps will use the DOM engine",
+    "schedError": "Scheduled run failed: ",
+    "pageNoResponse": "The page did not respond",
+    "schedDone": "Scheduled run \"{name}\" finished",
+    "schedFailed": "Scheduled run \"{name}\" failed: {err}",
+    "menuOpenEditor": "BrowserBot: open the editor in a tab",
+    "menuDevApi": "BrowserBot: developer API & MCP setup",
+    "bridgeFileFailed": "Could not save the bridge file: {err}",
+    "bridgeFileTimeout": "Saving the bridge file timed out. If Chrome warned that the file may be harmful, choose Keep in the downloads list and try again.",
+    "bridgeFileMissing": "This BrowserBot package doesn't include {file}. Use the package for your system (its name ends in -mac.zip, -win.zip or -linux.zip). If it is the right package, your antivirus may have quarantined the file: restore it, then reload the extension.",
+    "bridgeFileBlocked": "The download was blocked ({err}): Chrome or your security software stopped this program. You can allow it under Windows Security → Protection history, then download again.",
+    "bridgeFileCanceled": "The download was canceled (Discard was chosen in Chrome's prompt, or the download was canceled)."
+  },
+  "rec": {
+    "openStart": "Open the start page",
+    "switchTab": "Switch to tab",
+    "backForward": "Browser back / forward",
+    "segStart": "Segment start page",
+    "pwParam": "Password (not recorded; entered when the flow runs)"
+  },
+  "content": {
+    "pickHint": "🎯 Click the element to select (Esc to cancel)",
+    "pwMasked": "Password not recorded: you'll be asked for \"password\" when the flow runs",
+    "notFound": "Element not found: {target}",
+    "notSelect": "The target of select must be a <select>",
+    "noOption": "The dropdown has no option \"{value}\"; available: {options}",
+    "badScroll": "Invalid scroll value \"{value}\"",
+    "notTable": "The target is not a table",
+    "notFileInput": "The target of upload must be an <input type=file>",
+    "unknownAction": "Unknown action {action}",
+    "unknownOp": "Unknown operation {op}",
+    "fileMasked": "The full file path is not available while recording: you are asked for file at run time"
+  },
+  "cdp": {
+    "noTarget": "No debug target found for this tab",
+    "attachFailed": "Cannot attach to the tab (CDP): {err}",
+    "inputTimeout": "The page did not respond to input events (the tab may be in the background or suspended)",
+    "detached": "The debugger connection was closed",
+    "badKey": "Unsupported key \"{key}\"",
+    "scriptError": "Page script error: ",
+    "noFileInput": "File input not found"
+  },
+  "common": {
+    "unknownError": "Unknown error",
+    "listSep": "; ",
+    "enumSep": ", ",
+    "segment": "segment",
+    "flow": "flow",
+    "colon": ": ",
+    "minutes": "{n} min",
+    "seconds": "{n} s",
+    "segmentCap": "Segment",
+    "workflowCap": "Workflow",
+    "flowCap": "Flow",
+    "copied": "Copied",
+    "comma": ", ",
+    "cancel": "Cancel",
+    "ok": "OK",
+    "delete": "Delete"
+  },
+  "net": {
+    "listenStopped": "Listening has stopped",
+    "notListening": "Not listening yet; run listen first",
+    "packetTimeout": "Timed out waiting for a packet ({ms} ms)",
+    "listenCdp": "Listening to network (CDP): {target}",
+    "all": "all",
+    "listenHook": "Listening to network (page hook, page not attached): {target}",
+    "gotPacket": "Got packet {label}",
+    "gotPackets": "Got {n} packets",
+    "lastPacket": "; last: {label}",
+    "packetCount": ": needed {want}, received {got}",
+    "wsSend": "sent",
+    "wsRecv": "received",
+    "sseMsg": "SSE message"
+  },
+  "bridge": {
+    "localOnly": "For security, the bridge can only connect to a local address",
+    "connectFailed": "Connection failed (is the bridge server running?)",
+    "closed": "The bridge connection was closed",
+    "badToken": "Incorrect token",
+    "notConnected": "The local bridge is not connected (Settings → Local bridge)",
+    "reqTimeout": "Bridge request {method} timed out",
+    "serviceFailed": "The local service did not start",
+    "portBusyBridge": "Port {port} is in use by another BrowserBot local service (v{version}, process {pid}). Its token differs from this computer's, so the extension can't connect to it. Run {kill} in a terminal to stop it, then click \"Check\" (or wait a moment) to connect.",
+    "portBusyPath": "Program: {path}",
+    "portBusyOther": "Port {port} is in use by another program: in the local bridge's advanced settings, change the address to another port (for example ws://127.0.0.1:17320/ext) and save."
+  },
+  "util": {
+    "dataUrl": "[{head}… {n} bytes]",
+    "array": "[array, {n} items] {sample}"
+  },
+  "expr": {
+    "unclosedString": "Unterminated string",
+    "badChar": "Unrecognized character \"{c}\"",
+    "badMember": "Invalid member name",
+    "incomplete": "Incomplete expression",
+    "badKey": "Invalid object key",
+    "unexpected": "Unexpected \"{tok}\"",
+    "extra": "Unexpected trailing \"{tok}\"",
+    "forbiddenProp": "Access to property {prop} is not allowed",
+    "unknownFn": "Unknown function {fn}()",
+    "methodNotAllowed": "Calling method .{name}() is not allowed",
+    "methodTarget": ".{name}() only works on strings, numbers and arrays",
+    "notMethod": ".{name} is not a method",
+    "badCall": "Unsupported call",
+    "cannotEval": "Cannot evaluate",
+    "expected": "Expected \"{want}\" but got {got}",
+    "end": "end of input"
+  },
+  "loc": {
+    "badCond": "Cannot parse condition \"{cond}\"",
+    "empty": "The locator is empty",
+    "relFirst": "{dir} must follow another locator, e.g. text=Username >> next",
+    "crossFrame": "Cannot chain into a cross-origin iframe; put a URL fragment of that iframe in the step's opts.frame instead"
+  },
+  "run": {
+    "stopped": "Stopped",
+    "runTimeoutStopped": "The whole flow ran longer than {time}; stopped",
+    "runTimeout": "The flow ran longer than {time} (maximum flow run time)",
+    "breakpoint": "Breakpoint: step {n}",
+    "stepAborted": "This step was aborted after timing out",
+    "flowHasErrors": "Flow \"{name}\" has errors: ",
+    "stepError": "Step {n}: {msg}",
+    "breakOutside": "break/continue is not inside a loop",
+    "whileMax": "while reached the maximum of {max} iterations; exited",
+    "stepTimeout": "Exceeded the maximum step time of {time}; aborted (adjust it in the step's opts.stepTimeout or in Settings)",
+    "retry": "Step {n} failed, retry {attempt}/{retry}: {err}",
+    "stepFailed": "Step {n} {cmd} {status}: {err}",
+    "failedSkipped": "failed (skipped)",
+    "failed": "failed",
+    "notImplemented": "Command not implemented: {cmd}",
+    "cdpNeededFailed": "Could not attach CDP, so this step cannot run",
+    "cdpNeededDom": "This step needs CDP (network listening / upload / drag / init script, etc.), but the engine is \"DOM events\". Switch to \"Smart\" or \"Real input (CDP)\".",
+    "nativeNotEnabled": "OS-level input takes over the real mouse and keyboard, so it only works after you choose \"OS-level input\" as the engine in Settings",
+    "nativeBusy": "Another flow is using OS-level input: the real mouse and keyboard can only serve one flow at a time",
+    "nativeBusyBy": "OS-level input is in use by a flow of {name}: the real mouse and keyboard can only serve one flow at a time",
+    "nativeStart": "OS-level input: do not touch the mouse or keyboard while this runs; moving the mouse stops the flow",
+    "nativeNoPointer": "The page is not receiving real mouse events, so nothing was clicked: another window may be covering the browser",
+    "native_unsupported": "OS-level input is not available on this system yet (macOS, Windows, and Linux with X11 only)",
+    "native_denied": "The system has not authorized sending mouse and keyboard events: turn on the Accessibility permission as shown in Settings",
+    "native_not_front": "Stopped because the browser window is not in front: OS-level input never operates other programs",
+    "native_user_moved": "Stopped OS-level input because you moved the mouse",
+    "nativeNoBridge": "OS-level input needs the local service: turn on \"Local bridge\" in Settings",
+    "nativeOldService": "The local service is too old for OS-level input: update it in Settings",
+    "nativeNoFocus": "Nothing was typed because the page does not have keyboard focus: click the page first",
+    "nativeIme": "The input method took the keystrokes, so they were cancelled and the text was pasted instead (switching to an English input method avoids this)",
+    "cdpTemp": "This step needs CDP, so the page was attached temporarily (if Chrome was not started with the silent flag, a debugging banner appears at the top)",
+    "cdpFailed": "CDP attach failed: {err}",
+    "cdpFallbackDom": "CDP attach failed; this run will use the DOM engine instead: {err}",
+    "infobarDetected": "The browser showed its debugging bar. Restart the browser in silent mode to remove it: see the notice in the panel, or \"Restart browser silently\" in Settings.",
+    "noIframe": "iframe not found: {frame}",
+    "pageTimeout30": "The page did not respond for 30 seconds (it may be frozen or still loading)",
+    "pageNoResponseNav": "The page did not respond (it may be navigating)",
+    "cannotInject": "Cannot run scripts on this page (restricted pages such as chrome:// and the Web Store are not supported): {err}",
+    "noTarget": "Missing locator (target)",
+    "usedAlt": "The main locator did not match; used the fallback locator: {loc}",
+    "healFailed": "AI self-healing failed: {err}",
+    "whyDisabled": "element is disabled",
+    "whyHidden": "element exists but is not visible",
+    "whyNotFound": "not found",
+    "waitElTimeout": "Timed out waiting for the element after {ms} ms ({why}): {target}",
+    "healed": "AI self-healing: {from} → {to} ({reason})",
+    "noIframeTop": "iframe not found in the top-level page: {frame}",
+    "tabClosed": "The tab was closed",
+    "pageLoadSlow": "The page took longer than {ms} ms to load; continuing",
+    "noNavAfterClick": "No navigation happened after the click",
+    "tabNotFound": "Tab not found: {key}",
+    "noPrevTab": "There is no tab to go back to",
+    "waitUrlTimeout": "Timed out waiting for the URL to match {pattern} (current: {url})",
+    "elGone": "The element disappeared before the click",
+    "obscured": "The element is covered by {by}; using a DOM click instead",
+    "domTypeFailed": "DOM input did not take effect (field value is \"{value}\"); switching to real keyboard input",
+    "selected": "Selected \"{option}\"",
+    "checkNoChange": "The state did not change after {action}",
+    "checkAction": "checking",
+    "uncheckAction": "unchecking",
+    "filesSelected": "Selected {n} file(s)",
+    "waitStateTimeout": "Timed out waiting for element \"{target}\" to become {state}",
+    "assertText": "Assertion failed: element text \"{text}\" does not contain \"{want}\"",
+    "assertExpr": "Assertion failed: {expr}",
+    "scraped": "Scraped {n} rows; {name} now has {total}",
+    "emptyFields": "Scraped fields {fields} are empty in most rows; check their locators",
+    "setNeedsName": "set needs a variable name (target)",
+    "cspFallback": "The page's security policy blocks scripts; running via CDP instead",
+    "varEmpty": "Variable {name} is empty",
+    "callTooDeep": "call is nested too deeply",
+    "flowNotFound": "Flow not found: {name}",
+    "callStart": "▶ Calling {kind} \"{name}\"",
+    "callOutput": "◀ {kind} \"{name}\" output: {value}",
+    "callFailed": "{kind} \"{name}\" failed: {err}",
+    "openSegStart": "Opening the segment start page {url}",
+    "notSegStart": "The current page is not the segment start page ({url}); continuing",
+    "aiNotConfigured": "AI is not configured; set up a model service in Settings first",
+    "aiExtracted": "AI extracted {name} = {value}",
+    "requestFailed": "Request failed: ",
+    "noResult": "the page returned no result",
+    "notJson": "The response is not JSON (HTTP {status})",
+    "requestDone": "{method} {url} → {status}, {name}.body = {body}",
+    "saveVarNeedsName": "saveVar needs a name (target)",
+    "savedVar": "Saved {name} = {value}",
+    "loadVarNeedsName": "loadVar needs a name (target)",
+    "loadedVar": "Loaded {key} → {name} = {value}",
+    "appendNeedsName": "appendData needs a dataset name (target)",
+    "appended": "Dataset \"{name}\": appended {n} row(s), {total} in total",
+    "notified": "Notification: {title} {body}",
+    "cookies": "Read {n} cookie(s) → {name}",
+    "downloadFailed": "Download failed: {err}",
+    "downloadTimeout": "Download timed out ({ms} ms)",
+    "downloadAmbiguous": "Can't tell which flow downloaded \"{file}\" (several flows are downloading from the same site): stopping here rather than taking the wrong file. Let them download one after another",
+    "noHref": "The element has no href / src to download",
+    "downloaded": "Downloaded: {file}",
+    "noNewDownload": "No new download within {ms} ms",
+    "downloadDone": "Download finished: {file}",
+    "waitUserDefault": "Finish the task on the page, then click \"Continue\"",
+    "waitUser": "⏸ Waiting for you: {msg}{max}",
+    "waitUserMax": " (up to {time})",
+    "waitUserTimeout": "Waited for you longer than {time}; timed out",
+    "initJsDone": "Init script registered (applies to the following pages in this run)",
+    "aiClickRetryShot": "Could not find \"{desc}\" in the text snapshot; trying again with a screenshot",
+    "aiClickNotFound": "AI could not find \"{desc}\"{reason}",
+    "aiLocated": "AI located \"{desc}\" → {loc}",
+    "agentCannot": "The AI agent cannot run {cmd}",
+    "exportedN": "Exported {n} rows to {file}",
+    "exported": "Exported to {file}",
+    "varMissing": "Variable \"{name}\" has no value: fill it in under \"Run parameters\" before running, or set it as a flow variable; when running through the API / MCP, pass it in vars",
+    "bgHint": "This tab ran in the background. Some pages do not load content there: turn on \"Bring the tab to the front while running\" in Settings and try again."
+  },
+  "dsl": {
+    "notObject": "A flow must be a JSON object",
+    "stepsNotArray": "steps must be an array",
+    "untitled": "Untitled flow",
+    "unknownCmd": "Unknown command \"{cmd}\"",
+    "missingTarget": "{cmd} is missing target",
+    "midOutsideIf": "{cmd} must be inside an if block",
+    "extraEnd": "Unexpected end",
+    "loopOnly": "{cmd} must be inside a loop",
+    "missingEnd": "{cmd} is missing its end"
+  },
+  "ai": {
+    "usageIn": "input {n}",
+    "usageCache": "cache hit {n}{write}",
+    "usageWrite": " / written {n}",
+    "usageOut": "output {n}",
+    "notConfigured": "AI is not configured: enter the model service URL, model name and API key in Settings",
+    "timeout": "{api} did not respond within {s} s; timed out",
+    "httpError": "{api} error {status}: {msg}",
+    "refused": "The model refused the request",
+    "reasonSuffix": ": {reason}",
+    "truncated": "The model output was truncated (max_tokens is too small)",
+    "callFailed": "Model call failed: ",
+    "refusedColon": "The model refused the request: ",
+    "incomplete": "The model output is incomplete: ",
+    "model": "Model",
+    "badJson": "The model did not return valid JSON: ",
+    "segName": "Segment {n}",
+    "shotReasonFail": "the previous text lookup failed or the model asked for a screenshot",
+    "shotReasonFew": "the page has very few interactive elements",
+    "withShot": "🤖 Attaching a screenshot ({reason})",
+    "noVision": "🤖 This model does not support images; using text snapshots only from now on",
+    "round": "🤖 Round {n}: {thought} ({usage})",
+    "result": "🤖 Result: {result}",
+    "total": "🤖 Agent total: {usage}",
+    "actionFailed": "🤖 Action failed: {action}: {err}",
+    "maxSteps": "🤖 Reached the step limit of {max}; the agent stopped ({usage})"
+  },
+  "ex": {
+    "amazonSearch": {
+      "name": "Demo: Amazon search results scraper",
+      "desc": "Searches Amazon by keyword, scrapes ASIN, title, price, rating, review count and link across pages, and exports a CSV. You will be asked to adjust the keyword and page count before running.",
+      "pPages": "Number of pages to scrape",
+      "cOpen": "Open the search results page",
+      "cLoop": "Scrape page by page",
+      "cWait": "Wait for results (if a CAPTCHA appears, solve it on the page)",
+      "cScrape": "Scrape the products on this page",
+      "cNext": "Next page",
+      "log": "Scraped ${len(items)} products in total",
+      "cExport": "Export CSV (to the Downloads folder)"
+    },
+    "common": {
+      "keyword": "Search keyword",
+      "scrolls": "How many times to scroll down to load more"
+    },
+    "amazonDetail": {
+      "name": "Demo: Amazon product details & price history",
+      "desc": "Opens a product by ASIN, extracts title, price, rating, review count and availability, and appends them to the \"Amazon price history\" dataset; combine with scheduled runs to monitor prices. You will be asked to adjust the ASIN before running.",
+      "pAsin": "Product ASIN (the 10-character code after /dp/ in the product link)",
+      "cOpen": "Open the product page",
+      "dataset": "Amazon price history",
+      "cAppend": "Append a record (view and export it on the Data tab)",
+      "log": "${title} · ${price} · ${rating} · ${reviews} reviews"
+    },
+    "tiktokFollowers": {
+      "name": "Demo: TikTok follower monitor",
+      "desc": "Reads the follower, following and like counts of a TikTok account and records them in the \"TikTok followers\" dataset; sends a system notification when the follower count changes. Turn on \"Scheduled run\" to monitor it regularly. You will be asked to adjust the account ID before running.",
+      "pAccount": "Account ID (the part after @ in the profile link)",
+      "cOpen": "Open the profile page",
+      "cLast": "Follower count recorded last time",
+      "dataset": "TikTok followers",
+      "notifyTitle": "TikTok followers changed",
+      "notifyBody": "@${account}: ${last} → ${followers}",
+      "cSave": "Save this result for the next comparison",
+      "log": "@${account} followers ${followersText} (last time ${last ?? \"no record\"})"
+    },
+    "tiktokSearch": {
+      "name": "Demo: TikTok video search by keyword",
+      "desc": "Searches TikTok videos by keyword and scrapes video links, authors and video IDs. TikTok shows no search results when you are signed out, so the flow pauses and asks you to sign in on the page. You will be asked to adjust the keyword before running.",
+      "cOpen": "Open the video search results",
+      "waitLogin": "TikTok shows no search results when signed out: sign in to TikTok on this page, then click \"Continue\" once you see results",
+      "cScroll": "Scroll to load more",
+      "cUnique": "Remove duplicates",
+      "log": "Keyword \"${keyword}\": found ${len(videos)} videos"
+    },
+    "githubStars": {
+      "name": "Demo: GitHub repository star monitor",
+      "desc": "Gets the exact star count from the public GitHub API (unaffected by page redesigns) and records it in the \"GitHub stars\" dataset. You will be asked to adjust the repository before running.",
+      "pRepo": "Repository (owner/name)",
+      "cApi": "Public API, exact number",
+      "cFallback": "If the API is unavailable, fall back to the \"12.6k stars\" text on the page",
+      "dataset": "GitHub stars",
+      "log": "${repo}: ${stars} stars"
+    },
+    "listen": {
+      "name": "Demo: listen to API packets (infinite scroll)",
+      "desc": "Start listening, then trigger the requests, and get the API JSON directly. In Smart mode fetch / XHR are captured through a page hook, so the page is not attached and no debugging banner appears. You can adjust the scroll count before running.",
+      "cListen": "Start listening to the API",
+      "cOpen": "The page requests page 1 of the API while loading",
+      "cWait": "Wait for the packet; the body is parsed as JSON automatically",
+      "cScroll": "Scroll to the bottom to trigger the next page",
+      "log": "Got ${len(quotes)} quotes from the API; author of the first one: ${quotes[0].author.name}"
+    },
+    "ai": {
+      "name": "Demo: AI runtime agent",
+      "desc": "Configure a model in Settings first. The AI looks at the page and completes the instruction by itself; the executed steps can be saved as a flow.",
+      "pTask": "What the AI should do",
+      "task": "Find the top-ranked story and return its title and points",
+      "log": "AI result: ${$ai}"
+    }
+  },
+  "panel": {
+    "bgRestarted": "The background restarted; please try again",
+    "groupWorkflows": "Workflows",
+    "groupSegments": "Segments",
+    "groupFlows": "Flows",
+    "newFlowName": "New flow",
+    "unsaved": "Unsaved",
+    "saved": "Saved",
+    "saveFailedShort": "Save failed",
+    "saveFailed": "Save failed: ",
+    "schedDaily": " (daily at {at})",
+    "schedEvery": " (every {n} min)",
+    "csvPrompt": "Import {n} rows and save them as variable:",
+    "csvImported": "Imported {n} rows into variable {name}; use forEach to process them row by row",
+    "csvFailed": "CSV parse failed: ",
+    "stepErr": "Step {n}: {msg}",
+    "stepCount": "{n} steps",
+    "needTarget": "Fill in a locator first",
+    "matchCount": "{n} match(es), {visible} visible: {first}",
+    "noMatch": "No matching element on the page",
+    "flowErrors": "The flow has errors: step {n} {msg}",
+    "noFlowOpen": "No flow is open: pick one above or create a new one.",
+    "resume": "Continue",
+    "pause": "Pause",
+    "stopRec": "Stop recording",
+    "recTitle": "Start recording",
+    "recChoose": "The current flow \"{name}\" already has {n} steps. Where should the recorded steps go?",
+    "recNew": "New flow",
+    "recAppend": "Add to current flow",
+    "recFlowName": "Recording {time}",
+    "recEndedN": "Recording finished: {n} steps recorded",
+    "rec": "Record",
+    "recordingHint": "Recording: work on the web page and steps are added automatically",
+    "ready": "Ready",
+    "pickingHint": "Picking: click the target element on the web page (Esc to cancel)",
+    "runningSeg": "Running · segment \"{name}\"",
+    "runningName": "Running: {name}",
+    "waitUser": "Waiting for you: {msg} (click ⏸ to continue when done)",
+    "needUser": "Your action is needed: ",
+    "paused": "Paused{at}; step through or continue",
+    "pausedAt": " (before step {n})",
+    "doneIn": "Done in {sec}s",
+    "runDone": "Run finished ({sec}s)",
+    "errorPrefix": "Error: ",
+    "sumOk": "✓ Succeeded",
+    "sumStopped": "■ Stopped",
+    "sumFailed": "✗ Failed",
+    "recording": "Recording",
+    "locFilled": "Locator filled in: ",
+    "clickAdded": "Added a click step; locator copied: ",
+    "nothingToExport": "No data to export",
+    "appliedWithIssues": "Applied, but with {n} issue(s): {msg}",
+    "applied": "Applied",
+    "jsonError": "Invalid JSON: ",
+    "copySuffix": " copy",
+    "examplesRestored": "Restored {n} demo(s): {names}",
+    "examplesAllThere": "All demo flows are present; nothing to restore",
+    "deleteConfirm": "Delete flow \"{name}\"?",
+    "imported": "Imported {n} flow(s)",
+    "importFailed": "Import failed: ",
+    "runningPrefix": "Running: ",
+    "initFailed": "Initialization failed: ",
+    "needGoal": "Fill in the goal first",
+    "segGenerating": "AI is generating steps from the segment contract…",
+    "segReplaceConfirm": "AI generated {n} steps. Replace the {old} current steps of this segment?",
+    "compileConfirm": "The AI will actually perform the task on the target tab according to the contract, then replace this segment with the recorded concrete steps. Continue?",
+    "cmdCopied": "Startup command copied",
+    "copyFailed": "Copy failed; please select the command manually",
+    "noDataset": "No dataset yet",
+    "clearDatasetConfirm": "Clear dataset \"{name}\"?",
+    "runTitle": "Run \"{name}\"",
+    "emptySteps": "No steps yet.<br>Click <b>Record</b> and work on the web page, or describe the task in one sentence on the <b>AI</b> tab,<br>or click <b>Add step</b>.",
+    "noData": "No data",
+    "first300": "Showing the first 300 of {n} rows",
+    "targetActive": "Target: the active tab",
+    "none": "(none)",
+    "segGenerated": "Generated {n} steps",
+    "compiled": "Compiled into {n} concrete steps",
+    "compiledMissing": "; note: output variables {names} are not written, add extract / scrape steps"
+  },
+  "chat": {
+    "aiFlowPrefix": "AI: ",
+    "generating": "Analyzing the page and generating the flow…",
+    "vars": "Variables: ",
+    "usage": "Usage: ",
+    "checkError": "Self-check error: ",
+    "checkOk": "✓ Test-scraped {n} rows on the current page; every field has a value",
+    "checkEmpty": "Self-check: fields {fields} returned no value",
+    "checkFixed": "; fixed {fields} against the live page",
+    "checkStill": "; still empty: {fields}, please check them manually",
+    "load": "Load into editor",
+    "append": "Append to the current flow",
+    "saveNew": "Save as new flow",
+    "loadRun": "Load and run",
+    "agentStarted": "Agent started, observing the page…",
+    "agentDone": "✅ Done",
+    "agentRecorded": "Ran {n} actions (converted to stable locators). Save them as a flow to replay later without AI:",
+    "saveAsNew": "Save as a new flow",
+    "planning": "Breaking down the task…",
+    "planSegments": "Segments ({n}): each is saved separately and can be run and reused on its own",
+    "planStepsReady": "({n} steps generated)",
+    "planStepsPending": "(to be generated on the matching page)",
+    "planWorkflow": "Workflow:",
+    "planCreate": "Create the workflow and segments",
+    "planCreated": "Created workflow \"{name}\" and {n} segments",
+    "planPendingSegs": "; {n} segments still need compiling (open the segment → AI explore & compile)",
+    "saveAsSegment": "Save as segment",
+    "saveAsSegmentTitle": "Save as a segment that workflows can call; the variables it writes become its outputs",
+    "savedSegment": "Saved as segment \"{name}\"; outputs: {outputs}"
+  },
+  "bridgeUi": {
+    "waiting": "Not connected: waiting for the local service",
+    "disabled": "Disabled",
+    "connecting": "Connecting…",
+    "error": "Error: ",
+    "connectedTo": "Connected to the local service ✓ (v{version})",
+    "notInstalled": "Local service not installed: install it once as shown below",
+    "forbidden": "The local service was installed for a different extension ID (did the extension folder change?): reinstall it as shown below",
+    "starting": "Starting the local service…",
+    "replaced": "Another Chrome (or another profile) is using the local service. This one stays disconnected so the two don't keep kicking each other off, and reconnects automatically when the other disconnects. To use this one instead, click \"Check\".",
+    "serviceError": "Local service error: {err}"
+  },
+  "settingsUi": {
+    "testing": "Testing…",
+    "testOk": "✓ Connected ({api} · {model})",
+    "cacheTesting": "Checking (sending the same request twice)…",
+    "cacheHit": "✓ Caching works ({api}): second request input {input} tokens, cache hit {hit}",
+    "cacheMiss": "✗ No cache hit ({api}): {reason}; the first request wrote {write}, the second hit 0",
+    "cacheMaybeUnsupported": "the model / gateway may not support prompt caching, or the cache is not active yet",
+    "cacheDisabled": "prompt caching is disabled"
+  },
+  "chart": {
+    "if": "If ",
+    "else": "Else",
+    "elseIf": "Else if ",
+    "forEach": "↻ For each item of {list} ({item})",
+    "repeat": "↻ Repeat {n} times",
+    "while": "↻ Loop while {cond}",
+    "yes": "Yes",
+    "segPrefix": "Segment ",
+    "mermaidCopied": "Mermaid flowchart code copied",
+    "branch": "Condition",
+    "noOp": "(no action)",
+    "callTitle": "{kind} \"{name}\"",
+    "open": "Open",
+    "notFound": "(not found)",
+    "inputs": "Inputs: ",
+    "outputs": "Outputs: ",
+    "storeIn": "stored in ",
+    "start": "Start",
+    "end": "End",
+    "noSteps": "(no steps yet)",
+    "expand": "Expand segment steps",
+    "copyMermaid": "Copy Mermaid",
+    "organize": "Chain / organize"
+  },
+  "step": {
+    "dragHint": "Drag to reorder; double-click to toggle a breakpoint",
+    "pick": "Pick an element on the page",
+    "find": "Highlight matches on the page",
+    "more": "More options",
+    "healedWith": "Used a fallback / AI locator: ",
+    "adopt": "Adopt",
+    "comment": "Comment",
+    "commentPh": "What this step does",
+    "opts": "Options opts (JSON)",
+    "optsAvail": "Available: ",
+    "optsCommon": "Common: timeout (wait for element) / stepTimeout (max time for this step) / optional / retry / index / frame / engine",
+    "alts": "Fallback locators (one per line, tried in order when the main locator fails)",
+    "disable": "Disable",
+    "bp": "Breakpoint",
+    "runOne": "Run this step",
+    "runFrom": "Run from here",
+    "up": "Move up",
+    "down": "Move down",
+    "insert": "Insert below",
+    "dup": "Duplicate",
+    "del": "Delete"
+  },
+  "contract": {
+    "in": "in",
+    "out": "out",
+    "title": "Type & contract",
+    "kind": "Type",
+    "kindFlow": "Regular flow",
+    "kindSegment": "Segment (runs on its own or is called by workflows)",
+    "kindWorkflow": "Workflow (chains several segments)",
+    "goal": "Goal (used when AI generates / compiles the segment)",
+    "goalPh": "e.g. scrape the title, price and link of every product on the listing page",
+    "startUrl": "Start page (optional; opened automatically when the current page does not match)",
+    "params": "Input parameters (one per line: name = default # description)",
+    "paramsPh": "keyword = headphones # search keyword",
+    "outputs": "Output variables (one per line: name # description)",
+    "outputsPh": "items # array of products",
+    "genTitle": "Generate concrete steps from the current page structure and the segment contract",
+    "gen": "AI generate steps (current page)",
+    "compileTitle": "The AI performs the contract once on the current page, records and parameterizes the actions, and replaces the segment steps",
+    "compile": "AI explore & compile",
+    "hint": "A segment that declares inputs / outputs runs in its own scope: workflows call it with <code>call</code>, pass arguments in <code>opts.args</code> and receive the output in <code>value</code>."
+  },
+  "ckpt": {
+    "loop": ", loop iteration {n}",
+    "stopped": "The last run was stopped at step {n}{loop} ({when})",
+    "interrupted": "The last run was interrupted at step {n}{loop} ({when})",
+    "resume": "Resume from checkpoint",
+    "clear": "Clear"
+  },
+  "settings": {
+    "langAuto": "Automatic (follow the browser)",
+    "general": "General",
+    "lang": "Language",
+    "exec": "Execution",
+    "engine": "Default engine",
+    "engineAuto": "Smart: mainly DOM events, attaches only when necessary (no banner by default, recommended)",
+    "engineCdp": "Real input CDP (built into the extension; use with the silent startup flag)",
+    "engineRemote": "Remote CDP (no banner; needs the bridge and a debugging port)",
+    "engineDom": "DOM events (no banner, isTrusted=false)",
+    "engineNative": "OS-level input (real mouse and keyboard, isTrusted=true, no banner; takes over the mouse while running, needs the local bridge)",
+    "nativeNeedBridge": "OS-level input is sent by the local service: turn on \"Local bridge\" below.",
+    "nativeNeedUpdate": "The local service is too old for OS-level input: update it below.",
+    "nativeUnsupported": "OS-level input is not available on this system yet (macOS, Windows, and Linux with X11 only).",
+    "nativeNeedTrust": "Not authorized yet: click the button, then turn on the switch in Privacy & Security → Accessibility. This page checks automatically.",
+    "nativeReady": "Ready. Running takes over the real mouse and keyboard; moving the mouse stops the flow.",
+    "nativeTrustBtn": "Open Accessibility settings",
+    "human": "Human-like input (mouse paths with jitter, random click points, typing character by character, varying pauses between actions)",
+    "humanPace": "Pace of human-like input",
+    "paceFast": "Fast",
+    "paceNormal": "Normal",
+    "paceSlow": "Slow",
+    "timeout": "Element wait timeout (ms)",
+    "pageLoadTimeout": "Page load timeout (ms)",
+    "stepTimeout": "Maximum time per step (ms, 0 = unlimited; override per step with opts.stepTimeout)",
+    "runTimeout": "Maximum time for the whole flow (ms, 0 = unlimited)",
+    "waitUserTimeout": "Maximum time to wait for you (ms, 0 = unlimited)",
+    "stepDelay": "Extra delay between steps (ms)",
+    "dialog": "Dialogs",
+    "dialogAccept": "Accept automatically",
+    "dialogDismiss": "Dismiss automatically",
+    "dialogIgnore": "Leave them",
+    "onError": "On error",
+    "onErrorStop": "Stop the run",
+    "onErrorContinue": "Log and continue",
+    "foreground": "Bring the tab to the front while running (by default it runs in the background and leaves your current tab alone)",
+    "keepAttached": "Keep the debugger attached after a run (less banner flicker)",
+    "aiHeal": "Let AI repair failed locators from the page",
+    "ai": "AI model",
+    "provider": "Protocol",
+    "providerAnthropic": "Anthropic Claude (Messages API)",
+    "providerOpenai": "OpenAI / compatible gateway (internal gateway / DeepSeek / Qwen / Kimi / Ollama)",
+    "openaiApi": "API style",
+    "apiResponses": "Responses (/responses, recommended by OpenAI)",
+    "apiChat": "Chat Completions (/chat/completions, works with most compatible gateways)",
+    "baseUrl": "Service URL",
+    "apiKey": "API key",
+    "apiKeyPh": "Stored only in this browser",
+    "model": "Model",
+    "effort": "Reasoning effort",
+    "effortLow": "low (fast)",
+    "temperature": "temperature (leave empty for the default; not supported by reasoning models)",
+    "vision": "Vision (screenshots)",
+    "visionFallback": "Attach a screenshot only when text recognition fails (recommended)",
+    "visionAlways": "Attach a screenshot every round",
+    "visionOff": "Off",
+    "cacheTitle": "Prompt caching",
+    "cache": "Enable prompt caching (the unchanging system prompt comes first; Claude uses cache_control, OpenAI uses prompt_cache_key)",
+    "cacheTtl": "Claude cache duration",
+    "cacheTtl5m": "5 minutes (default)",
+    "cacheTtl1h": "1 hour (higher write price; suits batch jobs with longer gaps)",
+    "openaiCacheTtl": "OpenAI cache duration",
+    "default": "Default",
+    "ttl24h": "24h · prompt_cache_retention (GPT-5.5 and earlier)",
+    "ttl30m": "30m · prompt_cache_options.ttl (GPT-5.6+)",
+    "ttl12h": "12h · prompt_cache_options.ttl (GPT-5.6+, Responses only)",
+    "explicitBreakpoint": "Explicit cache breakpoint prompt_cache_breakpoint (GPT-5.6+)",
+    "stateful": "Server-side conversation chaining for the agent with previous_response_id (store=true; the data is stored at OpenAI)",
+    "chatCacheControl": "Compatible explicit caching: mark the system block with cache_control (Qwen, etc.)",
+    "cacheKeyCompat": "Also send prompt_cache_key to compatible gateways",
+    "aiTest": "Test connection",
+    "cacheTest": "Check caching",
+    "bridgeTitle": "Local bridge (for Python scripts and MCP clients such as Claude Code)",
+    "bridgeUrl": "URL",
+    "token": "Token",
+    "tokenPh": "Filled in by the local service",
+    "bridgeStatus": "Status: ",
+    "save": "Save settings",
+    "bridgeEnable": "Enable (starts the local service automatically)",
+    "bridgeAdvanced": "Advanced: address and token (filled in automatically)"
+  },
+  "hdr": {
+    "flowSel": "Choose a flow",
+    "new": "New flow",
+    "more": "More"
+  },
+  "menu": {
+    "import": "Import (JSON / macro)",
+    "export": "Export this flow",
+    "exportAll": "Export all flows",
+    "duplicate": "Duplicate this flow",
+    "openTab": "Open the editor in a tab",
+    "devapi": "Developer API & MCP setup",
+    "examples": "Restore demo flows",
+    "delete": "Delete this flow",
+    "organize": "Chain / organize flows…"
+  },
+  "tb": {
+    "runTitle": "Run (Ctrl/⌘+Enter)",
+    "run": "Run",
+    "pauseTitle": "Pause / continue",
+    "stepTitle": "Step once",
+    "stopTitle": "Stop",
+    "recTitle": "Record actions on the page",
+    "pickTitle": "Pick an element locator from the page",
+    "engineTitle": "Smart (default): mainly DOM events; does not attach to the page and shows no debugging banner. Only steps that require CDP (upload, drag, etc.) attach temporarily; switches to real input everywhere once it detects Chrome was started with the silent flag\nReal input (CDP): the extension's built-in chrome.debugger, events are isTrusted=true; start Chrome with the silent flag to hide the debugging banner\nRemote CDP: through the local bridge and --remote-debugging-port, no banner\nDOM: synthetic events, no banner, isTrusted=false OS-level input: real mouse and keyboard events from the operating system, without attaching to the page or showing a banner. Do not touch the mouse while it runs."
+  },
+  "engine": {
+    "auto": "Smart (default)",
+    "cdp": "Real input (CDP)",
+    "remote": "Remote CDP (no banner)",
+    "native": "OS-level input",
+    "dom": "DOM events"
+  },
+  "warn": {
+    "copyCmd": "Copy command"
+  },
+  "tabs": {
+    "steps": "Steps",
+    "chart": "Flowchart",
+    "log": "Log / Data",
+    "settings": "Settings"
+  },
+  "tags": {
+    "you": "You (panel)",
+    "sched": "Scheduled: {name}",
+    "busy": "Tab {tab} \"{title}\" is being operated by {owner} (last action {ago} ago): you can look at it (snapshot, read) but not operate it. Open your own tab with browser_open_tab, or find a free one in browser_tabs; it is released automatically after {idle} min idle",
+    "busyUser": "Tab {tab} \"{title}\" was taken over by the user in the panel: you can look at it (snapshot, read) but not operate it. Open your own tab with browser_open_tab",
+    "notYours": "This tab is being operated by {owner}; you can't release it",
+    "notYourRun": "This flow was started by {owner}: you can only stop or pause flows you started",
+    "secs": "{n} s",
+    "mins": "{n} min",
+    "shotBusy": "Tab {tab} is being operated by {owner} and isn't in front: a screenshot would bring it to the front and disturb them. Use browser_snapshot to see its content",
+    "title": "Several AIs at once",
+    "hint": "When an AI operates a tab, the tab is tagged: other AIs can look at it but not operate it until it is released, sits idle too long, or is closed. Tabs an AI opens itself go in a separate window, grouped by AI.",
+    "idle": "Release after idle for (minutes)",
+    "none": "No tabs are held right now",
+    "release": "Release",
+    "idleFor": "idle {ago}",
+    "running": "running",
+    "takeOverConfirm": "This tab is being operated by {owner} (last action {ago} ago). Once you take over, they can't operate it until you release it in Settings → Several AIs at once. Take over and run?",
+    "takeOver": "Take over and run",
+    "released": "Released"
+  },
+  "steps": {
+    "flowNamePh": "Flow name",
+    "add": "Add step"
+  },
+  "vars": {
+    "title": "Flow variables",
+    "ph": "One per line: keyword = phone\npages = 3",
+    "hint": "Reference them in steps as <code>${variable}</code>; numbers, true/false and JSON are detected automatically. An imported CSV becomes an array of objects that forEach can process row by row (data-driven).",
+    "csv": "Import CSV as a variable"
+  },
+  "sched": {
+    "title": "Scheduled run",
+    "on": "Enabled",
+    "every": "Every",
+    "daily": "Daily at",
+    "minutes": "min",
+    "closeTab": "Close the tab when finished",
+    "hint": "Runs in a new tab when due. Keep the browser open and the window not minimized (real input needs a visible page)."
+  },
+  "code": {
+    "apply": "Apply changes",
+    "format": "Format",
+    "copy": "Copy",
+    "locHelp": "Locator syntax cheat sheet"
+  },
+  "aiUi": {
+    "notice": "No model service is configured yet. ",
+    "gotoSettings": "Open Settings",
+    "intro": "Describe what you want in plain language. <b>Generate flow</b>: the AI writes a reusable flow from the current page structure, and you load it into the editor after reviewing it. <b>Run directly</b>: the AI operates while watching the page; the executed steps can be saved as a flow and replayed later without AI.",
+    "inputPh": "e.g. search for \"bluetooth earbuds\" on this page, scrape the title, price and link of the products on the first 3 pages, and export a CSV",
+    "withSnapshot": "Include the current page structure",
+    "modify": "Modify the current flow",
+    "agentTitle": "The AI watches the page and acts step by step",
+    "agent": "Run directly",
+    "planTitle": "Long requirements: split into separately saved segments, then chain them with a workflow",
+    "plan": "Break into a workflow",
+    "gen": "Generate flow",
+    "organize": "Organize saved flows",
+    "organizeTitle": "Chain saved flows into a workflow in order, or let AI re-split, merge and parameterize them"
+  },
+  "log": {
+    "clear": "Clear log",
+    "runData": "Run data",
+    "dataHint": "After a run, the variables produced by extract / scrape and other steps appear here.",
+    "shotAlt": "Latest screenshot",
+    "datasets": "Persistent datasets",
+    "dsClear": "Clear",
+    "dsHint": "Records written with appendData (such as monitoring history) are kept here across runs."
+  },
+  "dev": {
+    "quickHint": "With Local bridge ticked, the extension starts the <b>local service</b> (install it once the first time), and coding tools connect to <code>http://127.0.0.1:17310/mcp</code>, the same on every OS. Paste the setup command and the reference prompt into a coding tool such as Claude Code, Cursor or Codex, and it can drive this browser directly and understand the flow JSON, commands and locator syntax. If the browser is closed, the first call opens it automatically. Setup for other tools is on the <b>Developer API</b> page.",
+    "copyPrompt": "Copy reference prompt",
+    "copyMcpCmd": "Copy Claude Code setup command",
+    "openPage": "Developer API page",
+    "previewPrompt": "Preview the reference prompt",
+    "promptMcp": "You can control the Chrome I am using on my computer through the MCP server \"browserbot\" (the BrowserBot extension). Every action runs in the real browser with my signed-in accounts, so only do what I ask.\n\n## Tools\n- browser_tabs: list tabs and get a tabId\n- browser_snapshot: read the page structure: interactive elements (with ref numbers and stable locators loc) plus the page text. Call it before acting\n- browser_run_steps: run a list of steps (JSON array); returns ok / error / vars\n- browser_screenshot: take a screenshot; use it only when the text snapshot is not enough\n- browser_list_flows / browser_get_flow / browser_save_flow / browser_run_flow: manage and run flows saved in the extension\n\n## How to work\n1. Observe with browser_snapshot first, then act in small batches with browser_run_steps; decide the next step from the returned error and vars.\n2. Prefer the loc locators from the snapshot (stable); ref:N is only valid within that snapshot.\n3. Once it works, save it with browser_save_flow (name, params, steps) so it can be replayed later with browser_run_flow without AI.\n4. When something needs me (sign-in, CAPTCHA, etc.), add a waitUser step to pause; I will click \"Continue\" in the extension when done.\n5. For API data: listen (URL fragment) first, then trigger the page request, then use waitPacket to get the parsed JSON.\n\n## Step format\n{\"cmd\": \"command\", \"target\": \"locator or URL\", \"value\": \"value\", \"opts\": {}}\nExample (keyword passed in vars):\n[\n  {\"cmd\": \"open\", \"target\": \"https://www.bing.com/search?q=${encode(keyword)}\"},\n  {\"cmd\": \"scrape\", \"target\": \"css:#b_results > li.b_algo\", \"value\": \"rows\", \"opts\": {\"fields\": {\"title\": \"css:h2 | text\", \"link\": \"css:h2 a | href\"}}},\n  {\"cmd\": \"export\", \"target\": \"rows\", \"value\": \"rows.csv\"}\n]\n\n## Common commands\n{commands}\n\n## Locator syntax\n{locators}\n\n## Variables and expressions\n{exprs}\n\nThe full command reference is in the description of the browser_run_steps tool.",
+    "promptHttp": "BrowserBot (a Chrome extension plus a local bridge) runs on my computer and exposes an HTTP API that controls the Chrome I am using (with my signed-in accounts). Use it to write scripts for the task, and only do what I ask.\n\n## How to call it\n- POST http://127.0.0.1:{port}/api/<method> with a JSON body; it returns {\"result\": ...} or {\"error\": \"...\"}\n- Header Authorization: Bearer <token>; the token is stored in ~/.browserbot/token, never commit it to a repository\n- Only local requests are accepted; requests with a web page Origin are rejected\n\n## Common methods\n- runSteps {steps, tabId?, vars?}: run a list of steps; returns {ok, error, vars}\n- snapshot {tabId?}: page structure (interactive elements + stable locators loc + page text)\n- tabs {}: list tabs\n- screenshot {tabId?, full?}: screenshot (data URL)\n- listFlows {} / getFlow {id} / saveFlow {flow} / run {flowId, vars?, wait: true}: manage and run saved flows\n- getDataset {name}: read a persistent dataset (monitoring history, etc.)\n\n## Python (standard library only: browserbot.py)\nfrom browserbot import BrowserBot\npage = BrowserBot().page()\npage.get('https://www.bing.com')\nrows = page.scrape('css:#b_results > li.b_algo', {'title': 'css:h2', 'link': 'css:h2 a | href'})\n\n## Step format\n{\"cmd\": \"command\", \"target\": \"locator or URL\", \"value\": \"value\", \"opts\": {}}\n\n## Common commands\n{commands}\n\n## Locator syntax\n{locators}\n\n## Variables and expressions\n{exprs}",
+    "downloaded": "Saved: {path}",
+    "downloadFailed": "Download failed: {err}",
+    "mcpAddress": "MCP address: ",
+    "check": "Check",
+    "enableBridge": "Enable Local bridge",
+    "installHint": "The first time, install the <b>local service</b> (once): download a program of about 7 MB and run one command in a terminal. It needs no Node or Python and is set to start at login; after that, ticking Local bridge starts it automatically, and coding tools can wake it even when the browser is closed. Chrome only lets extensions start registered local programs, so this step is up to you.",
+    "downloadService": "Download local service ({platform}, about 7 MB)",
+    "installRunUnix": "Downloaded. Open Terminal, paste and run the command below (only once); this page connects automatically when it is installed:",
+    "installRunWin": "Downloaded. Open PowerShell, paste and run the command below (only once); this page connects automatically when it is installed:",
+    "copyInstall": "Copy install command",
+    "updateHint": "The local service is older (v{version}): download it again and run the install command to update.",
+    "keepDanger": "Chrome says this program may be harmful (it does this for any program without a digital signature). Choose Keep in the prompt or in the downloads list; the install command appears here once the download finishes.",
+    "downloading": "Downloading…",
+    "openDownloads": "Open downloads",
+    "needService": "No token yet: tick Local bridge first, then install the local service as prompted",
+    "installRunMac": "Downloaded. Open Terminal, paste and run the command below (only once); this page connects automatically when it is installed. The first time, macOS asks whether Terminal may access your Downloads folder: allow it (if the command seems stuck, look for that prompt behind other windows). If you chose not to allow it, turn on Downloads Folder for Terminal in System Settings → Privacy & Security → Files and Folders, then run the command again.",
+    "macAccessEcho": "BrowserBot: installing. If macOS asks for access to your Downloads folder, allow it."
+  },
+  "footer": {
+    "tabTitle": "Target tab"
+  },
+  "params": {
+    "title": "Run parameters",
+    "hint": "Confirm or change the inputs before running, such as a keyword, product ASIN or account ID.",
+    "remember": "Save as the defaults for this flow",
+    "secretPh": "Entered each run; not saved"
+  },
+  "devapi": {
+    "exprHelp": "Variables: ${name}, ${item.title}, ${rows[0].price}; numbers, true/false and JSON are detected automatically\nExpressions: + - * / %, comparisons, && || !, a ? b : c, ??; arbitrary JS is not allowed\nWhen the value of set / if / while etc. starts with =, it is evaluated as an expression, e.g. =page + 1\nCommon functions:\n  len(x)                         length (array / object / string)\n  count(\"92.4M\")                 social / e-commerce numbers → 92400000 (supports K, M, B, 万, 亿 and commas)\n  int(x)  float(x)  num(x)  str(x)  round(x, 2)  min(a, b)  max(a, b)  abs(x)\n  trim(s)  lower(s)  upper(s)  split(s, \",\")  join(a, \",\")  replace(s, /regex/, \"replacement\")\n  contains(a, b)  test(s, /regex/)  match(s, /(\\d+)/, 1)\n  encode(s)  decode(s)           URL encode / decode\n  json(o)  parseJson(s)  csv(text)  keys(o)  pluck(rows, \"title\")  unique(a)  concat(a, b)  slice(a, 0, 10)  first(a)  last(a)\n  now()  date(\"YYYY-MM-DD HH:mm:ss\")  random(a, b)  randInt(a, b)  isEmpty(x)\nBuilt-in variables: $url (current URL), $index (loop index, from 0), $ai (AI result), $download (download result)",
+    "title": "Developer API",
+    "lead": "Call BrowserBot through <b>MCP</b>, <b>HTTP</b> or <b>Python</b> to automate the Chrome you are using (with your signed-in sessions). Copy the <b>reference prompt</b> into a coding tool such as Claude Code, Cursor or Codex, and it can call BrowserBot directly and understand the flow JSON, commands and locator syntax.",
+    "navQuick": "Quick start",
+    "navMcp": "Connect a coding tool (MCP)",
+    "navPrompts": "Reference prompts",
+    "navTools": "MCP tools",
+    "navHttp": "HTTP API & Python",
+    "navFlow": "Flow JSON",
+    "navCommands": "Command reference",
+    "navLocators": "Locator syntax",
+    "navExprs": "Variables & expressions",
+    "status": "Local bridge: ",
+    "openSettings": "Open Settings",
+    "copyFailed": "Copy failed; please select and copy it manually",
+    "step1": "<b>Enable Local bridge</b>: click the button above or tick it in the extension's Settings → Local bridge. The extension starts the local service and gets the token automatically.",
+    "step2": "<b>Install the local service the first time</b>: when the status says it is not installed, click Download local service and run the command shown once in a terminal (Terminal on macOS / Linux, PowerShell on Windows). The program is about 7 MB and needs no Node or Python.",
+    "step3": "Paste the setup command from the next section into your coding tool: the address is always <code>http://127.0.0.1:17310/mcp</code>, the same on every OS.",
+    "step4": "Paste the reference prompt and describe your task. If the browser is closed, the local service opens Chrome and wakes the extension as soon as the coding tool calls it, then runs the task.",
+    "security": "Security: the bridge only listens on 127.0.0.1, every request needs the token, and cross-site requests from web pages are rejected. Any program holding the token can fully control this browser, so keep it private; API keys are hidden when settings are read through the bridge.",
+    "mcpHint": "Coding tools connect straight to the local service's address (Streamable HTTP), which is the same on every OS, with no file paths; the token is already filled in (masked on the page, copied in full). If the service is not running, enable Local bridge or install the local service above first.",
+    "mcpClaude": "Claude Code (run in a terminal)",
+    "mcpCodex": "Codex CLI (add to ~/.codex/config.toml)",
+    "mcpVscode": "VS Code (.vscode/mcp.json)",
+    "promptsHint": "Paste it at the start of the conversation in your coding tool (or into a project instruction file such as CLAUDE.md / AGENTS.md), then describe the task. It follows the interface language.",
+    "promptMcpTab": "MCP (recommended)",
+    "promptHttpTab": "HTTP / Python scripts",
+    "toolsHint": "Coding tools drive the browser with these tools; the description of browser_run_steps already includes the full command table and locator syntax.",
+    "httpHint": "<code>POST http://127.0.0.1:PORT/api/&lt;method&gt;</code> with a JSON body and the header <code>Authorization: Bearer &lt;token&gt;</code>; it returns <code>{\"result\": …}</code> or <code>{\"error\": \"…\"}</code>. There are also <code>GET /status</code> (connection status) and <code>GET /events</code> (recent events).",
+    "agentHint": "When several AIs or scripts share the browser, give each caller a name: the header <code>X-BrowserBot-Agent: name</code> (or an <code>agent</code> field in the body). A named caller holds the tabs it operates; others can look at them but not operate them until they are released or sit idle too long. Anonymous calls hold nothing and can't operate tabs others hold. Python client: <code>BrowserBot(agent='name')</code>.",
+    "pythonTitle": "Python client (standard library only)",
+    "methodsTitle": "Methods",
+    "flowHint": "A flow is a JSON object with <code>name</code> and <code>steps</code>, plus optional <code>vars</code> (default variables), <code>kind</code> (<code>segment</code> / <code>workflow</code>), <code>params</code> / <code>outputs</code> (the input / output contract of a segment), <code>goal</code> and <code>startUrl</code>. After saving it with <code>browser_save_flow</code> or <code>saveFlow</code>, you can view, edit and replay it in the extension.",
+    "search": "Search commands or descriptions…",
+    "colName": "Name",
+    "colParams": "Parameters",
+    "colDesc": "Description",
+    "colMethod": "Method",
+    "colCommand": "Command",
+    "tool": {
+      "browser_tabs": "List the web page tabs in the browser.",
+      "browser_snapshot": "A structured snapshot of the current (or given) tab: interactive elements (ref numbers and stable locators loc) and the page text. Call it before acting on a page.",
+      "browser_run_steps": "Run a list of steps in the real browser (waits for elements automatically); returns ok / error / vars. Put listen and waitPacket in the same call.",
+      "browser_screenshot": "Take a screenshot of the tab (PNG); full captures the whole page.",
+      "browser_list_flows": "List the flows saved in the extension (id, name, step count).",
+      "browser_get_flow": "Read the full JSON of a flow (by id or name).",
+      "browser_save_flow": "Create or overwrite a flow; you can then view, edit and replay it in the extension editor. It can carry a run scope, parameters and a schedule.",
+      "browser_run_flow": "Run a saved flow, wait for it to finish and return the result variables. scope picks one tab, the tabs of matching sites, or the whole browser.",
+      "browser_open_tab": "Open a new tab marked as yours (in your own window by default); later calls without tabId use it.",
+      "browser_release_tab": "Release a tab when you're done so other AIs can operate it; it is also released after 5 idle minutes."
+    },
+    "group": {
+      "page": "Page",
+      "run": "Running",
+      "flows": "Flows",
+      "data": "Data",
+      "ai": "AI (configure a model in the extension first)",
+      "tags": "Several AIs at once"
+    },
+    "api": {
+      "tabs": "List of web page tabs.",
+      "snapshot": "Structured page snapshot (interactive elements + stable locators + text).",
+      "screenshot": "Screenshot; returns {url} (a data URL).",
+      "read": "Read element text / attributes (prop: text, html, value, href, @attribute…).",
+      "locate": "Test a locator: returns the match and visible counts and highlights them on the page.",
+      "runSteps": "Run a list of steps and wait for the end; returns {ok, status, error, vars}.",
+      "run": "Run a saved flow; with wait: true it waits and returns the result, with resume: true it continues from the checkpoint.",
+      "stop": "Stop a run (all: true stops every run).",
+      "pause": "Pause a run.",
+      "resume": "Continue a run (also continues after waitUser).",
+      "state": "Extension state: running flows, recording and bridge status.",
+      "listFlows": "List flows.",
+      "getFlow": "Read a flow as JSON.",
+      "saveFlow": "Create or overwrite a flow.",
+      "deleteFlow": "Delete a flow.",
+      "importFlows": "Import flows (JSON or macro files).",
+      "exportFlows": "Export flows.",
+      "listDatasets": "List persistent datasets.",
+      "getDataset": "Read all rows of a dataset.",
+      "clearDataset": "Clear a dataset.",
+      "listVars": "List persistent variables (values saved with saveVar).",
+      "deleteVar": "Delete a persistent variable.",
+      "history": "Recent run history.",
+      "aiGenerate": "Generate a flow with AI from a task (and the current page structure), self-checking scrape steps on the page.",
+      "aiAgent": "An AI agent completes the goal directly on the page; returns the result and replayable steps.",
+      "aiPlan": "Break a long requirement into segments and a workflow (returns the plan only).",
+      "createFromPlan": "Create the segments and workflow from a plan.",
+      "aiCompileSegment": "The AI performs a segment contract once on the current page and compiles it into concrete steps.",
+      "aiExtract": "Extract structured data from the page text with AI according to an instruction.",
+      "chainFlows": "Chain flows into a workflow in order (no AI): each output is passed by name to the next flow's parameter.",
+      "aiReorganize": "AI reorganizes saved flows into segments plus a workflow; returns only the plan (sources, notes, check results); create it with createFromPlan.",
+      "openTab": "Open a new tab marked as operated by you (an AI gets its own window by default); returns tabId",
+      "releaseTab": "Release a tab you hold (omit tabId to release all) so others can operate it",
+      "tabTags": "List held tabs: who operates each, how long it has been idle, whether it is running"
+    },
+    "downloadPy": "Download Python client (browserbot.py)",
+    "mcpCursor": "Cursor (~/.cursor/mcp.json)",
+    "mcpStdio": "Clients that can only launch a command (such as Claude Desktop): they run the local service program's mcp subcommand"
+  },
+  "cmd": {
+    "open": {
+      "desc": "Open a URL in the current tab",
+      "target": "URL",
+      "opts": {
+        "newTab": "open in a new tab"
+      }
+    },
+    "back": {
+      "desc": "Go back"
+    },
+    "forward": {
+      "desc": "Go forward"
+    },
+    "reload": {
+      "desc": "Reload"
+    },
+    "newTab": {
+      "desc": "Open a new tab and switch to it",
+      "target": "URL (optional)"
+    },
+    "switchTab": {
+      "desc": "Switch to a tab",
+      "target": "index (from 1) / URL fragment / title fragment"
+    },
+    "closeTab": {
+      "desc": "Close the current tab and return to the previous one"
+    },
+    "waitUrl": {
+      "desc": "Wait until the address bar matches",
+      "value": "URL fragment or /regex/"
+    },
+    "click": {
+      "desc": "Click",
+      "target": "locator",
+      "opts": {
+        "button": "left|right|middle",
+        "offset": "[x,y] relative to the element's top-left corner",
+        "force": "click even when covered",
+        "waitNav": "wait for the navigation after clicking"
+      }
+    },
+    "dblclick": {
+      "desc": "Double-click",
+      "target": "locator"
+    },
+    "rightClick": {
+      "desc": "Right-click",
+      "target": "locator"
+    },
+    "hover": {
+      "desc": "Hover the mouse",
+      "target": "locator"
+    },
+    "type": {
+      "desc": "Type text (clears the field first by default)",
+      "target": "locator",
+      "value": "text",
+      "opts": {
+        "clear": "default true",
+        "enter": "press Enter after typing",
+        "delay": "ms between characters"
+      }
+    },
+    "press": {
+      "desc": "Press a key or key combination",
+      "target": "locator (optional, focused first)",
+      "value": "key, e.g. Enter / Tab / Escape / Mod+A / Shift+Tab"
+    },
+    "select": {
+      "desc": "Choose a dropdown option",
+      "target": "<select> locator",
+      "value": "option text or value"
+    },
+    "check": {
+      "desc": "Tick a checkbox / radio button (skipped if already ticked)",
+      "target": "locator"
+    },
+    "uncheck": {
+      "desc": "Untick",
+      "target": "locator"
+    },
+    "scroll": {
+      "desc": "Scroll the page, or scroll an element into view",
+      "target": "locator (optional)",
+      "value": "top / bottom / pixels (+down -up)"
+    },
+    "drag": {
+      "desc": "Drag and drop (needs the cdp engine)",
+      "target": "start locator",
+      "value": "end locator"
+    },
+    "upload": {
+      "desc": "Upload files (needs the cdp engine)",
+      "target": "<input type=file> locator",
+      "value": "absolute local file paths, separated by ;"
+    },
+    "wait": {
+      "desc": "Wait a fixed time",
+      "value": "milliseconds"
+    },
+    "waitFor": {
+      "desc": "Wait until an element reaches a state",
+      "target": "locator",
+      "value": "visible|hidden|attached|detached|enabled"
+    },
+    "assert": {
+      "desc": "Assert; fails the step when false",
+      "target": "locator (optional)",
+      "value": "contained text or =expression"
+    },
+    "waitUser": {
+      "desc": "Pause and wait for a person (CAPTCHA, QR sign-in, etc.); continues after \"Continue\" is clicked in the panel",
+      "value": "prompt text"
+    },
+    "extract": {
+      "desc": "Extract element data into a variable",
+      "target": "locator",
+      "value": "variable name",
+      "opts": {
+        "prop": "text|html|value|href|src|@attribute|count|table",
+        "all": "extract every match as an array"
+      }
+    },
+    "scrape": {
+      "desc": "Scrape a list into an array of objects",
+      "target": "list item locator",
+      "value": "variable name",
+      "opts": {
+        "fields": "{field: \"sub-locator | attribute\"}; \"| @data-id\" reads an attribute of the item itself; {loc, prop, match: regex} also works",
+        "limit": "maximum rows",
+        "append": "append to the existing array (for pagination)"
+      }
+    },
+    "set": {
+      "desc": "Set a variable",
+      "target": "variable name",
+      "value": "value; starting with = means an expression, e.g. =count+1"
+    },
+    "eval": {
+      "desc": "Run JS on the page",
+      "target": "variable name (optional)",
+      "value": "JS code (runs in the page's main world, may return)"
+    },
+    "log": {
+      "desc": "Write a log line",
+      "value": "text, may contain ${variable}"
+    },
+    "screenshot": {
+      "desc": "Take a screenshot",
+      "target": "locator (optional, captures the element)",
+      "value": "variable name or file name.png"
+    },
+    "export": {
+      "desc": "Export data and download it",
+      "target": "variable name",
+      "value": "file name.csv / .json"
+    },
+    "request": {
+      "desc": "Send a request and store the result in a variable; sent from the page by default (with the current sign-in cookies)",
+      "target": "URL",
+      "value": "variable name",
+      "opts": {
+        "method": "GET|POST…",
+        "headers": "{}",
+        "body": "string or object (sent as JSON)",
+        "type": "json|text, automatic by default",
+        "via": "page (default) | extension: sent from the extension background, not limited by page CORS; for webhooks such as DingTalk / Feishu"
+      }
+    },
+    "saveVar": {
+      "desc": "Save a value persistently across runs (e.g. the follower count last time)",
+      "target": "name",
+      "value": "value; starting with = means an expression"
+    },
+    "loadVar": {
+      "desc": "Read a persistently saved value; null when missing",
+      "target": "name",
+      "value": "variable to read into (defaults to the same name)"
+    },
+    "appendData": {
+      "desc": "Append a row to a persistent dataset (a time column is added automatically); view and export it on the Log / Data tab",
+      "target": "dataset name",
+      "value": "one row, e.g. ={followers: n}",
+      "opts": {
+        "max": "maximum rows kept, default 10000"
+      }
+    },
+    "notify": {
+      "desc": "Send a system notification (e.g. when monitoring detects a change)",
+      "target": "title",
+      "value": "message"
+    },
+    "cookies": {
+      "desc": "Read the cookies of the current site (array)",
+      "value": "variable name",
+      "opts": {
+        "url": "a specific URL, default the current page"
+      }
+    },
+    "download": {
+      "desc": "Download a file and wait for it to finish; the result is in $download",
+      "target": "URL or element locator (uses href/src)",
+      "value": "file name to save as (optional)"
+    },
+    "waitDownload": {
+      "desc": "Wait for the next download started in this run (e.g. by a click) to finish",
+      "value": "variable name (default $download)",
+      "opts": {
+        "timeout": "default 60000"
+      }
+    },
+    "listen": {
+      "desc": "Start listening to the network (listen first, then do whatever triggers the requests)",
+      "target": "URL fragment or /regex/ (empty = all)",
+      "opts": {
+        "method": "GET|POST",
+        "types": "default: complete XHR,Fetch responses; EventSource: SSE messages one by one (including text/event-stream read via fetch / XHR); WebSocket: sent and received frames one by one; Document and other types need CDP"
+      }
+    },
+    "waitPacket": {
+      "desc": "Wait for matching packets. Complete responses: url / method / status / headers / reqHeaders / postData / body (JSON parsed automatically, SSE parsed into an array of events, NDJSON into an array); SSE messages and WebSocket frames: type / event / dir / data",
+      "target": "URL fragment (optional)",
+      "value": "variable name",
+      "opts": {
+        "count": "wait for N packets; the result is an array",
+        "all": "immediately take all matching packets received so far (array, may be empty)",
+        "fitCount": "false: on timeout, return what was received instead of failing",
+        "pick": "keep only a path inside the content (body / data), e.g. data.items; arrays picked from several packets are merged into one",
+        "types": "only packets of one type, e.g. EventSource",
+        "timeout": "default 15000"
+      }
+    },
+    "stopListen": {
+      "desc": "Stop listening (with the Smart engine the page gets its native fetch / XHR etc. back)"
+    },
+    "dialog": {
+      "desc": "Set how alert / confirm / prompt dialogs are handled",
+      "value": "accept|dismiss",
+      "opts": {
+        "text": "text to enter in a prompt"
+      }
+    },
+    "initJs": {
+      "desc": "Inject and run code on every page load from now on, before the page's own scripts (needs cdp)",
+      "value": "JS code"
+    },
+    "if": {
+      "desc": "Start a condition",
+      "value": "expression"
+    },
+    "elseIf": {
+      "desc": "Else if",
+      "value": "expression"
+    },
+    "else": {
+      "desc": "Else"
+    },
+    "while": {
+      "desc": "Loop while the condition is true",
+      "value": "expression",
+      "opts": {
+        "max": "maximum iterations, default 1000"
+      }
+    },
+    "forEach": {
+      "desc": "Iterate over an array",
+      "target": "array variable or =expression",
+      "value": "variable name for each item (default item)"
+    },
+    "repeat": {
+      "desc": "Repeat N times ($index starts at 0)",
+      "value": "count"
+    },
+    "end": {
+      "desc": "End an if / while / forEach / repeat block"
+    },
+    "break": {
+      "desc": "Exit the loop"
+    },
+    "continue": {
+      "desc": "Go to the next loop iteration"
+    },
+    "call": {
+      "desc": "Call another flow or segment; a segment that declares params / outputs runs in its own scope",
+      "target": "flow / segment name",
+      "value": "variable that receives the output (optional)",
+      "opts": {
+        "args": "{param: value or ${variable}}"
+      }
+    },
+    "comment": {
+      "desc": "A comment line; not executed",
+      "value": "note"
+    },
+    "ai": {
+      "desc": "The AI watches the page and completes the instruction by itself",
+      "value": "instruction in natural language",
+      "opts": {
+        "maxSteps": "maximum actions, default 10"
+      }
+    },
+    "aiExtract": {
+      "desc": "The AI extracts structured data from the page as described",
+      "target": "scope locator (optional)",
+      "value": "variable name",
+      "opts": {
+        "instruction": "what to extract",
+        "schema": "an example of the expected JSON structure"
+      }
+    },
+    "aiClick": {
+      "desc": "The AI finds the described element and clicks it (with vision on it can find canvas / image buttons)",
+      "value": "element description, e.g. \"the cart icon at the top right\""
+    }
+  },
+  "cat": {
+    "nav": "Navigation",
+    "act": "Interaction",
+    "wait": "Wait / assert",
+    "data": "Data",
+    "net": "Network",
+    "flow": "Flow control",
+    "ai": "AI"
+  },
+  "locatorHelp": "Locator syntax (pierces shadow roots and same-origin iframes automatically):\n  #id            id equals (#:x contains, #^x starts with, #$x ends with)\n  .cls           has the class\n  @attr=v        attribute equals; @attr:v contains; @attr^v starts with; @attr$v ends with; @attr exists\n  @@a=1@@b=2     all conditions (AND); @|a=1@|b=2 any (OR); @!a=1 not\n  text=Login     text equals; text:Login contains; text^ starts with; text$ ends with\n  Login          no prefix = text contains (same as text:); obvious CSS (such as div.item > a) is tried as CSS first, then as text\n  tag:button@@text():Submit@@class:primary   tag + conditions\n  role:button@name=Submit                    ARIA role + accessible name\n  css:div.list > a   CSS selector (c: also works)\n  xpath://a[1]       XPath (x: also works; detected automatically when it starts with /)\n  A >> B             chain: find B inside A; when A is an iframe, enter its document\n  A >> nth=2         take the 2nd match (-1 = the last one)\n  A >> parent / parent=2 / next / prev / child=1 / children   relative: parent, next / previous sibling, children\n  ref:12             element number from the AI snapshot (valid only within that session)",
+  "org": {
+    "title": "Chain & organize flows",
+    "hint": "Tick flows and use ↑↓ to set the order. \"Chain in order\" creates a workflow right away (no AI; each output is passed by name to the next flow's parameter). \"Organize with AI\" removes duplicates, splits the flows into reusable segments and parameterizes them; it shows a plan first and creates nothing until you confirm. The original flows are not changed.",
+    "goal": "What you want (optional, used by Organize with AI)",
+    "goalPh": "e.g. sign in, scrape the list for a keyword, open each item to get the price, then export a CSV",
+    "chain": "Chain in order",
+    "ai": "Organize with AI",
+    "selected": "{n} selected",
+    "needTwo": "Select at least 2 flows to chain",
+    "noneSelected": "Select some flows first",
+    "tooLarge": "The selected flows are too many or too long; select fewer and try again",
+    "chainName": "Workflow chaining {n} flows",
+    "chainDesc": "Calls in order: {names}",
+    "chained": "Created workflow \"{name}\" with {n} steps",
+    "chainedParams": "; it asks for these parameters when run: {names}",
+    "aiAsk": "🧩 Organize {n} flows: {names}",
+    "thinking": "Organizing the flows…",
+    "summary": "What changed: ",
+    "notes": "Please check:",
+    "issues": "Problems found in the plan:",
+    "callMissing": "The workflow calls a segment or flow that does not exist: {name}",
+    "stepIssue": "\"{name}\" step {n}: {msg}",
+    "from": "From: "
+  },
+  "connect": {
+    "connecting": "Connecting to the local service…",
+    "done": "Connected to the local service; the task will start shortly.",
+    "failed": "Could not connect to the local service: {err}"
+  },
+  "silent": {
+    "warn": "During the last run, {browser} showed the \"debugging this browser\" bar. Restart the browser in silent mode and it will not appear again.",
+    "restart": "Restart browser silently",
+    "later": "Later",
+    "never": "Don't show again",
+    "manual": "Do it by hand",
+    "manualMac": "Quit {browser} completely with Cmd+Q, then run in Terminal:",
+    "manualWin": "Close every {browser} window, end its background processes in Task Manager, then press Win+R and run:",
+    "manualLinux": "Quit {browser} completely, then run in a terminal:",
+    "needService": "One-click restart needs the local service. Install it once.",
+    "needUpdate": "The local service is too old for one-click restart: download it again and run the install command once.",
+    "install": "Set up the local service",
+    "on": "{browser} is running in silent mode: no debugging bar will appear.",
+    "off": "{browser} was started normally: the debugging bar appears when real input is used.",
+    "confirm": "{browser} will close and open again. Your windows and tabs are restored.\nUnsent form text and private windows are lost, running flows stop, and active downloads are interrupted.\nSilent mode lasts until you next quit the browser.",
+    "restarting": "Restarting {browser}…",
+    "failed": "The browser did not quit. A page may be asking whether to leave. Answer it and try again, or use the command under \"Do it by hand\".",
+    "done": "{browser} restarted in silent mode. Click the toolbar icon to reopen the panel.",
+    "doneNoFlag": "{browser} reopened, but silent mode is not on. Quit it completely and use the command under \"Do it by hand\".",
+    "userOnly": "Restarting closes every window, so only the user can do it, from the panel"
+  },
+  "scope": {
+    "browser": "Whole browser (all web tabs)",
+    "sites": "Tabs of chosen sites…",
+    "sitesOf": "Sites: {sites}",
+    "sitesPrompt": "Run in the tabs of which sites? Separate them with commas, for example example.com, shop.com/orders*",
+    "edit": "Edit sites",
+    "confirm": "\"{name}\" will run in {n} tabs, one after another:",
+    "skipped": "{n} more are in use and will be skipped.",
+    "progress": "Tab {n} of {total}: {title}",
+    "done": "{ok} of {total} tabs succeeded",
+    "stopped": "Stopped: {ok} of {total} tabs finished",
+    "noTabs": "No web tab in this range can be used. ",
+    "busyBy": "in use by {owner}",
+    "refTarget": "a ref number is valid for one snapshot only; use the loc from the snapshot in saved flows",
+    "noSites": "the scope is \"sites\" but no site is listed"
+  },
+  "recx": {
+    "paused": "Recording paused",
+    "pause": "Pause",
+    "resume": "Resume",
+    "undo": "Undo step",
+    "undoTitle": "Remove the step just recorded",
+    "extract": "Get text",
+    "extractTitle": "Click an element on the page; its text is saved to a variable at run time",
+    "waitFor": "Wait for element",
+    "waitForTitle": "Click an element on the page; the run waits for it to appear",
+    "doneTitle": "Recording finished: {n} steps",
+    "valuesHint": "Tick the values that change from run to run. You will be asked for them before each run:",
+    "try": "Try it",
+    "done": "Done",
+    "nameTaken": "A parameter named {name} already exists. Use another name",
+    "fileParam": "Full path of the file to upload"
+  },
+  "quick": {
+    "title": "Quick add",
+    "open": "Open page",
+    "openTitle": "Filled with the address of the current tab",
+    "click": "Click",
+    "type": "Type text",
+    "pickTitle": "Click here, then pick the element on the page",
+    "wait": "Pause a moment",
+    "repeat": "Repeat"
+  }
+}

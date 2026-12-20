@@ -1,0 +1,23 @@
+<!doctype html>
+<!-- 教程截图用的示例商店（虚构商品）。?lang=zh 显示中文 -->
+<html lang="en"><head><meta charset="utf-8"><title>Northwind Outdoor</title>
+<style>
+  * { box-sizing: border-box; } body { margin: 0; font: 15px/1.5 -apple-system, "Segoe UI", "PingFang SC", sans-serif; color: #1d2733; background: #f5f6f3; }
+  header { display: flex; align-items: center; gap: 28px; padding: 18px 36px; background: #fff; border-bottom: 1px solid #e4e7e1; } .logo { font-weight: 750; font-size: 19px; color: #21513f; white-space: nowrap; }
+  form { flex: 1; display: flex; gap: 8px; } input { flex: 1; min-width: 0; padding: 10px 14px; border: 1px solid #cfd6cd; border-radius: 9px; font: inherit; } button { padding: 10px 18px; border: 0; border-radius: 9px; background: #21513f; color: #fff; font: inherit; font-weight: 600; white-space: nowrap; }
+  main { padding: 26px 36px; } h1 { font-size: 25px; margin: 0 0 4px; } .sub { color: #66736b; margin: 0 0 20px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; } .card { background: #fff; border: 1px solid #e4e7e1; border-radius: 14px; overflow: hidden; } .pic { height: 142px; display: grid; place-items: center; } .pic svg { width: 82px; height: 82px; }
+  .body { padding: 13px 16px 16px; } .name { font-weight: 650; } .row { display: flex; justify-content: space-between; margin-top: 6px; } .price { font-weight: 700; color: #21513f; } .rate { color: #8a6a16; }
+</style></head><body>
+<header><div class="logo">Northwind Outdoor</div><form id="f"><input name="keyword" id="keyword"><button id="go"></button></form></header>
+<main><h1 id="title"></h1><p class="sub" id="count"></p><div class="grid" id="grid"></div></main>
+<script>
+  const zh = new URLSearchParams(location.search).get('lang') === 'zh';
+  const T = zh ? { ph: '搜索商品', go: '搜索', h: '露营装备', n: (n) => `${n} 件商品` } : { ph: 'Search products', go: 'Search', h: 'Camping gear', n: (n) => `${n} product${n === 1 ? '' : 's'}` };
+  const I = { tent: '<path d="M6 40 24 8l18 32zM24 8v32M18 40l6-14 6 14"/>', bag: '<rect x="13" y="14" width="22" height="26" rx="7"/><path d="M18 14v-3a6 6 0 0 1 12 0v3M18 27h12"/>', lamp: '<path d="M18 14h12l3 22H15zM20 14a4 4 0 0 1 8 0M24 20v10"/>', stove: '<path d="M10 22h28l-3 14H13zM17 22v-5h14v5M24 8c4 4 2 6 0 8-2-2-4-4 0-8"/>', mug: '<path d="M12 14h20v18a6 6 0 0 1-6 6h-8a6 6 0 0 1-6-6zM32 18h3a4 4 0 0 1 0 12h-3"/>', chair: '<path d="M14 8l3 18h16l2-14M17 26l-5 14M33 26l4 14"/>' };
+  const P = [['tent', 'Ridge 2 Tent', '山脊双人帐篷', 189, 4.8, '#e3efe6'], ['bag', 'Trail 30 Backpack', '步道 30 升背包', 96, 4.6, '#f6ead9'], ['lamp', 'Ember Lantern', '余烬营地灯', 42, 4.7, '#fbf1cf'], ['stove', 'Scout Stove', '斥候便携炉', 58, 4.5, '#f5dfd6'], ['mug', 'Enamel Mug', '搪瓷杯', 14, 4.9, '#dfe9f3'], ['chair', 'Camp Chair', '折叠露营椅', 67, 4.4, '#e9e4f2']];
+  keyword.placeholder = T.ph; go.textContent = T.go; title.textContent = T.h;
+  const show = (k) => { const L = P.filter((p) => !k || (p[1] + p[2]).toLowerCase().includes(k.toLowerCase())); count.textContent = T.n(L.length); grid.innerHTML = L.map((p) => `<div class="card"><div class="pic" style="background:${p[5]}"><svg viewBox="0 0 48 48" fill="none" stroke="#21513f" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">${I[p[0]]}</svg></div><div class="body"><div class="name">${zh ? p[2] : p[1]}</div><div class="row"><span class="price">$${p[3]}</span><span class="rate">★ ${p[4]}</span></div></div></div>`).join(''); };
+  const pg = new URLSearchParams(location.search).get('page'); if (pg) document.title += zh ? ` · 第 ${pg} 页` : ` · Page ${pg}`;
+  show(''); f.onsubmit = (e) => { e.preventDefault(); show(keyword.value); };
+</script></body></html>

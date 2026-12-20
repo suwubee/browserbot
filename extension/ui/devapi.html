@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BrowserBot · Developer API</title>
+  <link rel="stylesheet" href="panel.css">
+  <link rel="stylesheet" href="devapi.css">
+</head>
+<!-- 开发者 API：MCP / HTTP / Python 接入说明、给 AI 编程工具的参考提示词、命令与定位语法参考。文字在 i18n/<语言>.json 的 devapi.* 下 -->
+<body class="devapi">
+  <header class="dv-top">
+    <div class="brand"><img src="../icons/32.png" alt=""><span>BrowserBot</span></div>
+    <h1 data-i18n="devapi.title"></h1>
+    <span class="grow"></span>
+    <select id="langSel" aria-label="Language"></select>
+  </header>
+  <div class="dv-layout">
+    <nav class="dv-nav">
+      <a href="#quick" data-i18n="devapi.navQuick"></a>
+      <a href="#mcp" data-i18n="devapi.navMcp"></a>
+      <a href="#prompts" data-i18n="devapi.navPrompts"></a>
+      <a href="#tools" data-i18n="devapi.navTools"></a>
+      <a href="#http" data-i18n="devapi.navHttp"></a>
+      <a href="#flow" data-i18n="devapi.navFlow"></a>
+      <a href="#commands" data-i18n="devapi.navCommands"></a>
+      <a href="#locators" data-i18n="devapi.navLocators"></a>
+      <a href="#exprs" data-i18n="devapi.navExprs"></a>
+    </nav>
+    <main class="dv-main">
+      <p class="dv-lead" data-i18n-html="devapi.lead"></p>
+
+      <section class="dv-card" id="status">
+        <div class="dv-status"><span class="dot" id="stDot"></span><b data-i18n="devapi.status"></b><span id="stText"></span></div>
+        <div class="small"><span data-i18n="dev.mcpAddress"></span> <code id="stMcp"></code></div>
+        <div class="row-btns"><button class="btn primary" id="btnEnable" data-i18n="dev.enableBridge" hidden></button><button class="btn" id="btnCheck" data-i18n="dev.check"></button><button class="btn ghost" id="btnSettings" data-i18n="devapi.openSettings"></button></div>
+        <div class="dv-install" id="installBox" hidden>
+          <p class="hint" id="installLead" data-i18n-html="dev.installHint"></p>
+          <div class="row-btns"><button class="btn primary" id="btnDownload"></button><button class="btn" id="btnOpenDownloads" data-i18n="dev.openDownloads" hidden></button></div>
+          <p class="hint" id="installMsg" hidden></p>
+          <div id="installCmdBox" hidden>
+            <p class="hint" id="installCmdHint"></p>
+            <div class="dv-code"><button class="btn copy" data-copy="installCmd" data-i18n="code.copy"></button><pre id="installCmd" class="mono"></pre></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="quick">
+        <h2 data-i18n="devapi.navQuick"></h2>
+        <ol class="dv-steps">
+          <li data-i18n-html="devapi.step1"></li>
+          <li data-i18n-html="devapi.step2"></li>
+          <li data-i18n-html="devapi.step3"></li>
+          <li data-i18n-html="devapi.step4"></li>
+        </ol>
+        <p class="hint" data-i18n-html="devapi.security"></p>
+      </section>
+
+      <section id="mcp">
+        <h2 data-i18n="devapi.navMcp"></h2>
+        <p class="hint" data-i18n-html="devapi.mcpHint"></p>
+        <div id="mcpList"></div>
+      </section>
+
+      <section id="prompts">
+        <h2 data-i18n="devapi.navPrompts"></h2>
+        <p class="hint" data-i18n="devapi.promptsHint"></p>
+        <div class="dv-tabs" id="promptTabs">
+          <button data-kind="mcp" class="on" data-i18n="devapi.promptMcpTab"></button>
+          <button data-kind="http" data-i18n="devapi.promptHttpTab"></button>
+        </div>
+        <div class="dv-code"><button class="btn copy" data-copy="promptText" data-i18n="code.copy"></button><pre id="promptText" class="mono"></pre></div>
+      </section>
+
+      <section id="tools">
+        <h2 data-i18n="devapi.navTools"></h2>
+        <p class="hint" data-i18n="devapi.toolsHint"></p>
+        <table class="dv-table" id="toolTable"></table>
+      </section>
+
+      <section id="http">
+        <h2 data-i18n="devapi.navHttp"></h2>
+        <p class="hint" data-i18n-html="devapi.httpHint"></p>
+        <p class="hint" data-i18n-html="devapi.agentHint"></p>
+        <div class="dv-code"><button class="btn copy" data-copy="curlEx" data-i18n="code.copy"></button><pre id="curlEx" class="mono"></pre></div>
+        <h3 data-i18n="devapi.pythonTitle"></h3>
+        <div class="row-btns"><button class="btn" id="btnDownloadPy" data-i18n="devapi.downloadPy"></button></div>
+        <div class="dv-code"><button class="btn copy" data-copy="pyEx" data-i18n="code.copy"></button><pre id="pyEx" class="mono"></pre></div>
+        <h3 data-i18n="devapi.methodsTitle"></h3>
+        <table class="dv-table" id="methodTable"></table>
+      </section>
+
+      <section id="flow">
+        <h2 data-i18n="devapi.navFlow"></h2>
+        <p class="hint" data-i18n-html="devapi.flowHint"></p>
+        <div class="dv-code"><button class="btn copy" data-copy="flowEx" data-i18n="code.copy"></button><pre id="flowEx" class="mono"></pre></div>
+      </section>
+
+      <section id="commands">
+        <h2 data-i18n="devapi.navCommands"></h2>
+        <input id="cmdSearch" class="dv-search" type="search" data-i18n-placeholder="devapi.search">
+        <div id="cmdTable"></div>
+      </section>
+
+      <section id="locators">
+        <h2 data-i18n="devapi.navLocators"></h2>
+        <div class="dv-code"><pre id="locHelp" class="mono"></pre></div>
+      </section>
+
+      <section id="exprs">
+        <h2 data-i18n="devapi.navExprs"></h2>
+        <div class="dv-code"><pre id="exprHelp" class="mono"></pre></div>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast" hidden></div>
+  <script type="module" src="devapi.js"></script>
+</body>
+</html>

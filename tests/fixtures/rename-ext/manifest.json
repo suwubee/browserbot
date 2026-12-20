@@ -1,0 +1,7 @@
+{
+  "manifest_version": 3,
+  "name": "Download renamer (BrowserBot test fixture)",
+  "version": "1.0",
+  "permissions": ["downloads"],
+  "background": { "service_worker": "background.js" }
+}

@@ -1,0 +1,11 @@
+{
+  "appName": {
+    "message": "BrowserBot Browser-Automatisierung"
+  },
+  "appDesc": {
+    "message": "Schlanke Browser-Automatisierung für den internen Einsatz: visuelles Aufzeichnen und Bearbeiten, KI-generierte Abläufe und Agentenausführung, echte Eingaben. Die Daten bleiben auf Ihrem Rechner."
+  },
+  "openPanel": {
+    "message": "BrowserBot-Bereich öffnen"
+  }
+}

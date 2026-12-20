@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BrowserBot</title>
+  <link rel="stylesheet" href="panel.css">
+</head>
+<!-- 界面文字都在 i18n/<语言>.json：data-i18n（文本）、data-i18n-html（含少量标记）、data-i18n-title / -placeholder / -alt -->
+<body>
+  <header class="top">
+    <div class="brand"><img src="../icons/32.png" alt=""><span>BrowserBot</span></div>
+    <select id="flowSel" data-i18n-title="hdr.flowSel"></select>
+    <button class="ico" id="btnNew" data-i18n-title="hdr.new" data-icon="plus"></button>
+    <div class="menu-wrap">
+      <button class="ico" id="btnMenu" data-i18n-title="hdr.more" data-icon="more"></button>
+      <div class="menu" id="flowMenu" hidden>
+        <button data-act="import" data-icon="upload" data-i18n="menu.import"></button>
+        <button data-act="export" data-icon="download" data-i18n="menu.export"></button>
+        <button data-act="exportAll" data-icon="download" data-i18n="menu.exportAll"></button>
+        <button data-act="duplicate" data-icon="copy" data-i18n="menu.duplicate"></button>
+        <button data-act="organize" data-icon="flow" data-i18n="menu.organize"></button>
+        <button data-act="openTab" data-icon="expand" data-i18n="menu.openTab"></button>
+        <button data-act="devapi" data-icon="code" data-i18n="menu.devapi"></button>
+        <button data-act="examples" data-icon="plus" data-i18n="menu.examples"></button>
+        <hr>
+        <button data-act="delete" data-icon="trash" class="danger" data-i18n="menu.delete"></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <button class="btn primary" id="btnRun" data-i18n-title="tb.runTitle"><i data-icon="play"></i><span data-i18n="tb.run"></span></button>
+    <button class="ico" id="btnPause" data-i18n-title="tb.pauseTitle" data-icon="pause" disabled></button>
+    <button class="ico" id="btnStep" data-i18n-title="tb.stepTitle" data-icon="step" disabled></button>
+    <button class="ico" id="btnStop" data-i18n-title="tb.stopTitle" data-icon="stop" disabled></button>
+    <span class="sep"></span>
+    <button class="btn" id="btnRec" data-i18n-title="tb.recTitle"><i data-icon="rec"></i><span data-i18n="panel.rec"></span></button>
+    <button class="ico" id="btnPick" data-i18n-title="tb.pickTitle" data-icon="target"></button>
+    <span class="grow"></span>
+    <label class="engine" data-i18n-title="tb.engineTitle">
+      <select id="engineSel">
+        <option value="auto" data-i18n="engine.auto"></option>
+        <option value="cdp" data-i18n="engine.cdp"></option>
+        <option value="remote" data-i18n="engine.remote"></option>
+        <option value="native" data-i18n="engine.native"></option>
+        <option value="dom" data-i18n="engine.dom"></option>
+      </select>
+    </label>
+  </div>
+
+  <div class="warnbar" id="infobarWarn" hidden>
+    <p id="infobarText"></p>
+    <p class="hint" id="restartHint" hidden></p>
+    <div class="row-btns"><button class="btn primary" id="btnRestart" type="button" data-i18n="silent.restart"></button><button class="btn ghost" id="btnCloseWarn" type="button" data-i18n="silent.later"></button><button class="btn ghost" id="btnHideWarn" type="button" data-i18n="silent.never"></button></div>
+    <details><summary data-i18n="silent.manual"></summary><p class="hint" id="manualHint"></p><code class="silent-cmd"></code><button class="btn" data-copy-cmd type="button" data-i18n="warn.copyCmd"></button></details>
+  </div>
+
+  <div class="recpanel" id="recPanel" hidden>
+    <span class="recdot"></span><b id="recState"></b>
+    <span class="grow"></span>
+    <button class="btn" type="button" id="recPause"></button>
+    <button class="btn" type="button" id="recUndo" data-i18n="recx.undo" data-i18n-title="recx.undoTitle"></button>
+    <button class="btn" type="button" data-recpick="extract" data-i18n="recx.extract" data-i18n-title="recx.extractTitle"></button>
+    <button class="btn" type="button" data-recpick="waitFor" data-i18n="recx.waitFor" data-i18n-title="recx.waitForTitle"></button>
+  </div>
+
+  <nav class="tabs" id="tabs">
+    <button data-tab="steps" class="on" data-i18n="tabs.steps"></button>
+    <button data-tab="chart" data-i18n="tabs.chart"></button>
+    <button data-tab="code">JSON</button>
+    <button data-tab="ai">AI</button>
+    <button data-tab="log"><span data-i18n="tabs.log"></span><span class="badge" id="logBadge" hidden></span></button>
+    <button data-tab="settings" data-i18n="tabs.settings"></button>
+  </nav>
+
+  <main>
+    <section class="pane on" id="pane-steps">
+      <div class="flow-meta">
+        <input id="flowName" class="title-input" data-i18n-placeholder="steps.flowNamePh">
+        <span class="saved" id="savedMark"></span>
+      </div>
+      <div class="ckpt" id="ckptBar" hidden>
+        <span id="ckptText"></span>
+        <button class="btn primary" id="btnResume"><i data-icon="play"></i><span data-i18n="ckpt.resume"></span></button>
+        <button class="btn ghost" id="btnCkptClear" data-i18n="ckpt.clear"></button>
+      </div>
+      <div class="recdone" id="recDone" hidden>
+        <b id="recDoneTitle"></b>
+        <div id="recValues" hidden><p class="hint" data-i18n="recx.valuesHint"></p><div id="recValueList"></div></div>
+        <div class="row-btns"><button class="btn primary" type="button" id="recTry"><i data-icon="play"></i><span data-i18n="recx.try"></span></button><button class="btn" type="button" id="recSched" data-i18n="sched.title"></button><button class="btn ghost" type="button" id="recClose" data-i18n="recx.done"></button></div>
+      </div>
+      <details class="vars" id="contractBox">
+        <summary><span data-i18n="contract.title"></span> <span class="muted" id="kindLabel"></span></summary>
+        <div class="contract">
+          <label><span data-i18n="contract.kind"></span>
+            <select id="kindSel"><option value="" data-i18n="contract.kindFlow"></option><option value="segment" data-i18n="contract.kindSegment"></option><option value="workflow" data-i18n="contract.kindWorkflow"></option></select>
+          </label>
+          <label><span data-i18n="contract.goal"></span><textarea id="goalText" rows="2" data-i18n-placeholder="contract.goalPh"></textarea></label>
+          <label data-kind="segment"><span data-i18n="contract.startUrl"></span><input id="startUrl" placeholder="https://..."></label>
+          <label data-kind="segment"><span data-i18n="contract.params"></span><textarea id="paramsText" rows="2" class="mono" data-i18n-placeholder="contract.paramsPh"></textarea></label>
+          <label data-kind="segment"><span data-i18n="contract.outputs"></span><textarea id="outputsText" rows="2" class="mono" data-i18n-placeholder="contract.outputsPh"></textarea></label>
+          <div class="row-btns" data-kind="segment">
+            <button class="btn" id="btnSegGen" data-i18n-title="contract.genTitle"><i data-icon="spark"></i><span data-i18n="contract.gen"></span></button>
+            <button class="btn" id="btnSegCompile" data-i18n-title="contract.compileTitle"><i data-icon="bot"></i><span data-i18n="contract.compile"></span></button>
+          </div>
+          <p class="hint" data-i18n-html="contract.hint"></p>
+        </div>
+      </details>
+      <details class="vars" id="varsBox">
+        <summary><span data-i18n="vars.title"></span> <span class="muted" id="varsCount"></span></summary>
+        <textarea id="varsText" class="mono" rows="3" data-i18n-placeholder="vars.ph"></textarea>
+        <p class="hint" data-i18n-html="vars.hint"></p>
+        <button class="btn ghost" id="btnCsv" type="button"><i data-icon="upload"></i><span data-i18n="vars.csv"></span></button>
+        <input type="file" id="csvInput" accept=".csv,text/csv" hidden>
+      </details>
+      <details class="vars" id="schedBox">
+        <summary><span data-i18n="sched.title"></span> <span class="muted" id="schedState"></span></summary>
+        <div class="sched">
+          <label class="chk"><input type="checkbox" id="schedOn"><span data-i18n="sched.on"></span></label>
+          <select id="schedMode"><option value="interval" data-i18n="sched.every"></option><option value="daily" data-i18n="sched.daily"></option></select>
+          <span id="schedEveryBox"><input type="number" id="schedEvery" min="1" value="60"> <span data-i18n="sched.minutes"></span></span>
+          <input type="time" id="schedAt" value="09:00">
+          <label class="chk"><input type="checkbox" id="schedClose" checked><span data-i18n="sched.closeTab"></span></label>
+        </div>
+        <p class="hint" data-i18n="sched.hint"></p>
+      </details>
+      <div id="stepList" class="steps"></div>
+      <div class="quick" id="quickAdd">
+        <span class="muted small" data-i18n="quick.title"></span>
+        <button type="button" class="chip" data-q="open" data-i18n="quick.open" data-i18n-title="quick.openTitle"></button>
+        <button type="button" class="chip" data-q="click" data-i18n="quick.click" data-i18n-title="quick.pickTitle"></button>
+        <button type="button" class="chip" data-q="type" data-i18n="quick.type" data-i18n-title="quick.pickTitle"></button>
+        <button type="button" class="chip" data-q="extract" data-i18n="recx.extract" data-i18n-title="quick.pickTitle"></button>
+        <button type="button" class="chip" data-q="waitFor" data-i18n="recx.waitFor" data-i18n-title="quick.pickTitle"></button>
+        <button type="button" class="chip" data-q="wait" data-i18n="quick.wait"></button>
+        <button type="button" class="chip" data-q="repeat" data-i18n="quick.repeat"></button>
+      </div>
+      <div class="add-row">
+        <button class="btn ghost" id="btnAddStep"><i data-icon="plus"></i><span data-i18n="steps.add"></span></button>
+        <span class="muted small" id="flowErrors"></span>
+      </div>
+    </section>
+
+    <section class="pane" id="pane-chart">
+      <div class="code-bar">
+        <label class="chk"><input type="checkbox" id="chartExpand" checked><span data-i18n="chart.expand"></span></label>
+        <span class="grow"></span>
+        <button class="btn ghost" id="btnOrg"><i data-icon="flow"></i><span data-i18n="chart.organize"></span></button>
+        <button class="btn ghost" id="btnMermaid"><i data-icon="copy"></i><span data-i18n="chart.copyMermaid"></span></button>
+      </div>
+      <div class="chart" id="chart"></div>
+    </section>
+
+    <section class="pane" id="pane-code">
+      <div class="code-bar">
+        <button class="btn" id="btnApplyJson" data-i18n="code.apply"></button>
+        <button class="btn ghost" id="btnFormatJson" data-i18n="code.format"></button>
+        <button class="btn ghost" id="btnCopyJson"><i data-icon="copy"></i><span data-i18n="code.copy"></span></button>
+        <span class="muted small" id="jsonMsg"></span>
+      </div>
+      <textarea id="jsonText" class="mono code" spellcheck="false"></textarea>
+      <details class="help"><summary data-i18n="code.locHelp"></summary><pre id="locHelp" class="mono"></pre></details>
+    </section>
+
+    <section class="pane" id="pane-ai">
+      <div class="ai-notice" id="aiNotice" hidden><span data-i18n="aiUi.notice"></span><button class="link" data-goto="settings" data-i18n="aiUi.gotoSettings"></button></div>
+      <div class="chat" id="chat">
+        <div class="msg sys" data-i18n-html="aiUi.intro"></div>
+      </div>
+      <div class="composer">
+        <textarea id="aiInput" rows="3" data-i18n-placeholder="aiUi.inputPh"></textarea>
+        <div class="composer-bar">
+          <label class="chk"><input type="checkbox" id="aiSnap" checked><span data-i18n="aiUi.withSnapshot"></span></label>
+          <label class="chk"><input type="checkbox" id="aiModify"><span data-i18n="aiUi.modify"></span></label>
+          <span class="grow"></span>
+          <button class="btn" id="btnAiAgent" data-i18n-title="aiUi.agentTitle"><i data-icon="bot"></i><span data-i18n="aiUi.agent"></span></button>
+          <button class="btn" id="btnAiOrg" data-i18n-title="aiUi.organizeTitle"><i data-icon="flow"></i><span data-i18n="aiUi.organize"></span></button>
+          <button class="btn" id="btnAiPlan" data-i18n-title="aiUi.planTitle"><i data-icon="flow"></i><span data-i18n="aiUi.plan"></span></button>
+          <button class="btn primary" id="btnAiGen"><i data-icon="spark"></i><span data-i18n="aiUi.gen"></span></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="pane" id="pane-log">
+      <div class="code-bar">
+        <button class="btn ghost" id="btnClearLog" data-i18n="log.clear"></button>
+        <span class="grow"></span>
+        <span class="muted small" id="runSummary"></span>
+      </div>
+      <div class="log mono" id="logList"></div>
+      <div class="data-box">
+        <div class="code-bar">
+          <b data-i18n="log.runData"></b>
+          <select id="varSel"></select>
+          <span class="grow"></span>
+          <button class="btn ghost" id="btnExportCsv"><i data-icon="download"></i>CSV</button>
+          <button class="btn ghost" id="btnExportJson"><i data-icon="download"></i>JSON</button>
+        </div>
+        <div id="dataView" class="data-view"><p class="muted small" data-i18n="log.dataHint"></p></div>
+        <img id="shotView" class="shot" hidden data-i18n-alt="log.shotAlt">
+      </div>
+      <div class="data-box">
+        <div class="code-bar">
+          <b data-i18n="log.datasets"></b>
+          <select id="dsSel"></select>
+          <span class="grow"></span>
+          <button class="btn ghost" id="btnDsCsv"><i data-icon="download"></i>CSV</button>
+          <button class="btn ghost" id="btnDsJson"><i data-icon="download"></i>JSON</button>
+          <button class="btn ghost" id="btnDsClear" data-i18n="log.dsClear"></button>
+        </div>
+        <div id="dsView" class="data-view"><p class="muted small" style="padding:8px" data-i18n="log.dsHint"></p></div>
+      </div>
+    </section>
+
+    <section class="pane" id="pane-settings">
+      <form id="settingsForm" class="settings" autocomplete="off">
+        <h3 data-i18n="settings.general"></h3>
+        <label><span data-i18n="settings.lang"></span>
+          <select name="lang"></select>
+        </label>
+
+        <h3 data-i18n="settings.exec"></h3>
+        <label><span data-i18n="settings.engine"></span>
+          <select name="engine"><option value="auto" data-i18n="settings.engineAuto"></option><option value="cdp" data-i18n="settings.engineCdp"></option><option value="remote" data-i18n="settings.engineRemote"></option><option value="dom" data-i18n="settings.engineDom"></option><option value="native" data-i18n="settings.engineNative"></option></select>
+        </label>
+        <div class="row-btns" id="nativeBox" hidden><span class="hint" id="nativeState"></span><button type="button" class="btn ghost" id="btnNativeTrust" data-i18n="settings.nativeTrustBtn" hidden></button></div>
+        <div class="row-btns"><span class="hint" id="silentState"></span><button type="button" class="btn ghost" id="btnRestart2" data-i18n="silent.restart" hidden></button></div>
+        <label class="chk"><input type="checkbox" name="human"><span data-i18n="settings.human"></span></label>
+        <label><span data-i18n="settings.humanPace"></span>
+          <select name="humanPace"><option value="fast" data-i18n="settings.paceFast"></option><option value="normal" data-i18n="settings.paceNormal"></option><option value="slow" data-i18n="settings.paceSlow"></option></select>
+        </label>
+        <label><span data-i18n="settings.timeout"></span><input type="number" name="timeout" min="500" step="500"></label>
+        <label><span data-i18n="settings.pageLoadTimeout"></span><input type="number" name="pageLoadTimeout" min="5000" step="5000"></label>
+        <label><span data-i18n="settings.stepTimeout"></span><input type="number" name="stepTimeout" min="0" step="10000"></label>
+        <label><span data-i18n="settings.runTimeout"></span><input type="number" name="runTimeout" min="0" step="60000"></label>
+        <label><span data-i18n="settings.waitUserTimeout"></span><input type="number" name="waitUserTimeout" min="0" step="60000"></label>
+        <label><span data-i18n="settings.stepDelay"></span><input type="number" name="stepDelay" min="0" step="100"></label>
+        <label><span data-i18n="settings.dialog"></span>
+          <select name="dialog"><option value="accept" data-i18n="settings.dialogAccept"></option><option value="dismiss" data-i18n="settings.dialogDismiss"></option><option value="ignore" data-i18n="settings.dialogIgnore"></option></select>
+        </label>
+        <label><span data-i18n="settings.onError"></span>
+          <select name="onError"><option value="stop" data-i18n="settings.onErrorStop"></option><option value="continue" data-i18n="settings.onErrorContinue"></option></select>
+        </label>
+        <label class="chk"><input type="checkbox" name="foreground"><span data-i18n="settings.foreground"></span></label>
+        <label class="chk"><input type="checkbox" name="keepAttached"><span data-i18n="settings.keepAttached"></span></label>
+        <label class="chk"><input type="checkbox" name="aiHeal"><span data-i18n="settings.aiHeal"></span></label>
+
+        <h3 data-i18n="settings.ai"></h3>
+        <label><span data-i18n="settings.provider"></span>
+          <select name="ai.provider"><option value="anthropic" data-i18n="settings.providerAnthropic"></option><option value="openai" data-i18n="settings.providerOpenai"></option></select>
+        </label>
+        <label data-provider="openai"><span data-i18n="settings.openaiApi"></span>
+          <select name="ai.openaiApi"><option value="responses" data-i18n="settings.apiResponses"></option><option value="chat" data-i18n="settings.apiChat"></option></select>
+        </label>
+        <label><span data-i18n="settings.baseUrl"></span><input name="ai.baseUrl" placeholder="https://api.anthropic.com"></label>
+        <label><span data-i18n="settings.apiKey"></span><input name="ai.apiKey" type="password" data-i18n-placeholder="settings.apiKeyPh"></label>
+        <label><span data-i18n="settings.model"></span><input name="ai.model" placeholder="claude-opus-5-5"></label>
+        <label data-provider="anthropic"><span data-i18n="settings.effort"></span>
+          <select name="ai.effort"><option value="low" data-i18n="settings.effortLow"></option><option value="medium">medium</option><option value="high">high</option><option value="xhigh">xhigh</option></select>
+        </label>
+        <label data-provider="openai"><span data-i18n="settings.temperature"></span><input name="ai.temperature" type="number" step="0.1" min="0" max="2"></label>
+        <label><span data-i18n="settings.vision"></span>
+          <select name="ai.vision"><option value="fallback" data-i18n="settings.visionFallback"></option><option value="always" data-i18n="settings.visionAlways"></option><option value="off" data-i18n="settings.visionOff"></option></select>
+        </label>
+
+        <h3 data-i18n="settings.cacheTitle"></h3>
+        <label class="chk"><input type="checkbox" name="ai.cache"><span data-i18n="settings.cache"></span></label>
+        <label data-provider="anthropic"><span data-i18n="settings.cacheTtl"></span>
+          <select name="ai.cacheTtl"><option value="" data-i18n="settings.cacheTtl5m"></option><option value="1h" data-i18n="settings.cacheTtl1h"></option></select>
+        </label>
+        <label data-provider="openai" data-api="responses chat-official"><span data-i18n="settings.openaiCacheTtl"></span>
+          <select name="ai.openaiCacheTtl"><option value="" data-i18n="settings.default"></option><option value="retention:24h" data-i18n="settings.ttl24h"></option><option value="ttl:30m" data-i18n="settings.ttl30m"></option><option value="ttl:12h" data-i18n="settings.ttl12h"></option></select>
+        </label>
+        <label class="chk" data-provider="openai" data-api="responses"><input type="checkbox" name="ai.explicitBreakpoint"><span data-i18n="settings.explicitBreakpoint"></span></label>
+        <label class="chk" data-provider="openai" data-api="responses"><input type="checkbox" name="ai.stateful"><span data-i18n="settings.stateful"></span></label>
+        <label class="chk" data-provider="openai" data-api="chat"><input type="checkbox" name="ai.chatCacheControl"><span data-i18n="settings.chatCacheControl"></span></label>
+        <label class="chk" data-provider="openai" data-api="chat"><input type="checkbox" name="ai.cacheKeyCompat"><span data-i18n="settings.cacheKeyCompat"></span></label>
+        <div class="row-btns"><button type="button" class="btn" id="btnAiTest" data-i18n="settings.aiTest"></button><button type="button" class="btn" id="btnCacheTest" data-i18n="settings.cacheTest"></button><span class="muted small" id="aiTestMsg"></span></div>
+
+        <h3 data-i18n="settings.bridgeTitle"></h3>
+        <label class="chk"><input type="checkbox" name="bridge.enabled" id="bridgeEnabled"><span data-i18n="settings.bridgeEnable"></span></label>
+        <div class="row-btns"><span class="hint"><span data-i18n="settings.bridgeStatus"></span><span id="bridgeState"></span></span><button type="button" class="btn ghost" id="btnBridgeCheck" data-i18n="dev.check"></button></div>
+        <div class="devbox" id="installBox" hidden>
+          <p class="hint" id="installLead"></p>
+          <div class="row-btns"><button type="button" class="btn primary" id="btnDownloadBridge"><i data-icon="download"></i><span id="btnDownloadLabel"></span></button><button type="button" class="btn" id="btnOpenDownloads" hidden><span data-i18n="dev.openDownloads"></span></button></div>
+          <p class="hint" id="installMsg" hidden></p>
+          <div id="installCmdBox" hidden>
+            <p class="hint" id="installCmdHint"></p>
+            <pre id="installCmd" class="mono"></pre>
+            <div class="row-btns"><button type="button" class="btn" id="btnCopyInstall"><i data-icon="copy"></i><span data-i18n="dev.copyInstall"></span></button></div>
+          </div>
+        </div>
+        <div class="devbox">
+          <p class="hint" data-i18n-html="dev.quickHint"></p>
+          <p class="hint small"><span data-i18n="dev.mcpAddress"></span> <code id="mcpAddr"></code></p>
+          <div class="row-btns">
+            <button type="button" class="btn" id="btnCopyMcp"><i data-icon="copy"></i><span data-i18n="dev.copyMcpCmd"></span></button>
+            <button type="button" class="btn" id="btnCopyPrompt"><i data-icon="copy"></i><span data-i18n="dev.copyPrompt"></span></button>
+            <button type="button" class="btn ghost" id="btnDevApi"><i data-icon="code"></i><span data-i18n="dev.openPage"></span></button>
+          </div>
+          <details class="help"><summary data-i18n="dev.previewPrompt"></summary><pre id="promptPreview" class="mono"></pre></details>
+        </div>
+        <details class="help"><summary data-i18n="settings.bridgeAdvanced"></summary>
+          <label><span data-i18n="settings.bridgeUrl"></span><input name="bridge.url" placeholder="ws://127.0.0.1:17310/ext"></label>
+          <label><span data-i18n="settings.token"></span><input name="bridge.token" type="password" data-i18n-placeholder="settings.tokenPh"></label>
+        </details>
+        <h3 data-i18n="tags.title"></h3>
+        <p class="hint" data-i18n="tags.hint"></p>
+        <label><span data-i18n="tags.idle"></span><input type="number" name="tagIdleMin" min="1" step="1"></label>
+        <div class="taglist" id="tagList"></div>
+        <div class="row-btns"><button type="submit" class="btn primary" data-i18n="settings.save"></button><span class="muted small" id="settingsMsg"></span></div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="status">
+    <span class="dot" id="statusDot"></span>
+    <span id="statusText" data-i18n="panel.ready"></span>
+    <span class="grow"></span>
+    <select id="tabSel" data-i18n-title="footer.tabTitle"></select>
+    <button class="link" type="button" id="btnSites" data-i18n="scope.edit" hidden></button>
+  </footer>
+
+  <datalist id="flowNames"></datalist>
+  <dialog id="paramDlg" aria-labelledby="paramTitle">
+    <form method="dialog" id="paramForm">
+      <h3 id="paramTitle" data-i18n="params.title"></h3>
+      <p class="hint" id="paramHint" data-i18n="params.hint"></p>
+      <div id="paramFields" class="param-fields"></div>
+      <label class="chk"><input type="checkbox" id="paramRemember"><span data-i18n="params.remember"></span></label>
+      <div class="row-btns">
+        <button class="btn ghost" value="cancel" type="submit" formnovalidate data-i18n="common.cancel"></button>
+        <button class="btn primary" value="run" type="submit" id="paramRun"><i data-icon="play"></i><span data-i18n="tb.run"></span></button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="orgDlg" aria-labelledby="orgTitle">
+    <form method="dialog" id="orgForm">
+      <h3 id="orgTitle" data-i18n="org.title"></h3>
+      <p class="hint" data-i18n="org.hint"></p>
+      <div id="orgList" class="org-list"></div>
+      <label><span data-i18n="org.goal"></span><textarea id="orgGoal" rows="2" data-i18n-placeholder="org.goalPh"></textarea></label>
+      <div class="row-btns">
+        <span class="muted small" id="orgCount"></span>
+        <span class="grow"></span>
+        <button class="btn ghost" value="cancel" type="submit" data-i18n="common.cancel"></button>
+        <button class="btn" value="chain" type="submit" id="orgChain"><i data-icon="flow"></i><span data-i18n="org.chain"></span></button>
+        <button class="btn primary" value="ai" type="submit" id="orgAi"><i data-icon="spark"></i><span data-i18n="org.ai"></span></button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="askDlg" aria-labelledby="askTitle">
+    <form method="dialog" id="askForm">
+      <h3 id="askTitle"></h3>
+      <p class="hint" id="askMsg"></p>
+      <input id="askInput" spellcheck="false" hidden>
+      <div class="row-btns" id="askBtns"></div>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" hidden></div>
+  <input type="file" id="fileInput" accept=".json,application/json" hidden>
+  <script type="module" src="panel.js"></script>
+</body>
+</html>

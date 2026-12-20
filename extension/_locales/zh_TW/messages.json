@@ -1,0 +1,11 @@
+{
+  "appName": {
+    "message": "BrowserBot 瀏覽器自動化"
+  },
+  "appDesc": {
+    "message": "內部使用的輕量瀏覽器自動化擴充功能：視覺化錄製編輯、AI 產生與代理執行、真實輸入，資料只存在本機。"
+  },
+  "openPanel": {
+    "message": "開啟 BrowserBot 面板"
+  }
+}

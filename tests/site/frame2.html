@@ -1,0 +1,9 @@
+<!doctype html>
+<html><head><meta charset="utf-8"></head>
+<body style="margin:0;padding:12px">
+  <input name="kw" placeholder="跨域输入">
+  <button id="go">跨域提交</button>
+<script>
+  document.getElementById('go').onclick = (e) => parent.postMessage(document.querySelector('[name=kw]').value + ':' + e.isTrusted, '*');
+</script>
+</body></html>

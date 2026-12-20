@@ -1,0 +1,12 @@
+[
+  { "code": "zh-CN", "name": "简体中文", "english": "Simplified Chinese" },
+  { "code": "zh-TW", "name": "繁體中文", "english": "Traditional Chinese", "fallback": "zh-CN" },
+  { "code": "en", "name": "English", "english": "English" },
+  { "code": "es", "name": "Español", "english": "Spanish" },
+  { "code": "pt-BR", "name": "Português (Brasil)", "english": "Brazilian Portuguese" },
+  { "code": "fr", "name": "Français", "english": "French" },
+  { "code": "de", "name": "Deutsch", "english": "German" },
+  { "code": "ja", "name": "日本語", "english": "Japanese" },
+  { "code": "ko", "name": "한국어", "english": "Korean" },
+  { "code": "ru", "name": "Русский", "english": "Russian" }
+]

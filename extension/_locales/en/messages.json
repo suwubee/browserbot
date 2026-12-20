@@ -1,0 +1,11 @@
+{
+  "appName": {
+    "message": "BrowserBot Browser Automation"
+  },
+  "appDesc": {
+    "message": "Lightweight internal browser automation: visual recording and editing, AI-generated flows and agent runs, real input. Data stays on your machine."
+  },
+  "openPanel": {
+    "message": "Open the BrowserBot panel"
+  }
+}

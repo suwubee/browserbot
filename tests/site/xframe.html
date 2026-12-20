@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>跨域 iframe</title></head>
+<body style="margin:0;padding:30px">
+  <h1>外层页面（127.0.0.1）</h1>
+  <iframe id="xf" src="http://localhost:17380/frame2.html" style="width:420px;height:120px;border:1px solid #999"></iframe>
+<script>
+  window.addEventListener('message', (e) => { if (e.origin === 'http://localhost:17380') window.__xframe = e.data; });
+</script>
+</body></html>

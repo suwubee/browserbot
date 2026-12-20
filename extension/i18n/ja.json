@@ -1,0 +1,1314 @@
+{
+  "bg": {
+    "restrictedPage": "このページでは実行できません（chrome:// などの制限されたページ）：",
+    "tabBusy": "このタブではすでにフローが実行中です。停止するか、別のタブを使用してください。",
+    "alreadyRecording": "すでに記録中です",
+    "recNeedWebTab": "先にウェブページのタブで記録を開始してください",
+    "flowNotFound": "フローが見つかりません",
+    "noCheckpoint": "再開できるチェックポイントがありません",
+    "checkpointStale": "停止後にフローが変更されたため、古いチェックポイントから再開できません。チェックポイントをクリアしてから、もう一度実行してください。",
+    "adhocName": "一時ステップ",
+    "cannotDetachRunning": "フローの実行中はデタッチできません",
+    "aiNotConfigured": "AI が設定されていません",
+    "agentName": "AI エージェント",
+    "segPending": "コンパイル待ち：対象のページを開いて「AI 探索・コンパイル」をクリックすると、具体的なステップが生成されます",
+    "newWorkflow": "新しいワークフロー",
+    "segNotFound": "セグメントが見つかりません",
+    "exploreFailed": "AI 探索に失敗しました：",
+    "updatedSuffix": "（更新済み）",
+    "verifyNoItems": "現在のページに一致するリスト項目がないため、セルフチェックをスキップしました",
+    "snapshotFailed": "ページのスナップショットを取得できませんでした。スナップショットなしで続行します：",
+    "unknownMethod": "不明なメソッド {method}",
+    "debuggerCanceled": "デバッガー接続がユーザーによってキャンセルされました（バナーの「キャンセル」をクリック）。以降のステップでは DOM エンジンを使用します",
+    "schedError": "スケジュール実行に失敗しました：",
+    "pageNoResponse": "ページが応答しません",
+    "schedDone": "スケジュール実行「{name}」が完了しました",
+    "schedFailed": "スケジュール実行「{name}」が失敗しました：{err}",
+    "menuOpenEditor": "BrowserBot：エディターをタブで開く",
+    "menuDevApi": "BrowserBot：開発者 API と MCP 連携",
+    "bridgeFileFailed": "ブリッジファイルを保存できませんでした：{err}",
+    "bridgeFileTimeout": "ブリッジファイルの保存がタイムアウトしました。Chrome がファイルが有害な可能性があると警告した場合は、ダウンロード一覧で「保存」を選んでからもう一度お試しください。",
+    "bridgeFileMissing": "このパッケージには {file} が含まれていません。お使いのシステム用の BrowserBot パッケージ（名前が -mac.zip、-win.zip、-linux.zip で終わるもの）を使用してください。正しいパッケージの場合は、ウイルス対策ソフトがファイルを隔離した可能性があります。復元してから拡張機能を再読み込みしてください。",
+    "bridgeFileBlocked": "ダウンロードがブロックされました（{err}）。Chrome またはセキュリティソフトがこのプログラムを止めました。Windows セキュリティの「保護の履歴」で許可してから、もう一度ダウンロードしてください。",
+    "bridgeFileCanceled": "ダウンロードはキャンセルされました（Chrome の確認で「破棄」を選んだか、ダウンロードがキャンセルされました）。"
+  },
+  "rec": {
+    "openStart": "開始ページを開く",
+    "switchTab": "タブを切り替え",
+    "backForward": "ブラウザーの戻る / 進む",
+    "segStart": "セグメントの開始ページ",
+    "pwParam": "パスワード（記録していません。実行時に入力）"
+  },
+  "content": {
+    "pickHint": "🎯 選択する要素をクリックしてください（Esc でキャンセル）",
+    "pwMasked": "パスワードは記録していません：実行時に password を入力します",
+    "notFound": "要素が見つかりません：{target}",
+    "notSelect": "select の対象は <select> である必要があります",
+    "noOption": "ドロップダウンに選択肢「{value}」がありません。選択可能：{options}",
+    "badScroll": "無効なスクロール値「{value}」",
+    "notTable": "対象がテーブルではありません",
+    "notFileInput": "upload の対象は <input type=file> である必要があります",
+    "unknownAction": "不明なアクション {action}",
+    "unknownOp": "不明な操作 {op}",
+    "fileMasked": "録画中はファイルのフルパスを取得できません。実行時に file を入力します"
+  },
+  "cdp": {
+    "noTarget": "このタブのデバッグ対象が見つかりません",
+    "attachFailed": "タブにアタッチできません（CDP）：{err}",
+    "inputTimeout": "ページが入力イベントに応答しません（タブがバックグラウンドにあるか、一時停止されている可能性があります）",
+    "detached": "デバッガー接続が切断されました",
+    "badKey": "サポートされていないキー「{key}」",
+    "scriptError": "ページスクリプトのエラー：",
+    "noFileInput": "ファイル入力が見つかりません"
+  },
+  "common": {
+    "unknownError": "不明なエラー",
+    "listSep": "；",
+    "enumSep": "、",
+    "segment": "セグメント",
+    "flow": "フロー",
+    "colon": "：",
+    "minutes": "{n} 分",
+    "seconds": "{n} 秒",
+    "segmentCap": "セグメント",
+    "workflowCap": "ワークフロー",
+    "flowCap": "フロー",
+    "copied": "コピーしました",
+    "comma": "、",
+    "cancel": "キャンセル",
+    "ok": "OK",
+    "delete": "削除"
+  },
+  "net": {
+    "listenStopped": "ネットワーク監視を停止しました",
+    "notListening": "まだ監視していません。先に listen を実行してください",
+    "packetTimeout": "パケットの待機がタイムアウトしました（{ms} ms）",
+    "listenCdp": "ネットワーク監視を開始（CDP）：{target}",
+    "all": "すべて",
+    "listenHook": "ネットワーク監視を開始（ページフック、ページにはアタッチしません）：{target}",
+    "gotPacket": "パケットを受信：{label}",
+    "gotPackets": "パケットを {n} 個受信しました",
+    "lastPacket": "、最後：{label}",
+    "packetCount": "：{want} 個必要、{got} 個受信済み",
+    "wsSend": "送信",
+    "wsRecv": "受信",
+    "sseMsg": "SSE メッセージ"
+  },
+  "bridge": {
+    "localOnly": "セキュリティのため、ブリッジはローカルアドレスにのみ接続できます",
+    "connectFailed": "接続に失敗しました（ブリッジサーバーは起動していますか？）",
+    "closed": "ブリッジ接続が切断されました",
+    "badToken": "トークンが正しくありません",
+    "notConnected": "ローカルブリッジが接続されていません（設定 → ローカルブリッジ）",
+    "reqTimeout": "ブリッジリクエスト {method} がタイムアウトしました",
+    "serviceFailed": "ローカルサービスが起動しませんでした",
+    "portBusyBridge": "ポート {port} は別の BrowserBot ローカルサービス（v{version}、プロセス {pid}）が使用中です。トークンがこのコンピューターのものと異なるため、拡張機能から接続できません。ターミナルで {kill} を実行して終了し、「確認」をクリックする（または少し待つ）と接続します。",
+    "portBusyPath": "プログラムの場所：{path}",
+    "portBusyOther": "ポート {port} は別のプログラムが使用中です：ローカルブリッジの詳細設定でアドレスを別のポート（例：ws://127.0.0.1:17320/ext）に変えて保存してください。"
+  },
+  "util": {
+    "dataUrl": "[{head}… {n} バイト]",
+    "array": "[配列、{n} 件] {sample}"
+  },
+  "expr": {
+    "unclosedString": "文字列が閉じられていません",
+    "badChar": "認識できない文字「{c}」",
+    "badMember": "無効なメンバー名",
+    "incomplete": "式が不完全です",
+    "badKey": "無効なオブジェクトキー",
+    "unexpected": "予期しない「{tok}」",
+    "extra": "末尾に余分な「{tok}」があります",
+    "forbiddenProp": "プロパティ {prop} へのアクセスは許可されていません",
+    "unknownFn": "不明な関数 {fn}()",
+    "methodNotAllowed": "メソッド .{name}() の呼び出しは許可されていません",
+    "methodTarget": ".{name}() は文字列・数値・配列にのみ使用できます",
+    "notMethod": ".{name} はメソッドではありません",
+    "badCall": "サポートされていない呼び出し",
+    "cannotEval": "評価できません",
+    "expected": "「{want}」が必要です（実際：{got}）",
+    "end": "入力の末尾"
+  },
+  "loc": {
+    "badCond": "条件「{cond}」を解析できません",
+    "empty": "ロケーターが空です",
+    "relFirst": "{dir} は別のロケーターの後に置く必要があります（例：text=ユーザー名 >> next）",
+    "crossFrame": "クロスオリジンの iframe にはチェーンで入れません。代わりにステップの opts.frame にその iframe の URL の一部を指定してください"
+  },
+  "run": {
+    "stopped": "停止しました",
+    "runTimeoutStopped": "フロー全体の実行時間が {time} を超えたため、停止しました",
+    "runTimeout": "フローの実行時間が {time} を超えました（フローの最大実行時間）",
+    "breakpoint": "ブレークポイント：ステップ {n}",
+    "stepAborted": "このステップはタイムアウトにより中止されました",
+    "flowHasErrors": "フロー「{name}」にエラーがあります：",
+    "stepError": "ステップ {n}：{msg}",
+    "breakOutside": "break/continue がループ内にありません",
+    "whileMax": "while が最大反復回数 {max} に達したため、ループを抜けました",
+    "stepTimeout": "ステップの最大時間 {time} を超えたため中止しました（ステップの opts.stepTimeout または設定で調整できます）",
+    "retry": "ステップ {n} が失敗しました。再試行 {attempt}/{retry}：{err}",
+    "stepFailed": "ステップ {n} {cmd} {status}：{err}",
+    "failedSkipped": "失敗（スキップ）",
+    "failed": "失敗",
+    "notImplemented": "未実装のコマンド：{cmd}",
+    "cdpNeededFailed": "CDP をアタッチできなかったため、このステップを実行できません",
+    "cdpNeededDom": "このステップには CDP（ネットワーク監視 / アップロード / ドラッグ / 初期化スクリプトなど）が必要ですが、エンジンが「DOM イベント」になっています。「スマート」または「リアル入力（CDP）」に切り替えてください。",
+    "nativeNotEnabled": "システムレベル入力は実際のマウスとキーボードを占有するため、設定でエンジンを「システムレベル入力」にした場合のみ使えます",
+    "nativeBusy": "別のフローがシステムレベル入力を使用中です：実際のマウスとキーボードは同時に 1 つのフローしか使えません",
+    "nativeBusyBy": "システムレベル入力は {name} のフローが使用中です：実際のマウスとキーボードは同時に 1 つのフローしか使えません",
+    "nativeStart": "システムレベル入力：実行中はマウスとキーボードに触れないでください。マウスを動かすとフローが止まります",
+    "nativeNoPointer": "ページが実際のマウスイベントを受け取れないため、クリックしていません：別のウィンドウがブラウザを隠している可能性があります",
+    "native_unsupported": "このシステムではまだシステムレベル入力を使えません（macOS、Windows、X11 の Linux のみ）",
+    "native_denied": "マウスとキーボードのイベント送信がシステムで許可されていません：設定の案内に従ってアクセシビリティの権限をオンにしてください",
+    "native_not_front": "ブラウザのウィンドウが最前面にないため停止しました：システムレベル入力は他のプログラムを操作しません",
+    "native_user_moved": "マウスが動かされたため、システムレベル入力を停止しました",
+    "nativeNoBridge": "システムレベル入力にはローカルサービスが必要です：設定で「ローカルブリッジ」をオンにしてください",
+    "nativeOldService": "ローカルサービスが古く、システムレベル入力に対応していません：設定で更新してください",
+    "nativeNoFocus": "ページにキーボードフォーカスがないため入力していません：先にページをクリックしてください",
+    "nativeIme": "入力メソッドがキー入力を受け取ったため、取り消して貼り付けで入力しました（英語入力に切り替えると避けられます）",
+    "cdpTemp": "このステップには CDP が必要なため、一時的にページにアタッチしました（Chrome をサイレント起動フラグなしで起動している場合は、上部にデバッグバナーが表示されます）",
+    "cdpFailed": "CDP のアタッチに失敗しました：{err}",
+    "cdpFallbackDom": "CDP のアタッチに失敗したため、今回の実行では DOM エンジンを使用します：{err}",
+    "infobarDetected": "ブラウザにデバッグバーが表示されました。サイレントモードで再起動すると消えます。パネルの案内、または設定の「サイレントで再起動」を参照してください。",
+    "noIframe": "iframe が見つかりません：{frame}",
+    "pageTimeout30": "ページが 30 秒間応答しません（フリーズしているか、読み込み中の可能性があります）",
+    "pageNoResponseNav": "ページが応答しません（ページ遷移中の可能性があります）",
+    "cannotInject": "このページではスクリプトを実行できません（chrome:// やウェブストアなどの制限されたページには対応していません）：{err}",
+    "noTarget": "ロケーター（target）がありません",
+    "usedAlt": "メインのロケーターが一致しなかったため、代替ロケーターを使用しました：{loc}",
+    "healFailed": "AI 自己修復に失敗しました：{err}",
+    "whyDisabled": "要素が無効（disabled）です",
+    "whyHidden": "要素は存在しますが非表示です",
+    "whyNotFound": "見つかりません",
+    "waitElTimeout": "要素の待機が {ms} ms でタイムアウトしました（{why}）：{target}",
+    "healed": "AI 自己修復：{from} → {to}（{reason}）",
+    "noIframeTop": "トップレベルのページに iframe が見つかりません：{frame}",
+    "tabClosed": "タブが閉じられました",
+    "pageLoadSlow": "ページの読み込みが {ms} ms を超えました。続行します",
+    "noNavAfterClick": "クリック後にページ遷移が発生しませんでした",
+    "tabNotFound": "タブが見つかりません：{key}",
+    "noPrevTab": "戻れるタブがありません",
+    "waitUrlTimeout": "URL が {pattern} に一致するのを待機中にタイムアウトしました（現在：{url}）",
+    "elGone": "クリック前に要素が消えました",
+    "obscured": "要素が {by} に覆われているため、DOM クリックを使用します",
+    "domTypeFailed": "DOM 入力が反映されませんでした（フィールドの値は「{value}」）。実際のキーボード入力に切り替えます",
+    "selected": "「{option}」を選択しました",
+    "checkNoChange": "{action}しても状態が変わりませんでした",
+    "checkAction": "チェック",
+    "uncheckAction": "チェック解除",
+    "filesSelected": "{n} 個のファイルを選択しました",
+    "waitStateTimeout": "要素「{target}」が {state} になるのを待機中にタイムアウトしました",
+    "assertText": "アサーション失敗：要素のテキスト「{text}」に「{want}」が含まれていません",
+    "assertExpr": "アサーション失敗：{expr}",
+    "scraped": "{n} 件を取得しました。{name} は合計 {total} 件です",
+    "emptyFields": "取得したフィールド {fields} はほとんどの行で空です。これらのロケーターを確認してください",
+    "setNeedsName": "set には変数名（target）が必要です",
+    "cspFallback": "ページのセキュリティポリシーによりスクリプトがブロックされたため、CDP 経由で実行します",
+    "varEmpty": "変数 {name} が空です",
+    "callTooDeep": "call のネストが深すぎます",
+    "flowNotFound": "フローが見つかりません：{name}",
+    "callStart": "▶ {kind}「{name}」を呼び出します",
+    "callOutput": "◀ {kind}「{name}」の出力：{value}",
+    "callFailed": "{kind}「{name}」が失敗しました：{err}",
+    "openSegStart": "セグメントの開始ページ {url} を開きます",
+    "notSegStart": "現在のページはセグメントの開始ページ（{url}）ではありません。続行します",
+    "aiNotConfigured": "AI が設定されていません。先に設定でモデルサービスを設定してください",
+    "aiExtracted": "AI 抽出 {name} = {value}",
+    "requestFailed": "リクエストに失敗しました：",
+    "noResult": "ページから結果が返されませんでした",
+    "notJson": "レスポンスが JSON ではありません（HTTP {status}）",
+    "requestDone": "{method} {url} → {status}、{name}.body = {body}",
+    "saveVarNeedsName": "saveVar には名前（target）が必要です",
+    "savedVar": "保存しました：{name} = {value}",
+    "loadVarNeedsName": "loadVar には名前（target）が必要です",
+    "loadedVar": "読み込みました：{key} → {name} = {value}",
+    "appendNeedsName": "appendData にはデータセット名（target）が必要です",
+    "appended": "データセット「{name}」に {n} 行を追加しました（合計 {total} 行）",
+    "notified": "通知：{title} {body}",
+    "cookies": "Cookie を {n} 件読み取りました → {name}",
+    "downloadFailed": "ダウンロードに失敗しました：{err}",
+    "downloadTimeout": "ダウンロードがタイムアウトしました（{ms} ms）",
+    "downloadAmbiguous": "「{file}」をどのフローがダウンロードしたのか判別できません（複数のフローが同じサイトからダウンロード中）：誤ったファイルを取らないよう、ここで止めます。ダウンロードが重ならないようにしてください",
+    "noHref": "要素にダウンロードできる href / src がありません",
+    "downloaded": "ダウンロードしました：{file}",
+    "noNewDownload": "{ms} ms 以内に新しいダウンロードがありませんでした",
+    "downloadDone": "ダウンロードが完了しました：{file}",
+    "waitUserDefault": "ページで操作を終えたら「続行」をクリックしてください",
+    "waitUser": "⏸ ユーザーの操作待ち：{msg}{max}",
+    "waitUserMax": "（最大 {time}）",
+    "waitUserTimeout": "ユーザーの操作を {time} 以上待ったため、タイムアウトしました",
+    "initJsDone": "初期化スクリプトを登録しました（この実行中の以降のページに適用されます）",
+    "aiClickRetryShot": "テキストスナップショットで「{desc}」が見つからないため、スクリーンショットを添付して再試行します",
+    "aiClickNotFound": "AI は「{desc}」を見つけられませんでした{reason}",
+    "aiLocated": "AI が「{desc}」を特定しました → {loc}",
+    "agentCannot": "AI エージェントは {cmd} を実行できません",
+    "exportedN": "{n} 行を {file} にエクスポートしました",
+    "exported": "{file} にエクスポートしました",
+    "varMissing": "変数 {name} に値がありません：実行前に「実行パラメーター」で入力するか、フロー変数に設定してください。API / MCP から実行するときは vars で渡してください",
+    "bgHint": "このタブはバックグラウンドで実行されました。バックグラウンドでは内容を読み込まないページもあります。設定の「実行中にタブを前面に表示する」を有効にしてやり直してください。"
+  },
+  "dsl": {
+    "notObject": "フローは JSON オブジェクトである必要があります",
+    "stepsNotArray": "steps は配列である必要があります",
+    "untitled": "無題のフロー",
+    "unknownCmd": "不明なコマンド「{cmd}」",
+    "missingTarget": "{cmd} に target がありません",
+    "midOutsideIf": "{cmd} は if ブロック内に置く必要があります",
+    "extraEnd": "余分な end があります",
+    "loopOnly": "{cmd} はループ内に置く必要があります",
+    "missingEnd": "{cmd} に対応する end がありません"
+  },
+  "ai": {
+    "usageIn": "入力 {n}",
+    "usageCache": "キャッシュヒット {n}{write}",
+    "usageWrite": " / 書き込み {n}",
+    "usageOut": "出力 {n}",
+    "notConfigured": "AI が設定されていません：設定でモデルサービスの URL、モデル名、API キーを入力してください",
+    "timeout": "{api} が {s} 秒以内に応答しなかったため、タイムアウトしました",
+    "httpError": "{api} エラー {status}：{msg}",
+    "refused": "モデルがリクエストを拒否しました",
+    "reasonSuffix": "：{reason}",
+    "truncated": "モデルの出力が途中で切れました（max_tokens が小さすぎます）",
+    "callFailed": "モデルの呼び出しに失敗しました：",
+    "refusedColon": "モデルがリクエストを拒否しました：",
+    "incomplete": "モデルの出力が不完全です：",
+    "model": "モデル",
+    "badJson": "モデルが有効な JSON を返しませんでした：",
+    "segName": "セグメント {n}",
+    "shotReasonFail": "前回のテキストでの特定に失敗したか、モデルがスクリーンショットを要求しました",
+    "shotReasonFew": "ページ上の操作可能な要素が非常に少ないため",
+    "withShot": "🤖 スクリーンショットを添付します（{reason}）",
+    "noVision": "🤖 このモデルは画像に対応していないため、以降はテキストスナップショットのみを使用します",
+    "round": "🤖 ラウンド {n}：{thought}（{usage}）",
+    "result": "🤖 結果：{result}",
+    "total": "🤖 エージェント合計：{usage}",
+    "actionFailed": "🤖 アクション失敗：{action}：{err}",
+    "maxSteps": "🤖 ステップ上限 {max} に達したため、エージェントを停止しました（{usage}）"
+  },
+  "ex": {
+    "amazonSearch": {
+      "name": "デモ：Amazon 検索結果のスクレイピング",
+      "desc": "キーワードで Amazon を検索し、複数ページにわたって ASIN・タイトル・価格・評価・レビュー数・リンクを取得して CSV にエクスポートします。実行前にキーワードとページ数を指定できます。",
+      "pPages": "取得するページ数",
+      "cOpen": "検索結果ページを開く",
+      "cLoop": "1 ページずつ取得",
+      "cWait": "結果を待つ（CAPTCHA が表示されたらページ上で解決してください）",
+      "cScrape": "このページの商品を取得",
+      "cNext": "次のページ",
+      "log": "合計 ${len(items)} 件の商品を取得しました",
+      "cExport": "CSV をエクスポート（ダウンロードフォルダーに保存）"
+    },
+    "common": {
+      "keyword": "検索キーワード",
+      "scrolls": "下にスクロールして追加読み込みする回数"
+    },
+    "amazonDetail": {
+      "name": "デモ：Amazon 商品詳細と価格履歴",
+      "desc": "ASIN で商品ページを開き、タイトル・価格・評価・レビュー数・在庫状況を抽出して「Amazon 価格履歴」データセットに追加します。スケジュール実行と組み合わせると価格を監視できます。実行前に ASIN を指定できます。",
+      "pAsin": "商品 ASIN（商品リンクの /dp/ の後にある 10 文字のコード）",
+      "cOpen": "商品ページを開く",
+      "dataset": "Amazon 価格履歴",
+      "cAppend": "レコードを追加（「ログ / データ」タブで表示・エクスポートできます）",
+      "log": "${title} · ${price} · ${rating} · レビュー ${reviews} 件"
+    },
+    "tiktokFollowers": {
+      "name": "デモ：TikTok フォロワー監視",
+      "desc": "TikTok アカウントのフォロワー数・フォロー数・いいね数を読み取って「TikTok フォロワー記録」データセットに記録し、フォロワー数が変化したらシステム通知を送ります。「スケジュール実行」をオンにすると定期的に監視できます。実行前にアカウント ID を指定できます。",
+      "pAccount": "アカウント ID（プロフィールリンクの @ の後の部分）",
+      "cOpen": "プロフィールページを開く",
+      "cLast": "前回記録したフォロワー数",
+      "dataset": "TikTok フォロワー記録",
+      "notifyTitle": "TikTok のフォロワー数が変化しました",
+      "notifyBody": "@${account}：${last} → ${followers}",
+      "cSave": "次回の比較のために今回の結果を保存",
+      "log": "@${account} のフォロワー数 ${followersText}（前回 ${last ?? \"記録なし\"}）"
+    },
+    "tiktokSearch": {
+      "name": "デモ：TikTok 動画のキーワード検索",
+      "desc": "キーワードで TikTok の動画を検索し、動画リンク・投稿者・動画 ID を取得します。TikTok はログインしていないと検索結果を表示しないため、フローが一時停止してページ上でのログインを求めます。実行前にキーワードを指定できます。",
+      "cOpen": "動画の検索結果を開く",
+      "waitLogin": "TikTok はログインしていないと検索結果を表示しません：このページで TikTok にログインし、結果が表示されたら「続行」をクリックしてください",
+      "cScroll": "スクロールしてさらに読み込む",
+      "cUnique": "重複を削除",
+      "log": "キーワード「${keyword}」：動画 ${len(videos)} 件を取得しました"
+    },
+    "githubStars": {
+      "name": "デモ：GitHub リポジトリのスター監視",
+      "desc": "GitHub の公開 API から正確なスター数を取得し（ページのデザイン変更の影響を受けません）、「GitHub スター記録」データセットに記録します。実行前にリポジトリを指定できます。",
+      "pRepo": "リポジトリ（所有者/リポジトリ名）",
+      "cApi": "公開 API、正確な数値",
+      "cFallback": "API が使えない場合は、ページ上の「12.6k stars」というテキストにフォールバック",
+      "dataset": "GitHub スター記録",
+      "log": "${repo}：${stars} スター"
+    },
+    "listen": {
+      "name": "デモ：API パケットの監視（無限スクロール）",
+      "desc": "先に監視を開始してからリクエストを発生させ、API の JSON を直接取得します。スマートモードでは fetch / XHR をページフックで捕捉するため、ページにアタッチせず、デバッグバナーも表示されません。実行前にスクロール回数を変更できます。",
+      "cListen": "API の監視を開始",
+      "cOpen": "ページの読み込み時に API の 1 ページ目がリクエストされます",
+      "cWait": "パケットを待機（body は自動的に JSON として解析されます）",
+      "cScroll": "一番下までスクロールして次のページを読み込ませる",
+      "log": "API から ${len(quotes)} 件の名言を取得しました。最初の名言の著者：${quotes[0].author.name}"
+    },
+    "ai": {
+      "name": "デモ：AI ランタイムエージェント",
+      "desc": "先に設定でモデルを構成してください。AI がページを観察して指示を自律的に完了します。実行されたステップはフローとして保存できます。",
+      "pTask": "AI に実行させたいこと",
+      "task": "ランキング 1 位の記事を見つけて、そのタイトルとポイントを返してください",
+      "log": "AI の結果：${$ai}"
+    }
+  },
+  "panel": {
+    "bgRestarted": "バックグラウンドが再起動しました。もう一度お試しください",
+    "groupWorkflows": "ワークフロー",
+    "groupSegments": "セグメント",
+    "groupFlows": "フロー",
+    "newFlowName": "新しいフロー",
+    "unsaved": "未保存",
+    "saved": "保存済み",
+    "saveFailedShort": "保存失敗",
+    "saveFailed": "保存に失敗しました：",
+    "schedDaily": "（毎日 {at}）",
+    "schedEvery": "（{n} 分ごと）",
+    "csvPrompt": "{n} 行をインポートします。保存先の変数名：",
+    "csvImported": "{n} 行を変数 {name} にインポートしました。forEach で 1 行ずつ処理できます",
+    "csvFailed": "CSV の解析に失敗しました：",
+    "stepErr": "ステップ {n}：{msg}",
+    "stepCount": "{n} ステップ",
+    "needTarget": "先にロケーターを入力してください",
+    "matchCount": "{n} 件一致（表示中 {visible} 件）：{first}",
+    "noMatch": "ページに一致する要素がありません",
+    "flowErrors": "フローにエラーがあります：ステップ {n} {msg}",
+    "noFlowOpen": "フローが開かれていません：上で選ぶか、新しく作成してください。",
+    "resume": "続行",
+    "pause": "一時停止",
+    "stopRec": "記録を停止",
+    "recTitle": "記録を開始",
+    "recChoose": "現在のフロー「{name}」には既に {n} ステップあります。記録したステップをどこに追加しますか？",
+    "recNew": "新しいフロー",
+    "recAppend": "現在のフローに追加",
+    "recFlowName": "記録 {time}",
+    "recEndedN": "記録を終了しました：{n} ステップ",
+    "rec": "記録",
+    "recordingHint": "記録中：ウェブページで操作すると、ステップが自動的に追加されます",
+    "ready": "準備完了",
+    "pickingHint": "要素選択中：ウェブページ上の対象要素をクリックしてください（Esc でキャンセル）",
+    "runningSeg": "実行中 · セグメント「{name}」",
+    "runningName": "実行中：{name}",
+    "waitUser": "ユーザーの操作待ち：{msg}（完了したら ⏸ をクリックして続行）",
+    "needUser": "ユーザーの操作が必要です：",
+    "paused": "一時停止中{at}。ステップ実行または続行できます",
+    "pausedAt": "（ステップ {n} の前）",
+    "doneIn": "{sec} 秒で完了",
+    "runDone": "実行完了（{sec} 秒）",
+    "errorPrefix": "エラー：",
+    "sumOk": "✓ 成功",
+    "sumStopped": "■ 停止",
+    "sumFailed": "✗ 失敗",
+    "recording": "記録中",
+    "locFilled": "ロケーターを入力しました：",
+    "clickAdded": "クリックステップを追加し、ロケーターをコピーしました：",
+    "nothingToExport": "エクスポートするデータがありません",
+    "appliedWithIssues": "適用しましたが、{n} 件の問題があります：{msg}",
+    "applied": "適用しました",
+    "jsonError": "JSON が正しくありません：",
+    "copySuffix": " - コピー",
+    "examplesRestored": "{n} 個のデモを復元しました：{names}",
+    "examplesAllThere": "デモフローはすべてそろっています。復元するものはありません",
+    "deleteConfirm": "フロー「{name}」を削除しますか？",
+    "imported": "{n} 個のフローをインポートしました",
+    "importFailed": "インポートに失敗しました：",
+    "runningPrefix": "実行中：",
+    "initFailed": "初期化に失敗しました：",
+    "needGoal": "先に目標を入力してください",
+    "segGenerating": "AI がセグメントの仕様からステップを生成しています…",
+    "segReplaceConfirm": "AI が {n} 個のステップを生成しました。このセグメントの現在の {old} 個のステップを置き換えますか？",
+    "compileConfirm": "AI が仕様に従って対象タブで実際にタスクを実行し、記録した具体的なステップでこのセグメントを置き換えます。続行しますか？",
+    "cmdCopied": "起動コマンドをコピーしました",
+    "copyFailed": "コピーに失敗しました。コマンドを手動で選択してください",
+    "noDataset": "まだデータセットがありません",
+    "clearDatasetConfirm": "データセット「{name}」をクリアしますか？",
+    "runTitle": "「{name}」を実行",
+    "emptySteps": "まだステップがありません。<br><b>記録</b>をクリックしてウェブページで操作するか、<b>AI</b> タブでタスクを一文で説明してください。<br>または<b>ステップを追加</b>をクリックします。",
+    "noData": "データがありません",
+    "first300": "全 {n} 行のうち最初の 300 行を表示しています",
+    "targetActive": "対象：アクティブなタブ",
+    "none": "（なし）",
+    "segGenerated": "{n} 個のステップを生成しました",
+    "compiled": "{n} 個の具体的なステップにコンパイルしました",
+    "compiledMissing": "；注意：出力変数 {names} に値が書き込まれていません。extract / scrape ステップを追加してください"
+  },
+  "chat": {
+    "aiFlowPrefix": "AI：",
+    "generating": "ページを分析してフローを生成しています…",
+    "vars": "変数：",
+    "usage": "使用量：",
+    "checkError": "セルフチェックのエラー：",
+    "checkOk": "✓ 現在のページで {n} 件を試験取得しました。すべてのフィールドに値があります",
+    "checkEmpty": "セルフチェック：フィールド {fields} の値を取得できませんでした",
+    "checkFixed": "；実際のページに合わせて {fields} を修正しました",
+    "checkStill": "；まだ空のフィールド：{fields}。手動で確認してください",
+    "load": "エディターに読み込む",
+    "append": "現在のフローに追加",
+    "saveNew": "新しいフローとして保存",
+    "loadRun": "読み込んで実行",
+    "agentStarted": "エージェントを開始しました。ページを観察しています…",
+    "agentDone": "✅ 完了",
+    "agentRecorded": "{n} 個のアクションを実行しました（安定したロケーターに変換済み）。フローとして保存すると、以後は AI なしで再生できます：",
+    "saveAsNew": "新しいフローとして保存",
+    "planning": "タスクを分解しています…",
+    "planSegments": "セグメント（{n}）：それぞれ個別に保存され、単独で実行・再利用できます",
+    "planStepsReady": "（{n} ステップ生成済み）",
+    "planStepsPending": "（対象ページで生成予定）",
+    "planWorkflow": "ワークフロー：",
+    "planCreate": "ワークフローとセグメントを作成",
+    "planCreated": "ワークフロー「{name}」と {n} 個のセグメントを作成しました",
+    "planPendingSegs": "；{n} 個のセグメントはまだコンパイルが必要です（セグメントを開く → AI 探索・コンパイル）",
+    "saveAsSegment": "セグメントとして保存",
+    "saveAsSegmentTitle": "ワークフローから呼び出せるセグメントとして保存し、書き込んだ変数を出力にします",
+    "savedSegment": "セグメント「{name}」として保存しました。出力：{outputs}"
+  },
+  "bridgeUi": {
+    "waiting": "未接続：ローカルサービスを待機中",
+    "disabled": "無効",
+    "connecting": "接続中…",
+    "error": "エラー：",
+    "connectedTo": "ローカルサービスに接続済み ✓（v{version}）",
+    "notInstalled": "ローカルサービスが未インストールです：下の手順で一度インストールしてください",
+    "forbidden": "ローカルサービスは別の拡張機能 ID 用にインストールされています（拡張機能のフォルダーが変わった？）：下の手順で再インストールしてください",
+    "starting": "ローカルサービスを起動しています…",
+    "replaced": "別の Chrome（または別のプロファイル）がローカルサービスを使用中です。互いに接続を奪い合わないよう、こちらは接続せずに待ち、あちらが切断すると自動で接続します。こちらを使うには「確認」を押してください。",
+    "serviceError": "ローカルサービスのエラー：{err}"
+  },
+  "settingsUi": {
+    "testing": "テスト中…",
+    "testOk": "✓ 接続成功（{api} · {model}）",
+    "cacheTesting": "確認中（同じリクエストを 2 回送信）…",
+    "cacheHit": "✓ キャッシュが機能しています（{api}）：2 回目のリクエストの入力 {input} トークン、キャッシュヒット {hit}",
+    "cacheMiss": "✗ キャッシュヒットなし（{api}）：{reason}；1 回目の書き込み {write}、2 回目のヒット 0",
+    "cacheMaybeUnsupported": "モデル / ゲートウェイがプロンプトキャッシュに対応していないか、キャッシュがまだ有効になっていない可能性があります",
+    "cacheDisabled": "プロンプトキャッシュが無効になっています"
+  },
+  "chart": {
+    "if": "もし ",
+    "else": "そうでなければ",
+    "elseIf": "そうでなくもし ",
+    "forEach": "↻ {list} の各項目を繰り返し（{item}）",
+    "repeat": "↻ {n} 回繰り返し",
+    "while": "↻ {cond} の間ループ",
+    "yes": "はい",
+    "segPrefix": "セグメント ",
+    "mermaidCopied": "Mermaid フローチャートのコードをコピーしました",
+    "branch": "条件分岐",
+    "noOp": "（アクションなし）",
+    "callTitle": "{kind}「{name}」",
+    "open": "開く",
+    "notFound": "（見つかりません）",
+    "inputs": "入力：",
+    "outputs": "出力：",
+    "storeIn": "格納先 ",
+    "start": "開始",
+    "end": "終了",
+    "noSteps": "（まだステップがありません）",
+    "expand": "セグメントのステップを展開",
+    "copyMermaid": "Mermaid をコピー",
+    "organize": "連結 / 整理"
+  },
+  "step": {
+    "dragHint": "ドラッグで並べ替え、ダブルクリックでブレークポイントを切り替え",
+    "pick": "ページ上の要素を選択",
+    "find": "ページ上の一致をハイライト",
+    "more": "その他のオプション",
+    "healedWith": "代替 / AI ロケーターを使用しました：",
+    "adopt": "採用",
+    "comment": "コメント",
+    "commentPh": "このステップで行うこと",
+    "opts": "オプション opts（JSON）",
+    "optsAvail": "使用可能：",
+    "optsCommon": "共通：timeout（要素の待機）/ stepTimeout（このステップの最大時間）/ optional / retry / index / frame / engine",
+    "alts": "代替ロケーター（1 行に 1 つ。メインのロケーターが失敗したときに順番に試します）",
+    "disable": "無効化",
+    "bp": "ブレークポイント",
+    "runOne": "このステップを実行",
+    "runFrom": "ここから実行",
+    "up": "上へ移動",
+    "down": "下へ移動",
+    "insert": "下に挿入",
+    "dup": "複製",
+    "del": "削除"
+  },
+  "contract": {
+    "in": "入力",
+    "out": "出力",
+    "title": "種類と仕様",
+    "kind": "種類",
+    "kindFlow": "通常のフロー",
+    "kindSegment": "セグメント（単独で実行、またはワークフローから呼び出し）",
+    "kindWorkflow": "ワークフロー（複数のセグメントを連結）",
+    "goal": "目標（AI がセグメントを生成 / コンパイルするときに使用）",
+    "goalPh": "例：商品一覧ページで、すべての商品のタイトル・価格・リンクを取得する",
+    "startUrl": "開始ページ（任意。現在のページが一致しない場合は自動的に開きます）",
+    "params": "入力パラメーター（1 行に 1 つ：名前 = デフォルト値 # 説明）",
+    "paramsPh": "keyword = ヘッドホン # 検索キーワード",
+    "outputs": "出力変数（1 行に 1 つ：名前 # 説明）",
+    "outputsPh": "items # 商品の配列",
+    "genTitle": "現在のページ構造とセグメントの仕様から具体的なステップを生成します",
+    "gen": "AI でステップを生成（現在のページ）",
+    "compileTitle": "AI が現在のページで仕様どおりに一度実行し、操作を記録・パラメーター化してセグメントのステップを置き換えます",
+    "compile": "AI 探索・コンパイル",
+    "hint": "入力 / 出力を宣言したセグメントは独立したスコープで実行されます。ワークフローからは <code>call</code> で呼び出し、<code>opts.args</code> で引数を渡し、<code>value</code> で出力を受け取ります。"
+  },
+  "ckpt": {
+    "loop": "ループ {n} 回目の",
+    "stopped": "前回の実行は{loop}ステップ {n} で停止されました（{when}）",
+    "interrupted": "前回の実行は{loop}ステップ {n} で中断されました（{when}）",
+    "resume": "チェックポイントから再開",
+    "clear": "クリア"
+  },
+  "settings": {
+    "langAuto": "自動（ブラウザーに合わせる）",
+    "general": "一般",
+    "lang": "言語 · Language",
+    "exec": "実行",
+    "engine": "デフォルトのエンジン",
+    "engineAuto": "スマート：主に DOM イベントを使用し、必要なときだけアタッチ（通常はバナーなし、推奨）",
+    "engineCdp": "リアル入力 CDP（拡張機能に内蔵。サイレント起動フラグと併用）",
+    "engineRemote": "リモート CDP（バナーなし。ブリッジとデバッグポートが必要）",
+    "engineDom": "DOM イベント（バナーなし、isTrusted=false）",
+    "engineNative": "システムレベル入力（実際のマウスとキーボード、isTrusted=true、バナーなし。実行中はマウスを占有し、ローカルブリッジが必要）",
+    "nativeNeedBridge": "システムレベル入力はローカルサービスが送信します：下の「ローカルブリッジ」をオンにしてください。",
+    "nativeNeedUpdate": "ローカルサービスが古く、システムレベル入力に対応していません：下で更新してください。",
+    "nativeUnsupported": "このシステムではまだシステムレベル入力を使えません（macOS、Windows、X11 の Linux のみ）。",
+    "nativeNeedTrust": "まだ許可されていません：ボタンを押し、「プライバシーとセキュリティ → アクセシビリティ」でスイッチをオンにしてください。ここで自動的に確認します。",
+    "nativeReady": "使用できます。実行中は実際のマウスとキーボードを占有し、マウスを動かすとフローが止まります。",
+    "nativeTrustBtn": "アクセシビリティ設定を開く",
+    "human": "人間らしい操作（揺らぎのあるマウス軌跡、ランダムなクリック位置、1 文字ずつの入力、操作間隔の変動）",
+    "humanPace": "人間らしい操作のペース",
+    "paceFast": "速い",
+    "paceNormal": "標準",
+    "paceSlow": "遅い",
+    "timeout": "要素の待機タイムアウト（ms）",
+    "pageLoadTimeout": "ページ読み込みのタイムアウト（ms）",
+    "stepTimeout": "ステップごとの最大時間（ms、0 = 無制限。各ステップの opts.stepTimeout で上書き可能）",
+    "runTimeout": "フロー全体の最大時間（ms、0 = 無制限）",
+    "waitUserTimeout": "ユーザー操作の最大待機時間（ms、0 = 無制限）",
+    "stepDelay": "ステップ間の追加の待ち時間（ms）",
+    "dialog": "ダイアログ",
+    "dialogAccept": "自動で承諾",
+    "dialogDismiss": "自動でキャンセル",
+    "dialogIgnore": "何もしない",
+    "onError": "エラー時",
+    "onErrorStop": "実行を停止",
+    "onErrorContinue": "ログに記録して続行",
+    "foreground": "実行中にタブを前面に表示する（既定ではバックグラウンドで実行し、表示中のタブは切り替えません）",
+    "keepAttached": "実行後もデバッガーのアタッチを維持する（バナーのちらつきを軽減）",
+    "aiHeal": "失敗したロケーターを AI がページをもとに修復する",
+    "ai": "AI モデル",
+    "provider": "プロトコル",
+    "providerAnthropic": "Anthropic Claude（Messages API）",
+    "providerOpenai": "OpenAI / 互換ゲートウェイ（社内ゲートウェイ / DeepSeek / Qwen / Kimi / Ollama）",
+    "openaiApi": "API スタイル",
+    "apiResponses": "Responses（/responses、OpenAI 推奨）",
+    "apiChat": "Chat Completions（/chat/completions、ほとんどの互換ゲートウェイで動作）",
+    "baseUrl": "サービス URL",
+    "apiKey": "API キー",
+    "apiKeyPh": "このブラウザーにのみ保存されます",
+    "model": "モデル",
+    "effort": "推論強度（effort）",
+    "effortLow": "low（高速）",
+    "temperature": "temperature（空欄でデフォルト。推論モデルは非対応）",
+    "vision": "ビジョン（スクリーンショット）",
+    "visionFallback": "テキストでの認識に失敗したときだけスクリーンショットを添付（推奨）",
+    "visionAlways": "毎ラウンドスクリーンショットを添付",
+    "visionOff": "オフ",
+    "cacheTitle": "プロンプトキャッシュ",
+    "cache": "プロンプトキャッシュを有効にする（変化しないシステムプロンプトを先頭に配置。Claude は cache_control、OpenAI は prompt_cache_key を使用）",
+    "cacheTtl": "Claude のキャッシュ保持期間",
+    "cacheTtl5m": "5 分（デフォルト）",
+    "cacheTtl1h": "1 時間（書き込み料金が高め。間隔の長いバッチ処理向け）",
+    "openaiCacheTtl": "OpenAI のキャッシュ保持期間",
+    "default": "デフォルト",
+    "ttl24h": "24h · prompt_cache_retention（GPT-5.5 以前）",
+    "ttl30m": "30m · prompt_cache_options.ttl（GPT-5.6+）",
+    "ttl12h": "12h · prompt_cache_options.ttl（GPT-5.6+、Responses のみ）",
+    "explicitBreakpoint": "明示的なキャッシュブレークポイント prompt_cache_breakpoint（GPT-5.6+）",
+    "stateful": "エージェントの会話を previous_response_id でサーバー側に引き継ぐ（store=true。データは OpenAI に保存されます）",
+    "chatCacheControl": "互換の明示的キャッシュ：system ブロックに cache_control を付ける（Qwen など）",
+    "cacheKeyCompat": "互換ゲートウェイにも prompt_cache_key を送信する",
+    "aiTest": "接続テスト",
+    "cacheTest": "キャッシュを確認",
+    "bridgeTitle": "ローカルブリッジ（Python スクリプトや Claude Code などの MCP クライアント用）",
+    "bridgeUrl": "URL",
+    "token": "トークン",
+    "tokenPh": "ローカルサービスが自動入力します",
+    "bridgeStatus": "状態：",
+    "save": "設定を保存",
+    "bridgeEnable": "有効にする（ローカルサービスを自動起動）",
+    "bridgeAdvanced": "詳細：接続アドレスとトークン（自動入力）"
+  },
+  "hdr": {
+    "flowSel": "フローを選択",
+    "new": "新しいフロー",
+    "more": "その他"
+  },
+  "menu": {
+    "import": "インポート（JSON / マクロ）",
+    "export": "このフローをエクスポート",
+    "exportAll": "すべてのフローをエクスポート",
+    "duplicate": "このフローを複製",
+    "openTab": "エディターをタブで開く",
+    "devapi": "開発者 API と MCP 連携",
+    "examples": "デモフローを復元",
+    "delete": "このフローを削除",
+    "organize": "フローを連結 / AI で整理…"
+  },
+  "tb": {
+    "runTitle": "実行（Ctrl/⌘+Enter）",
+    "run": "実行",
+    "pauseTitle": "一時停止 / 続行",
+    "stepTitle": "ステップ実行",
+    "stopTitle": "停止",
+    "recTitle": "ページ上の操作を記録",
+    "pickTitle": "ページから要素のロケーターを選択",
+    "engineTitle": "スマート（デフォルト）：主に DOM イベントを使用します。ページにアタッチせず、デバッグバナーも表示されません。CDP が必須のステップ（アップロード、ドラッグなど）のみ一時的にアタッチします。Chrome がサイレント起動フラグ付きで起動されたことを検出すると、すべてリアル入力に切り替えます\nリアル入力（CDP）：拡張機能に内蔵の chrome.debugger を使用し、イベントは isTrusted=true です。Chrome をサイレント起動フラグ付きで起動するとデバッグバナーを非表示にできます\nリモート CDP：ローカルブリッジと --remote-debugging-port を経由し、バナーは表示されません\nDOM：合成イベント、バナーなし、isTrusted=false システムレベル入力：OS が発行する実際のマウス・キーボードイベントです。ページを制御せず、バナーも出ません。実行中はマウスを動かさないでください。"
+  },
+  "engine": {
+    "auto": "スマート（デフォルト）",
+    "cdp": "リアル入力（CDP）",
+    "remote": "リモート CDP（バナーなし）",
+    "native": "システムレベル入力",
+    "dom": "DOM イベント"
+  },
+  "warn": {
+    "copyCmd": "コマンドをコピー"
+  },
+  "tabs": {
+    "steps": "ステップ",
+    "chart": "フローチャート",
+    "log": "ログ / データ",
+    "settings": "設定"
+  },
+  "tags": {
+    "you": "あなた（パネル）",
+    "sched": "スケジュール：{name}",
+    "busy": "タブ {tab}「{title}」は {owner} が操作中です（最後の操作は {ago}前）：見る（スナップショット、読み取り）ことはできますが、操作はできません。browser_open_tab で自分のタブを開くか、browser_tabs で空いているタブを探してください。{idle} 分間操作がなければ自動的に解放されます",
+    "busyUser": "タブ {tab}「{title}」はユーザーがパネルで引き継ぎました：見る（スナップショット、読み取り）ことはできますが、操作はできません。browser_open_tab で自分のタブを開いてください",
+    "notYours": "このタブは {owner} が操作中のため、解放できません",
+    "notYourRun": "このフローは {owner} が開始したものです：停止・一時停止できるのは自分で開始したフローだけです",
+    "secs": "{n} 秒",
+    "mins": "{n} 分",
+    "shotBusy": "タブ {tab} は {owner} が操作中で、前面にありません：スクリーンショットのために前面に切り替えると相手の邪魔になります。内容は browser_snapshot で確認してください",
+    "title": "複数の AI による同時操作",
+    "hint": "AI がタブを操作すると、そのタブにタグが付きます：ほかの AI は、タブが解放されるか、操作がないまま一定時間たつか、閉じられるまで、見ることはできても操作はできません。AI が自分で開いたタブは別ウィンドウに置き、AI ごとにグループ化します。",
+    "idle": "操作がないまま何分で解放するか",
+    "none": "現在占有されているタブはありません",
+    "release": "解放",
+    "idleFor": "{ago}操作なし",
+    "running": "実行中",
+    "takeOverConfirm": "このタブは {owner} が操作中です（最後の操作は {ago}前）。引き継ぐと、設定 →「複数の AI による同時操作」で解放するまで、相手はこのタブを操作できなくなります。引き継いで実行しますか？",
+    "takeOver": "引き継いで実行",
+    "released": "解放しました"
+  },
+  "steps": {
+    "flowNamePh": "フロー名",
+    "add": "ステップを追加"
+  },
+  "vars": {
+    "title": "フロー変数",
+    "ph": "1 行に 1 つ：keyword = スマートフォン\npages = 3",
+    "hint": "ステップ内では <code>${変数}</code> で参照します。数値、true/false、JSON は自動的に型が判別されます。インポートした CSV はオブジェクトの配列になり、forEach で 1 行ずつ処理できます（データ駆動）。",
+    "csv": "CSV を変数としてインポート"
+  },
+  "sched": {
+    "title": "スケジュール実行",
+    "on": "有効",
+    "every": "一定間隔",
+    "daily": "毎日",
+    "minutes": "分ごと",
+    "closeTab": "終了後にタブを閉じる",
+    "hint": "指定時刻になると新しいタブで実行します。ブラウザーを開いたままにし、ウィンドウを最小化しないでください（リアル入力にはページが表示されている必要があります）。"
+  },
+  "code": {
+    "apply": "変更を適用",
+    "format": "整形",
+    "copy": "コピー",
+    "locHelp": "ロケーター構文の早見表"
+  },
+  "aiUi": {
+    "notice": "モデルサービスがまだ設定されていません。",
+    "gotoSettings": "設定を開く",
+    "intro": "やりたいことを普段の言葉で説明してください。<b>フローを生成</b>：AI が現在のページ構造をもとに繰り返し使えるフローを作成し、確認後にエディターへ読み込みます。<b>直接実行</b>：AI がページを見ながら操作します。実行したステップはフローとして保存でき、以後は AI なしで再生できます。",
+    "inputPh": "例：このページで「Bluetooth イヤホン」を検索し、最初の 3 ページの商品のタイトル、価格、リンクを取得して CSV にエクスポート",
+    "withSnapshot": "現在のページ構造を含める",
+    "modify": "現在のフローを修正",
+    "agentTitle": "AI がページを見ながら 1 ステップずつ操作します",
+    "agent": "直接実行",
+    "planTitle": "長い要件向け：個別に保存されるセグメントに分割し、ワークフローで連結します",
+    "plan": "ワークフローに分解",
+    "gen": "フローを生成",
+    "organize": "保存済みフローを整理",
+    "organizeTitle": "保存済みのフローを順番にワークフローへ連結するか、AI に分割・統合・パラメーター化させます"
+  },
+  "log": {
+    "clear": "ログをクリア",
+    "runData": "実行データ",
+    "dataHint": "実行後、extract / scrape などのステップで得られた変数がここに表示されます。",
+    "shotAlt": "最新のスクリーンショット",
+    "datasets": "永続データセット",
+    "dsClear": "クリア",
+    "dsHint": "appendData で書き込んだレコード（監視履歴など）は、実行をまたいでここに保存されます。"
+  },
+  "dev": {
+    "quickHint": "「ローカルブリッジ」をオンにすると、拡張機能が<b>ローカルサービス</b>を起動します（初回のみインストールが必要）。コーディングツールはアドレス <code>http://127.0.0.1:17310/mcp</code> で接続でき、どの OS でも同じです。連携コマンドと参照プロンプトを Claude Code、Cursor、Codex などのコーディングツールに貼り付けると、このブラウザーを直接操作し、フロー JSON・コマンド・ロケーター構文を理解できるようになります。ブラウザーが閉じていても、最初の呼び出しで自動的に開きます。ほかのツールの設定は<b>開発者 API</b> ページにあります。",
+    "copyPrompt": "参照プロンプトをコピー",
+    "copyMcpCmd": "Claude Code の連携コマンドをコピー",
+    "openPage": "開発者 API ページ",
+    "previewPrompt": "参照プロンプトをプレビュー",
+    "promptMcp": "MCP サーバー「browserbot」（BrowserBot 拡張機能）を通じて、私のコンピューターで使用中の Chrome を操作できます。すべての操作はログイン済みの私のアカウントを使って実際のブラウザーで実行されるため、私が依頼したことだけを行ってください。\n\n## ツール\n- browser_tabs：タブを一覧表示し、tabId を取得します\n- browser_snapshot：ページ構造を読み取ります。操作可能な要素（ref 番号と安定したロケーター loc 付き）とページのテキストを返します。操作の前に呼び出してください\n- browser_run_steps：ステップのリスト（JSON 配列）を実行し、ok / error / vars を返します\n- browser_screenshot：スクリーンショットを撮ります。テキストスナップショットで不十分な場合にのみ使用してください\n- browser_list_flows / browser_get_flow / browser_save_flow / browser_run_flow：拡張機能に保存されたフローを管理・実行します\n\n## 進め方\n1. まず browser_snapshot で観察し、browser_run_steps で少しずつ操作します。返された error と vars をもとに次の手を決めてください。\n2. ロケーターはスナップショットの loc（安定）を優先してください。ref:N はそのスナップショット内でのみ有効です。\n3. うまくいったら browser_save_flow（name、params、steps）でフローとして保存してください。以後は AI なしで browser_run_flow から再生できます。\n4. ログインや CAPTCHA など私の対応が必要な場合は、waitUser ステップを追加して一時停止してください。対応が終わったら私が拡張機能で「続行」をクリックします。\n5. API のデータが必要な場合：まず listen（URL の一部）を実行し、次にページのリクエストを発生させ、waitPacket で解析済みの JSON を取得します。\n\n## ステップの形式\n{\"cmd\": \"コマンド\", \"target\": \"ロケーターまたは URL\", \"value\": \"値\", \"opts\": {}}\n例（keyword は vars で渡します）：\n[\n  {\"cmd\": \"open\", \"target\": \"https://www.bing.com/search?q=${encode(keyword)}\"},\n  {\"cmd\": \"scrape\", \"target\": \"css:#b_results > li.b_algo\", \"value\": \"rows\", \"opts\": {\"fields\": {\"title\": \"css:h2 | text\", \"link\": \"css:h2 a | href\"}}},\n  {\"cmd\": \"export\", \"target\": \"rows\", \"value\": \"rows.csv\"}\n]\n\n## よく使うコマンド\n{commands}\n\n## ロケーター構文\n{locators}\n\n## 変数と式\n{exprs}\n\n完全なコマンドリファレンスは browser_run_steps ツールの説明にあります。",
+    "promptHttp": "私のコンピューターでは BrowserBot（Chrome 拡張機能 + ローカルブリッジ）が動作しており、私が使用中の Chrome（ログイン済みのアカウントを含む）を操作する HTTP API を提供しています。これを使ってタスクを実行するスクリプトを作成し、私が依頼したことだけを行ってください。\n\n## 呼び出し方\n- POST http://127.0.0.1:{port}/api/<メソッド名>（ボディは JSON）。{\"result\": ...} または {\"error\": \"...\"} が返ります\n- ヘッダー Authorization: Bearer <token>。トークンは ~/.browserbot/token に保存されています。リポジトリには絶対にコミットしないでください\n- ローカルからのリクエストのみ受け付けます。ウェブページの Origin 付きのリクエストは拒否されます\n\n## よく使うメソッド\n- runSteps {steps, tabId?, vars?}：ステップのリストを実行し、{ok, error, vars} を返します\n- snapshot {tabId?}：ページ構造（操作可能な要素 + 安定したロケーター loc + ページのテキスト）\n- tabs {}：タブの一覧\n- screenshot {tabId?, full?}：スクリーンショット（data URL）\n- listFlows {} / getFlow {id} / saveFlow {flow} / run {flowId, vars?, wait: true}：保存済みフローの管理と実行\n- getDataset {name}：永続データセット（監視履歴など）の読み取り\n\n## Python（標準ライブラリのみ：browserbot.py）\nfrom browserbot import BrowserBot\npage = BrowserBot().page()\npage.get('https://www.bing.com')\nrows = page.scrape('css:#b_results > li.b_algo', {'title': 'css:h2', 'link': 'css:h2 a | href'})\n\n## ステップの形式\n{\"cmd\": \"コマンド\", \"target\": \"ロケーターまたは URL\", \"value\": \"値\", \"opts\": {}}\n\n## よく使うコマンド\n{commands}\n\n## ロケーター構文\n{locators}\n\n## 変数と式\n{exprs}",
+    "downloaded": "保存しました：{path}",
+    "downloadFailed": "ダウンロードに失敗しました：{err}",
+    "mcpAddress": "MCP アドレス：",
+    "check": "確認",
+    "enableBridge": "ローカルブリッジを有効にする",
+    "installHint": "初回は<b>ローカルサービス</b>のインストールが必要です（1 回だけ）：約 7 MB のプログラムをダウンロードし、ターミナルでコマンドを 1 行実行します。Node や Python は不要で、ログイン時に自動起動するよう設定されます。以降は「ローカルブリッジ」をオンにするだけで自動的に起動し、ブラウザーが閉じていてもコーディングツールから呼び出せます。Chrome は登録済みのローカルプログラムしか拡張機能から起動できないため、この手順はご自身で行う必要があります。",
+    "downloadService": "ローカルサービスをダウンロード（{platform}、約 7 MB）",
+    "installRunUnix": "ダウンロードしました。「ターミナル」を開き、下のコマンドを貼り付けて実行してください（1 回だけ）。インストールが終わるとこのページは自動的に接続します：",
+    "installRunWin": "ダウンロードしました。PowerShell を開き、下のコマンドを貼り付けて実行してください（1 回だけ）。インストールが終わるとこのページは自動的に接続します：",
+    "copyInstall": "インストールコマンドをコピー",
+    "updateHint": "ローカルサービスのバージョンが古いです（v{version}）：もう一度ダウンロードしてインストールコマンドを実行すると更新されます。",
+    "keepDanger": "Chrome がこのプログラムは有害な可能性があると警告しています（デジタル署名のないプログラムでは常に表示されます）。表示された確認またはダウンロード一覧で「保存」を選んでください。ダウンロードが終わると、ここにインストールコマンドが表示されます。",
+    "downloading": "ダウンロード中…",
+    "openDownloads": "ダウンロード一覧を開く",
+    "needService": "まだトークンを取得していません：先に「ローカルブリッジ」をオンにし、案内に従ってローカルサービスをインストールしてください",
+    "installRunMac": "ダウンロードしました。「ターミナル」を開き、下のコマンドを貼り付けて実行してください（1 回だけ）。インストールが終わるとこのページは自動的に接続します。初回は macOS が「ターミナル」に「ダウンロード」フォルダへのアクセスを許可するか尋ねるので、許可してください（コマンドが進まないときは、その確認が他のウインドウの後ろに隠れていないか見てください）。許可しなかった場合は「システム設定 → プライバシーとセキュリティ → ファイルとフォルダ」で「ターミナル」の「ダウンロード」フォルダをオンにしてから、もう一度実行してください。",
+    "macAccessEcho": "BrowserBot：インストールしています。macOS が「ダウンロード」フォルダへのアクセスを尋ねたら許可してください。"
+  },
+  "footer": {
+    "tabTitle": "対象タブ"
+  },
+  "params": {
+    "title": "実行パラメーター",
+    "hint": "実行前に、キーワード、商品 ASIN、アカウント ID などの入力を確認または変更してください。",
+    "remember": "このフローのデフォルト値として保存",
+    "secretPh": "実行のたびに入力（保存されません）"
+  },
+  "devapi": {
+    "exprHelp": "変数：${name}、${item.title}、${rows[0].price}。数値、true/false、JSON は自動的に型が判別されます\n式：+ - * / %、比較、&& || !、a ? b : c、??。任意の JS は実行できません\nset / if / while などの value が = で始まる場合は式として評価されます（例：=page + 1）\nよく使う関数：\n  len(x)                         長さ（配列 / オブジェクト / 文字列）\n  count(\"92.4M\")                 SNS / EC サイトの数値 → 92400000（K、M、B、万、亿、カンマに対応）\n  int(x)  float(x)  num(x)  str(x)  round(x, 2)  min(a, b)  max(a, b)  abs(x)\n  trim(s)  lower(s)  upper(s)  split(s, \",\")  join(a, \",\")  replace(s, /正規表現/, \"置換文字列\")\n  contains(a, b)  test(s, /正規表現/)  match(s, /(\\d+)/, 1)\n  encode(s)  decode(s)           URL エンコード / デコード\n  json(o)  parseJson(s)  csv(text)  keys(o)  pluck(rows, \"title\")  unique(a)  concat(a, b)  slice(a, 0, 10)  first(a)  last(a)\n  now()  date(\"YYYY-MM-DD HH:mm:ss\")  random(a, b)  randInt(a, b)  isEmpty(x)\n組み込み変数：$url（現在の URL）、$index（ループのインデックス、0 から）、$ai（AI の結果）、$download（ダウンロードの結果）",
+    "title": "開発者 API",
+    "lead": "<b>MCP</b>、<b>HTTP</b>、<b>Python</b> から BrowserBot を呼び出して、使用中の Chrome（ログイン状態を含む）で自動化を実行できます。<b>参照プロンプト</b>を Claude Code、Cursor、Codex などのコーディングツールにコピーすると、BrowserBot を直接呼び出し、フロー JSON・コマンド・ロケーター構文を理解できるようになります。",
+    "navQuick": "クイックスタート",
+    "navMcp": "コーディングツールとの連携（MCP）",
+    "navPrompts": "参照プロンプト",
+    "navTools": "MCP ツール",
+    "navHttp": "HTTP API と Python",
+    "navFlow": "フロー JSON",
+    "navCommands": "コマンドリファレンス",
+    "navLocators": "ロケーター構文",
+    "navExprs": "変数と式",
+    "status": "ローカルブリッジ：",
+    "openSettings": "設定を開く",
+    "copyFailed": "コピーに失敗しました。手動で選択してコピーしてください",
+    "step1": "<b>ローカルブリッジを有効にする</b>：上のボタンをクリックするか、拡張機能の「設定 → ローカルブリッジ」でオンにします。拡張機能がローカルサービスを起動し、トークンを自動的に取得します。",
+    "step2": "<b>初回はローカルサービスをインストール</b>：状態が「未インストール」のときは「ローカルサービスをダウンロード」をクリックし、表示されたコマンドをターミナルで 1 回実行します（macOS / Linux は「ターミナル」、Windows は PowerShell）。プログラムは約 7 MB で、Node や Python は不要です。",
+    "step3": "次のセクションの連携コマンドをコーディングツールに貼り付けます。アドレスは常に <code>http://127.0.0.1:17310/mcp</code> で、どの OS でも同じです。",
+    "step4": "参照プロンプトを貼り付けて、タスクを説明します。ブラウザーが閉じていても、コーディングツールが呼び出すとローカルサービスが Chrome を開いて拡張機能を起こし、タスクを実行します。",
+    "security": "セキュリティ：ブリッジは 127.0.0.1 でのみ待ち受け、すべてのリクエストにトークンが必要で、ウェブページからのクロスサイトリクエストは拒否されます。トークンを持つプログラムはこのブラウザーを完全に制御できるため、外部に漏らさないでください。ブリッジ経由で設定を読み取る場合、API キーは非表示になります。",
+    "mcpHint": "コーディングツールはローカルサービスのアドレス（Streamable HTTP）に直接接続します。どの OS でも同じで、ファイルパスは不要です。トークンは入力済みです（ページ上では伏せ字、コピーされるのは完全な内容）。サービスが動いていない場合は、先に上でローカルブリッジを有効にするか、ローカルサービスをインストールしてください。",
+    "mcpClaude": "Claude Code（ターミナルで実行）",
+    "mcpCodex": "Codex CLI（~/.codex/config.toml に追加）",
+    "mcpVscode": "VS Code（.vscode/mcp.json）",
+    "promptsHint": "コーディングツールの会話の冒頭（または CLAUDE.md / AGENTS.md などのプロジェクト指示ファイル）に貼り付けてから、タスクを説明してください。内容は UI の言語に合わせて切り替わります。",
+    "promptMcpTab": "MCP（推奨）",
+    "promptHttpTab": "HTTP / Python スクリプト",
+    "toolsHint": "コーディングツールはこれらのツールでブラウザーを操作します。browser_run_steps の説明には、完全なコマンド表とロケーター構文がすでに含まれています。",
+    "httpHint": "<code>POST http://127.0.0.1:PORT/api/&lt;メソッド&gt;</code> に JSON ボディとヘッダー <code>Authorization: Bearer &lt;token&gt;</code> を付けて送信すると、<code>{\"result\": …}</code> または <code>{\"error\": \"…\"}</code> が返ります。ほかに <code>GET /status</code>（接続状態）と <code>GET /events</code>（最近のイベント）もあります。",
+    "agentHint": "複数の AI やスクリプトでブラウザを共有するときは、呼び出し元ごとに名前を付けます：ヘッダー <code>X-BrowserBot-Agent: 名前</code>（または本文の <code>agent</code> フィールド）。名前のある呼び出し元は操作したタブを占有し、ほかの呼び出し元は、解放されるか操作がないまま一定時間たつまで、見ることはできても操作はできません。匿名の呼び出しは何も占有せず、占有中のタブも操作できません。Python クライアント：<code>BrowserBot(agent='名前')</code>。",
+    "pythonTitle": "Python クライアント（標準ライブラリのみ）",
+    "methodsTitle": "メソッド",
+    "flowHint": "フローは <code>name</code> と <code>steps</code> を持つ JSON オブジェクトで、任意で <code>vars</code>（デフォルトの変数）、<code>kind</code>（<code>segment</code> / <code>workflow</code>）、<code>params</code> / <code>outputs</code>（セグメントの入出力仕様）、<code>goal</code>、<code>startUrl</code> を指定できます。<code>browser_save_flow</code> または <code>saveFlow</code> で保存すると、拡張機能で表示・編集・再生できます。",
+    "search": "コマンドや説明を検索…",
+    "colName": "名前",
+    "colParams": "パラメーター",
+    "colDesc": "説明",
+    "colMethod": "メソッド",
+    "colCommand": "コマンド",
+    "tool": {
+      "browser_tabs": "ブラウザーのウェブページタブを一覧表示します。",
+      "browser_snapshot": "現在の（または指定した）タブの構造化スナップショット：操作可能な要素（ref 番号と安定したロケーター loc）とページのテキスト。ページを操作する前に呼び出してください。",
+      "browser_run_steps": "実際のブラウザーでステップのリストを実行し（要素は自動的に待機）、ok / error / vars を返します。listen と waitPacket は同じ呼び出しに含めてください。",
+      "browser_screenshot": "タブのスクリーンショット（PNG）を撮ります。full を指定するとページ全体をキャプチャします。",
+      "browser_list_flows": "拡張機能に保存されたフロー（id、名前、ステップ数）を一覧表示します。",
+      "browser_get_flow": "フローの完全な JSON を読み取ります（id または名前で指定）。",
+      "browser_save_flow": "フローを作成または上書きします。その後、拡張機能のエディターで表示・編集・再生できます。範囲（scope）、パラメータ、スケジュールを含められます。",
+      "browser_run_flow": "保存済みのフローを実行して完了を待ち、結果の変数を返します。scope で 1 つのタブ、指定サイトのタブ、ブラウザ全体を選べます。",
+      "browser_open_tab": "あなたのものとして印を付けた新しいタブを開きます（既定は専用ウィンドウ）。以降 tabId を省略するとこのタブを使います。",
+      "browser_release_tab": "操作を終えたらタブを解放し、ほかの AI が操作できるようにします。5 分間操作がなくても自動的に解放されます。"
+    },
+    "group": {
+      "page": "ページ",
+      "run": "実行",
+      "flows": "フロー",
+      "data": "データ",
+      "ai": "AI（先に拡張機能でモデルを設定してください）",
+      "tags": "複数の AI による同時操作"
+    },
+    "api": {
+      "tabs": "ウェブページタブの一覧。",
+      "snapshot": "構造化されたページのスナップショット（操作可能な要素 + 安定したロケーター + テキスト）。",
+      "screenshot": "スクリーンショット。{url}（data URL）を返します。",
+      "read": "要素のテキスト / 属性を読み取ります（prop：text、html、value、href、@属性名…）。",
+      "locate": "ロケーターをテストします。一致数と表示数を返し、ページ上でハイライトします。",
+      "runSteps": "ステップのリストを実行して終了を待ち、{ok, status, error, vars} を返します。",
+      "run": "保存済みのフローを実行します。wait: true で完了を待って結果を返し、resume: true でチェックポイントから再開します。",
+      "stop": "実行を停止します（all: true ですべて停止）。",
+      "pause": "実行を一時停止します。",
+      "resume": "実行を続行します（waitUser の後の続行にも使用）。",
+      "state": "拡張機能の状態：実行中のフロー、記録、ブリッジの状態。",
+      "listFlows": "フローを一覧表示します。",
+      "getFlow": "フローを JSON として読み取ります。",
+      "saveFlow": "フローを作成または上書きします。",
+      "deleteFlow": "フローを削除します。",
+      "importFlows": "フローをインポートします（JSON またはマクロファイル）。",
+      "exportFlows": "フローをエクスポートします。",
+      "listDatasets": "永続データセットを一覧表示します。",
+      "getDataset": "データセットのすべての行を読み取ります。",
+      "clearDataset": "データセットをクリアします。",
+      "listVars": "永続変数（saveVar で保存した値）を一覧表示します。",
+      "deleteVar": "永続変数を削除します。",
+      "history": "最近の実行履歴。",
+      "aiGenerate": "タスク（と現在のページ構造）から AI でフローを生成し、取得ステップをページ上でセルフチェックします。",
+      "aiAgent": "AI エージェントがページ上で直接目標を達成し、結果と再生可能なステップを返します。",
+      "aiPlan": "長い要件をセグメントとワークフローに分解します（計画のみを返します）。",
+      "createFromPlan": "計画からセグメントとワークフローを作成します。",
+      "aiCompileSegment": "AI が現在のページでセグメントの仕様を一度実行し、具体的なステップにコンパイルします。",
+      "aiExtract": "指示に従い、AI でページのテキストから構造化データを抽出します。",
+      "chainFlows": "フローを順番にワークフローへ連結（AI 不使用）：前の出力を名前で次のパラメーターに渡します。",
+      "aiReorganize": "AI が保存済みのフローをセグメントとワークフローに整理し直し、案（元のフロー・注意点・チェック結果）だけを返します。作成は createFromPlan で。",
+      "openTab": "新しいタブを開き、あなたが操作中として印を付けます（AI は既定で専用ウィンドウ）。tabId を返します",
+      "releaseTab": "占有しているタブを解放し（tabId を省略するとすべて）、ほかの人が操作できるようにします",
+      "tabTags": "占有中のタブを一覧表示：誰が操作中か、操作なしの時間、実行中かどうか"
+    },
+    "downloadPy": "Python クライアントをダウンロード（browserbot.py）",
+    "mcpCursor": "Cursor（~/.cursor/mcp.json）",
+    "mcpStdio": "コマンド起動しかできないクライアント（Claude Desktop など）：ローカルサービスのプログラムの mcp サブコマンドを実行します"
+  },
+  "cmd": {
+    "open": {
+      "desc": "現在のタブで URL を開く",
+      "target": "URL",
+      "opts": {
+        "newTab": "新しいタブで開く"
+      }
+    },
+    "back": {
+      "desc": "戻る"
+    },
+    "forward": {
+      "desc": "進む"
+    },
+    "reload": {
+      "desc": "再読み込み"
+    },
+    "newTab": {
+      "desc": "新しいタブを開いて切り替える",
+      "target": "URL（任意）"
+    },
+    "switchTab": {
+      "desc": "タブを切り替える",
+      "target": "番号（1 から）/ URL の一部 / タイトルの一部"
+    },
+    "closeTab": {
+      "desc": "現在のタブを閉じて前のタブに戻る"
+    },
+    "waitUrl": {
+      "desc": "アドレスバーが一致するまで待機",
+      "value": "URL の一部または /正規表現/"
+    },
+    "click": {
+      "desc": "クリック",
+      "target": "ロケーター",
+      "opts": {
+        "button": "left|right|middle",
+        "offset": "要素の左上隅を基準とした [x,y]",
+        "force": "覆われていても強制的にクリック",
+        "waitNav": "クリック後のページ遷移を待機"
+      }
+    },
+    "dblclick": {
+      "desc": "ダブルクリック",
+      "target": "ロケーター"
+    },
+    "rightClick": {
+      "desc": "右クリック",
+      "target": "ロケーター"
+    },
+    "hover": {
+      "desc": "マウスをホバー",
+      "target": "ロケーター"
+    },
+    "type": {
+      "desc": "テキストを入力（デフォルトでは先にフィールドをクリア）",
+      "target": "ロケーター",
+      "value": "テキスト",
+      "opts": {
+        "clear": "デフォルトは true",
+        "enter": "入力後に Enter を押す",
+        "delay": "文字間の間隔（ms）"
+      }
+    },
+    "press": {
+      "desc": "キーまたはキーの組み合わせを押す",
+      "target": "ロケーター（任意。先にフォーカス）",
+      "value": "キー（例：Enter / Tab / Escape / Mod+A / Shift+Tab）"
+    },
+    "select": {
+      "desc": "ドロップダウンの選択肢を選ぶ",
+      "target": "<select> のロケーター",
+      "value": "選択肢のテキストまたは value"
+    },
+    "check": {
+      "desc": "チェックボックス / ラジオボタンをオンにする（すでにオンならスキップ）",
+      "target": "ロケーター"
+    },
+    "uncheck": {
+      "desc": "チェックを外す",
+      "target": "ロケーター"
+    },
+    "scroll": {
+      "desc": "ページをスクロール、または要素が見える位置までスクロール",
+      "target": "ロケーター（任意）",
+      "value": "top / bottom / ピクセル数（+下 -上）"
+    },
+    "drag": {
+      "desc": "ドラッグ＆ドロップ（cdp エンジンが必要）",
+      "target": "開始位置のロケーター",
+      "value": "終了位置のロケーター"
+    },
+    "upload": {
+      "desc": "ファイルをアップロード（cdp エンジンが必要）",
+      "target": "<input type=file> のロケーター",
+      "value": "ローカルファイルの絶対パス（複数の場合は ; で区切る）"
+    },
+    "wait": {
+      "desc": "一定時間待機",
+      "value": "ミリ秒"
+    },
+    "waitFor": {
+      "desc": "要素が指定の状態になるまで待機",
+      "target": "ロケーター",
+      "value": "visible|hidden|attached|detached|enabled"
+    },
+    "assert": {
+      "desc": "アサーション（偽の場合はステップが失敗）",
+      "target": "ロケーター（任意）",
+      "value": "含まれるテキストまたは =式"
+    },
+    "waitUser": {
+      "desc": "一時停止してユーザーの操作を待つ（CAPTCHA、QR コードでのログインなど）。パネルで「続行」をクリックすると再開",
+      "value": "表示するメッセージ"
+    },
+    "extract": {
+      "desc": "要素のデータを変数に抽出",
+      "target": "ロケーター",
+      "value": "変数名",
+      "opts": {
+        "prop": "text|html|value|href|src|@属性名|count|table",
+        "all": "一致したすべてを配列として抽出"
+      }
+    },
+    "scrape": {
+      "desc": "リストをオブジェクトの配列として取得",
+      "target": "リスト項目のロケーター",
+      "value": "変数名",
+      "opts": {
+        "fields": "{フィールド: \"サブロケーター | 属性\"}。\"| @data-id\" で項目自体の属性を読み取り。{loc, prop, match: 正規表現} も使用可",
+        "limit": "最大行数",
+        "append": "既存の配列に追加（ページ送り用）"
+      }
+    },
+    "set": {
+      "desc": "変数を設定",
+      "target": "変数名",
+      "value": "値。= で始まる場合は式（例：=count+1）"
+    },
+    "eval": {
+      "desc": "ページで JS を実行",
+      "target": "変数名（任意）",
+      "value": "JS コード（ページのメインワールドで実行、return 可）"
+    },
+    "log": {
+      "desc": "ログを出力",
+      "value": "テキスト（${変数} を含められます）"
+    },
+    "screenshot": {
+      "desc": "スクリーンショットを撮る",
+      "target": "ロケーター（任意。要素をキャプチャ）",
+      "value": "変数名またはファイル名.png"
+    },
+    "export": {
+      "desc": "データをエクスポートしてダウンロード",
+      "target": "変数名",
+      "value": "ファイル名.csv / .json"
+    },
+    "request": {
+      "desc": "リクエストを送信して結果を変数に保存。デフォルトではページから送信（現在のログイン Cookie 付き）",
+      "target": "URL",
+      "value": "変数名",
+      "opts": {
+        "method": "GET|POST…",
+        "headers": "{}",
+        "body": "文字列またはオブジェクト（JSON として送信）",
+        "type": "json|text（デフォルトは自動）",
+        "via": "page（デフォルト）| extension：拡張機能のバックグラウンドから送信し、ページの CORS 制限を受けない。DingTalk / Feishu などの Webhook 用"
+      }
+    },
+    "saveVar": {
+      "desc": "値を永続的に保存し、実行をまたいで保持（例：前回のフォロワー数）",
+      "target": "名前",
+      "value": "値。= で始まる場合は式"
+    },
+    "loadVar": {
+      "desc": "永続的に保存された値を読み取る。存在しない場合は null",
+      "target": "名前",
+      "value": "読み込み先の変数（デフォルトは同じ名前）"
+    },
+    "appendData": {
+      "desc": "永続データセットに 1 行追加（time 列は自動で追加）。「ログ / データ」タブで表示・エクスポート",
+      "target": "データセット名",
+      "value": "1 行分のデータ（例：={followers: n}）",
+      "opts": {
+        "max": "保持する最大行数（デフォルト 10000）"
+      }
+    },
+    "notify": {
+      "desc": "システム通知を送信（例：監視で変化を検出したとき）",
+      "target": "タイトル",
+      "value": "メッセージ"
+    },
+    "cookies": {
+      "desc": "現在のサイトの Cookie を読み取る（配列）",
+      "value": "変数名",
+      "opts": {
+        "url": "特定の URL（デフォルトは現在のページ）"
+      }
+    },
+    "download": {
+      "desc": "ファイルをダウンロードして完了を待機。結果は $download に格納",
+      "target": "URL または要素のロケーター（href/src を使用）",
+      "value": "保存するファイル名（任意）"
+    },
+    "waitDownload": {
+      "desc": "この実行中に（クリックなどで）開始された次のダウンロードの完了を待機",
+      "value": "変数名（デフォルトは $download）",
+      "opts": {
+        "timeout": "デフォルト 60000"
+      }
+    },
+    "listen": {
+      "desc": "ネットワークの監視を開始（先に監視してから、リクエストを発生させる操作を行う）",
+      "target": "URL の一部または /正規表現/（空 = すべて）",
+      "opts": {
+        "method": "GET|POST",
+        "types": "既定は XHR,Fetch の完全なレスポンス。EventSource：SSE メッセージを 1 件ずつ（fetch / XHR で読む text/event-stream も含む）。WebSocket：送受信フレームを 1 件ずつ。Document などその他の種類は CDP が必要"
+      }
+    },
+    "waitPacket": {
+      "desc": "一致するパケットを待機。完全なレスポンス：url / method / status / headers / reqHeaders / postData / body（JSON は自動解析、SSE はイベント配列、NDJSON は配列に解析）。SSE メッセージと WebSocket フレーム：type / event / dir / data",
+      "target": "URL の一部（任意）",
+      "value": "変数名",
+      "opts": {
+        "count": "N 個待つ（結果は配列）",
+        "all": "これまでに受信した一致パケットをすべて即座に取得（配列。空の場合あり）",
+        "fitCount": "false：タイムアウト時にエラーにせず、受信済みのものを返す",
+        "pick": "内容（body / data）のうち指定パスだけを取り出す（例：data.items）。複数パケットから配列を取り出した場合は 1 つの配列に結合",
+        "types": "特定の種類のパケットのみ（例：EventSource）",
+        "timeout": "既定 15000"
+      }
+    },
+    "stopListen": {
+      "desc": "監視を停止（スマートエンジンではページのネイティブの fetch / XHR などを元に戻す）"
+    },
+    "dialog": {
+      "desc": "alert / confirm / prompt ダイアログの処理方法を設定",
+      "value": "accept|dismiss",
+      "opts": {
+        "text": "prompt に入力するテキスト"
+      }
+    },
+    "initJs": {
+      "desc": "以降のページ読み込みのたびに、ページ自身のスクリプトより前にコードを注入して実行（cdp が必要）",
+      "value": "JS コード"
+    },
+    "if": {
+      "desc": "条件分岐を開始",
+      "value": "式"
+    },
+    "elseIf": {
+      "desc": "そうでなくもし",
+      "value": "式"
+    },
+    "else": {
+      "desc": "そうでなければ"
+    },
+    "while": {
+      "desc": "条件が真の間ループ",
+      "value": "式",
+      "opts": {
+        "max": "最大反復回数（デフォルト 1000）"
+      }
+    },
+    "forEach": {
+      "desc": "配列を反復処理",
+      "target": "配列変数または =式",
+      "value": "各項目の変数名（デフォルトは item）"
+    },
+    "repeat": {
+      "desc": "N 回繰り返す（$index は 0 から）",
+      "value": "回数"
+    },
+    "end": {
+      "desc": "if / while / forEach / repeat ブロックを終了"
+    },
+    "break": {
+      "desc": "ループを抜ける"
+    },
+    "continue": {
+      "desc": "ループの次の反復へ進む"
+    },
+    "call": {
+      "desc": "別のフローまたはセグメントを呼び出す。params / outputs を宣言したセグメントは独立したスコープで実行",
+      "target": "フロー / セグメント名",
+      "value": "出力を受け取る変数（任意）",
+      "opts": {
+        "args": "{パラメーター名: 値または ${変数}}"
+      }
+    },
+    "comment": {
+      "desc": "コメント行（実行されません）",
+      "value": "メモ"
+    },
+    "ai": {
+      "desc": "AI がページを観察して指示を自律的に完了",
+      "value": "自然言語による指示",
+      "opts": {
+        "maxSteps": "最大アクション数（デフォルト 10）"
+      }
+    },
+    "aiExtract": {
+      "desc": "AI が説明に従ってページから構造化データを抽出",
+      "target": "範囲のロケーター（任意）",
+      "value": "変数名",
+      "opts": {
+        "instruction": "抽出する内容",
+        "schema": "期待する JSON 構造の例"
+      }
+    },
+    "aiClick": {
+      "desc": "AI が説明に合う要素を見つけてクリック（ビジョンが有効なら canvas / 画像のボタンも認識可能）",
+      "value": "要素の説明（例：「右上のカートアイコン」）"
+    }
+  },
+  "cat": {
+    "nav": "ナビゲーション",
+    "act": "操作",
+    "wait": "待機 / アサーション",
+    "data": "データ",
+    "net": "ネットワーク",
+    "flow": "フロー制御",
+    "ai": "AI"
+  },
+  "locatorHelp": "ロケーター構文（shadow root と同一オリジンの iframe 内も自動的に検索）：\n  #id            id が等しい（#:x 含む、#^x 前方一致、#$x 後方一致）\n  .cls           そのクラスを持つ\n  @attr=v        属性が等しい；@attr:v 含む；@attr^v 前方一致；@attr$v 後方一致；@attr 存在する\n  @@a=1@@b=2     すべての条件（AND）；@|a=1@|b=2 いずれか（OR）；@!a=1 否定\n  text=Login     テキストが等しい；text:Login 含む；text^ 前方一致；text$ 後方一致\n  Login          接頭辞なし = テキストを含む（text: と同じ）；明らかな CSS（div.item > a など）はまず CSS として照合し、一致しなければテキストとして照合\n  tag:button@@text():Submit@@class:primary   タグ + 条件\n  role:button@name=Submit                    ARIA ロール + アクセシブル名\n  css:div.list > a   CSS セレクター（c: も可）\n  xpath://a[1]       XPath（x: も可。/ で始まる場合は自動判別）\n  A >> B             チェーン：A の中で B を探す。A が iframe の場合はそのドキュメントに入る\n  A >> nth=2         2 番目の一致を取得（-1 = 最後）\n  A >> parent / parent=2 / next / prev / child=1 / children   相対指定：親、次 / 前の兄弟、子\n  ref:12             AI スナップショットの要素番号（そのセッション内でのみ有効）",
+  "org": {
+    "title": "フローの連結と整理",
+    "hint": "フローにチェックを入れ、↑↓ で順番を調整します。「順番に連結」はすぐにワークフローを作成します（AI は使わず、前のフローの出力を名前で次のフローのパラメーターに渡します）。「AI で整理」は重複を除き、再利用できるセグメントに分けてパラメーター化します。まず案を表示し、確認するまで何も作成しません。元のフローは変更されません。",
+    "goal": "整理の要望（任意、AI で整理するときに使用）",
+    "goalPh": "例：ログインし、キーワードで一覧を取得し、各詳細ページで価格を抽出して、最後に CSV を書き出す",
+    "chain": "順番に連結",
+    "ai": "AI で整理",
+    "selected": "{n} 個選択中",
+    "needTwo": "連結するには 2 つ以上のフローを選んでください",
+    "noneSelected": "先にフローを選択してください",
+    "tooLarge": "選択したフローが多すぎるか長すぎます。減らしてもう一度お試しください",
+    "chainName": "連結ワークフロー（{n} フロー）",
+    "chainDesc": "順番に呼び出し：{names}",
+    "chained": "ワークフロー「{name}」を作成しました（{n} ステップ）",
+    "chainedParams": "。実行時に次のパラメーターを確認します：{names}",
+    "aiAsk": "🧩 {n} 個のフローを整理：{names}",
+    "thinking": "フローを整理しています…",
+    "summary": "整理の内容：",
+    "notes": "確認してください：",
+    "issues": "案のチェックで見つかった問題：",
+    "callMissing": "ワークフローが存在しないセグメントまたはフローを呼び出しています：{name}",
+    "stepIssue": "「{name}」ステップ {n}：{msg}",
+    "from": "元のフロー："
+  },
+  "connect": {
+    "connecting": "ローカルサービスに接続しています…",
+    "done": "ローカルサービスに接続しました。まもなくタスクが始まります。",
+    "failed": "ローカルサービスに接続できませんでした：{err}"
+  },
+  "silent": {
+    "warn": "前回の実行中に、{browser} の上部に「このブラウザをデバッグしています」バーが表示されました。サイレントモードで再起動すると表示されなくなります。",
+    "restart": "サイレントで再起動",
+    "later": "後で",
+    "never": "今後表示しない",
+    "manual": "手動で行う",
+    "manualMac": "Cmd+Q で {browser} を完全に終了し、ターミナルで実行します：",
+    "manualWin": "{browser} のウィンドウをすべて閉じ、タスクマネージャーでバックグラウンドプロセスを終了してから、Win+R で実行します：",
+    "manualLinux": "{browser} を完全に終了し、端末で実行します：",
+    "needService": "ワンクリック再起動にはローカルサービスが必要です（インストールは一度だけ）。",
+    "needUpdate": "ローカルサービスが古く、ワンクリック再起動に対応していません。もう一度ダウンロードしてインストールコマンドを実行してください。",
+    "install": "ローカルサービスを設定",
+    "on": "{browser} はサイレントモードで動作中です。デバッグバーは表示されません。",
+    "off": "{browser} は通常起動です。実入力を使うとデバッグバーが表示されます。",
+    "confirm": "{browser} を閉じて開き直します。ウィンドウとタブは復元されます。\n未送信のフォーム内容とシークレットウィンドウは失われ、実行中のフローは停止し、進行中のダウンロードは中断されます。\nサイレントモードは次にブラウザを終了するまで有効です。",
+    "restarting": "{browser} を再起動しています…",
+    "failed": "ブラウザが終了しませんでした。ページが離脱の確認を表示している可能性があります。対応してからやり直すか、「手動で行う」のコマンドを使ってください。",
+    "done": "{browser} をサイレントモードで再起動しました。ツールバーのアイコンでパネルを開き直せます。",
+    "doneNoFlag": "{browser} を開き直しましたが、サイレントモードになっていません。完全に終了し、「手動で行う」のコマンドで開いてください。",
+    "userOnly": "再起動するとすべてのウィンドウが閉じるため、ユーザーがパネルから行う必要があります"
+  },
+  "scope": {
+    "browser": "ブラウザ全体（すべてのウェブタブ）",
+    "sites": "指定サイトのタブ…",
+    "sitesOf": "サイト：{sites}",
+    "sitesPrompt": "どのサイトのタブで実行しますか？カンマ区切りで入力します（例：example.com, shop.com/orders*）",
+    "edit": "編集",
+    "confirm": "「{name}」を {n} 個のタブで順番に実行します：",
+    "skipped": "ほかに {n} 個は使用中のためスキップします。",
+    "progress": "タブ {n} / {total}：{title}",
+    "done": "{total} 個中 {ok} 個のタブで成功",
+    "stopped": "停止しました：{total} 個中 {ok} 個のタブが完了",
+    "noTabs": "この範囲に実行できるウェブタブがありません。",
+    "busyBy": "{owner} が操作中",
+    "refTarget": "ref 番号はそのスナップショットでのみ有効です。保存するフローではスナップショットの loc を使ってください",
+    "noSites": "範囲が「sites」ですが、サイトが指定されていません"
+  },
+  "recx": {
+    "paused": "録画を一時停止中",
+    "pause": "一時停止",
+    "resume": "再開",
+    "undo": "1つ戻す",
+    "undoTitle": "直前に記録した手順を削除",
+    "extract": "テキスト取得",
+    "extractTitle": "ページの要素をクリックすると、実行時にその文字を変数に保存します",
+    "waitFor": "表示を待つ",
+    "waitForTitle": "ページの要素をクリックすると、実行時に表示されるまで待ちます",
+    "doneTitle": "録画完了：{n} 手順",
+    "valuesHint": "実行ごとに変わる内容にチェックを入れると、実行前に入力を求めます：",
+    "try": "試しに実行",
+    "done": "完了",
+    "nameTaken": "{name} という名前のパラメータは既にあります。別の名前にしてください",
+    "fileParam": "アップロードするファイルのフルパス"
+  },
+  "quick": {
+    "title": "クイック追加",
+    "open": "ページを開く",
+    "openTitle": "現在のタブのURLが入ります",
+    "click": "クリック",
+    "type": "文字入力",
+    "pickTitle": "ここを押してから、ページ上の要素を選びます",
+    "wait": "数秒待つ",
+    "repeat": "繰り返す"
+  }
+}

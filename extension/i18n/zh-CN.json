@@ -1,0 +1,1314 @@
+{
+  "bg": {
+    "restrictedPage": "无法在此页面运行（chrome:// 等受限页面）：",
+    "tabBusy": "该标签页已有流程在运行，请先停止或换一个标签页",
+    "alreadyRecording": "已在录制中",
+    "recNeedWebTab": "请先在一个网页标签上开始录制",
+    "flowNotFound": "找不到流程",
+    "noCheckpoint": "没有可续跑的断点",
+    "checkpointStale": "流程在中断后被修改过，不能从旧断点继续；请清除断点后重新运行",
+    "adhocName": "临时步骤",
+    "cannotDetachRunning": "流程运行中，不能断开",
+    "aiNotConfigured": "AI 未配置",
+    "agentName": "AI 代理",
+    "segPending": "待固化：到对应页面点「AI 探索并固化」生成确定步骤",
+    "newWorkflow": "新工作流",
+    "segNotFound": "找不到片段",
+    "exploreFailed": "AI 探索失败：",
+    "updatedSuffix": "（已更新）",
+    "verifyNoItems": "当前页面上没有匹配的列表项，未自检",
+    "snapshotFailed": "获取页面快照失败，将不带快照：",
+    "unknownMethod": "未知方法 {method}",
+    "debuggerCanceled": "调试连接被用户取消（点击了横幅上的\"取消\"），后续步骤将使用 DOM 引擎",
+    "schedError": "定时任务失败：",
+    "pageNoResponse": "页面无响应",
+    "schedDone": "定时任务「{name}」完成",
+    "schedFailed": "定时任务「{name}」失败：{err}",
+    "menuOpenEditor": "BrowserBot：在标签页中打开编辑器",
+    "menuDevApi": "BrowserBot：开发者 API 与 MCP 接入",
+    "bridgeFileFailed": "保存 bridge 文件失败：{err}",
+    "bridgeFileTimeout": "保存 bridge 文件超时：如果 Chrome 提示该文件可能有害，请在下载列表中选择「保留」后重试",
+    "bridgeFileMissing": "安装包里没有 {file}：请改用与本机系统对应的 BrowserBot 安装包（文件名以 -mac.zip、-win.zip 或 -linux.zip 结尾）。如果用的就是本系统的安装包，可能是杀毒软件隔离了这个文件：恢复它后重新加载插件",
+    "bridgeFileBlocked": "下载被拦截（{err}）：Chrome 或系统的安全软件拦下了这个程序。可在 Windows 安全中心的「保护历史记录」里允许它，然后重新下载",
+    "bridgeFileCanceled": "下载已取消（在 Chrome 的提示里选了「舍弃」，或下载被取消了）"
+  },
+  "rec": {
+    "openStart": "打开起始页面",
+    "switchTab": "切换到标签页",
+    "backForward": "浏览器前进/后退",
+    "segStart": "片段起始页",
+    "pwParam": "密码（录制时没有记下，运行时输入）"
+  },
+  "content": {
+    "pickHint": "🎯 点击要选择的元素（Esc 取消）",
+    "pwMasked": "密码没有录下来：运行时会询问 password",
+    "notFound": "找不到元素: {target}",
+    "notSelect": "select 命令的目标必须是 <select>",
+    "noOption": "下拉框中没有选项 \"{value}\"，可选：{options}",
+    "badScroll": "无效的滚动值 \"{value}\"",
+    "notTable": "目标不是表格",
+    "notFileInput": "upload 的目标必须是 <input type=file>",
+    "unknownAction": "未知动作 {action}",
+    "unknownOp": "未知操作 {op}",
+    "fileMasked": "录制时拿不到文件的完整路径：运行时会询问 file"
+  },
+  "cdp": {
+    "noTarget": "找不到该标签页的调试目标",
+    "attachFailed": "无法接管标签页（CDP）：{err}",
+    "inputTimeout": "页面没有响应输入事件（标签页可能处于后台或被挂起）",
+    "detached": "调试连接已断开",
+    "badKey": "不支持的按键 \"{key}\"",
+    "scriptError": "页面脚本出错: ",
+    "noFileInput": "找不到上传控件"
+  },
+  "common": {
+    "unknownError": "未知错误",
+    "listSep": "；",
+    "enumSep": "、",
+    "segment": "片段",
+    "flow": "流程",
+    "colon": "：",
+    "minutes": "{n} 分钟",
+    "seconds": "{n} 秒",
+    "segmentCap": "片段",
+    "workflowCap": "工作流",
+    "flowCap": "流程",
+    "copied": "已复制",
+    "comma": "，",
+    "cancel": "取消",
+    "ok": "确定",
+    "delete": "删除"
+  },
+  "net": {
+    "listenStopped": "监听已停止",
+    "notListening": "尚未开始监听，请先执行 listen",
+    "packetTimeout": "等待数据包超时（{ms}ms）",
+    "listenCdp": "开始监听网络（CDP）：{target}",
+    "all": "全部",
+    "listenHook": "开始监听网络（页面挂钩，不接管页面）：{target}",
+    "gotPacket": "收到数据包 {label}",
+    "gotPackets": "收到 {n} 个数据包",
+    "lastPacket": "，最后一个：{label}",
+    "packetCount": "：需要 {want} 个，已收到 {got} 个",
+    "wsSend": "发送",
+    "wsRecv": "接收",
+    "sseMsg": "SSE 消息"
+  },
+  "bridge": {
+    "localOnly": "出于安全考虑，桥接只允许连接本机地址",
+    "connectFailed": "连接失败（bridge 服务是否已启动？）",
+    "closed": "bridge 连接已断开",
+    "badToken": "token 不正确",
+    "notConnected": "本机 bridge 未连接（设置 → 本机桥接）",
+    "reqTimeout": "bridge 请求 {method} 超时",
+    "serviceFailed": "本机服务没有启动",
+    "portBusyBridge": "端口 {port} 被另一个 BrowserBot 本机服务占用（v{version}，进程 {pid}），它的 token 和这台电脑的不同，插件连不上它。在终端运行 {kill} 结束它，然后点「检测」（或稍等片刻）就会连上。",
+    "portBusyPath": "程序位置：{path}",
+    "portBusyOther": "端口 {port} 被其它程序占用：在「本机桥接」的高级设置里把地址换成别的端口（例如 ws://127.0.0.1:17320/ext）并保存。"
+  },
+  "util": {
+    "dataUrl": "[{head}… {n} 字节]",
+    "array": "[数组 {n} 项] {sample}"
+  },
+  "expr": {
+    "unclosedString": "字符串未闭合",
+    "badChar": "无法识别的字符 \"{c}\"",
+    "badMember": "成员名无效",
+    "incomplete": "表达式不完整",
+    "badKey": "对象键无效",
+    "unexpected": "意外的 \"{tok}\"",
+    "extra": "多余的 \"{tok}\"",
+    "forbiddenProp": "禁止访问属性 {prop}",
+    "unknownFn": "未知函数 {fn}()",
+    "methodNotAllowed": "不允许调用方法 .{name}()",
+    "methodTarget": ".{name}() 只能用于字符串/数字/数组",
+    "notMethod": ".{name} 不是方法",
+    "badCall": "不支持的调用",
+    "cannotEval": "无法求值",
+    "expected": "期望 \"{want}\"，实际 {got}",
+    "end": "结尾"
+  },
+  "loc": {
+    "badCond": "无法解析条件 \"{cond}\"",
+    "empty": "定位为空",
+    "relFirst": "{dir} 必须跟在其他定位之后，如 text=用户名 >> next",
+    "crossFrame": "跨域 iframe 不能链式进入，请在步骤 opts.frame 中填写该 iframe 的 URL 片段"
+  },
+  "run": {
+    "stopped": "已停止",
+    "runTimeoutStopped": "整个流程运行超过 {time}，已停止",
+    "runTimeout": "流程运行超过 {time}（整个流程最长时间）",
+    "breakpoint": "断点：第 {n} 步",
+    "stepAborted": "本步已超时中止",
+    "flowHasErrors": "流程「{name}」有错误：",
+    "stepError": "第{n}步 {msg}",
+    "breakOutside": "break/continue 不在循环内",
+    "whileMax": "while 达到最大循环次数 {max}，已退出",
+    "stepTimeout": "超过单步最长时间 {time}，已中止（可在步骤 opts.stepTimeout 或设置中调整）",
+    "retry": "第 {n} 步失败，重试 {attempt}/{retry}：{err}",
+    "stepFailed": "第 {n} 步 {cmd} {status}：{err}",
+    "failedSkipped": "失败已跳过",
+    "failed": "失败",
+    "notImplemented": "未实现的命令 {cmd}",
+    "cdpNeededFailed": "CDP 接管失败，无法执行这一步",
+    "cdpNeededDom": "这一步需要 CDP（网络监听 / 上传 / 拖拽 / 初始化脚本等），当前引擎为「DOM 事件」，请改用「智能」或「真实输入 CDP」",
+    "nativeNotEnabled": "系统级输入会占用真实的鼠标键盘，只有在设置里把引擎选成「系统级输入」才能使用",
+    "nativeBusy": "另一个流程正在使用系统级输入：真实的鼠标键盘同一时间只能给一个流程用",
+    "nativeBusyBy": "系统级输入正由 {name} 的流程使用：真实的鼠标键盘同一时间只能给一个流程用",
+    "nativeStart": "系统级输入：运行期间请不要动鼠标和键盘，动鼠标会让流程停下",
+    "nativeNoPointer": "页面收不到真实鼠标事件，没有点击：浏览器窗口可能被别的窗口挡住了",
+    "native_unsupported": "这个系统暂不支持系统级输入（支持 macOS、Windows，以及 Linux 的 X11 桌面）",
+    "native_denied": "系统没有授权发送鼠标键盘事件：请在设置页按提示打开「辅助功能」权限",
+    "native_not_front": "浏览器窗口不在前台，已停止：系统级输入不会操作别的程序",
+    "native_user_moved": "检测到你动了鼠标，已停止系统级输入",
+    "nativeNoBridge": "系统级输入需要本机服务：请在设置里勾选「本机桥接」",
+    "nativeOldService": "本机服务版本太旧，不支持系统级输入：请在设置里更新本机服务",
+    "nativeNoFocus": "页面没有键盘焦点，没有输入：请先点击页面",
+    "nativeIme": "输入法接走了按键，已取消并改用粘贴输入（可以切换到英文输入法避免）",
+    "cdpTemp": "这一步需要 CDP，已临时接管页面（Chrome 未用静默参数启动时，顶部会出现调试提示条）",
+    "cdpFailed": "CDP 接管失败：{err}",
+    "cdpFallbackDom": "CDP 接管失败，本次运行改用 DOM 引擎：{err}",
+    "infobarDetected": "浏览器顶部出现过调试提示条。以静默方式重启浏览器即可去掉：见面板上的提示，或「设置」里的「静默重启浏览器」。",
+    "noIframe": "找不到 iframe：{frame}",
+    "pageTimeout30": "页面 30 秒没有响应（可能卡死或正在加载）",
+    "pageNoResponseNav": "页面无响应（可能正在跳转）",
+    "cannotInject": "无法在此页面运行脚本（chrome:// 、应用商店等受限页面不支持）：{err}",
+    "noTarget": "缺少定位 target",
+    "usedAlt": "主定位未命中，已使用备选定位：{loc}",
+    "healFailed": "AI 自愈失败：{err}",
+    "whyDisabled": "元素不可用(disabled)",
+    "whyHidden": "元素存在但不可见",
+    "whyNotFound": "未找到",
+    "waitElTimeout": "等待元素超时 {ms}ms（{why}）：{target}",
+    "healed": "AI 自愈：{from} → {to}（{reason}）",
+    "noIframeTop": "在顶层页面找不到 iframe：{frame}",
+    "tabClosed": "标签页已关闭",
+    "pageLoadSlow": "页面加载超过 {ms}ms，继续执行",
+    "noNavAfterClick": "点击后未发生页面跳转",
+    "tabNotFound": "找不到标签页：{key}",
+    "noPrevTab": "没有可返回的标签页",
+    "waitUrlTimeout": "等待网址匹配超时：{pattern}（当前 {url}）",
+    "elGone": "元素在点击前消失",
+    "obscured": "元素被 {by} 遮挡，改用 DOM 点击",
+    "domTypeFailed": "DOM 输入未生效（字段值为「{value}」），改用真实键盘输入",
+    "selected": "已选择「{option}」",
+    "checkNoChange": "{action}后状态未改变",
+    "checkAction": "勾选",
+    "uncheckAction": "取消勾选",
+    "filesSelected": "已选择 {n} 个文件",
+    "waitStateTimeout": "等待元素「{target}」{state} 超时",
+    "assertText": "断言失败：元素文本「{text}」不包含「{want}」",
+    "assertExpr": "断言失败：{expr}",
+    "scraped": "抓取 {n} 条，{name} 共 {total} 条",
+    "emptyFields": "抓取字段 {fields} 在大多数行里为空，请检查这些字段的定位",
+    "setNeedsName": "set 需要变量名(target)",
+    "cspFallback": "页面安全策略禁止执行脚本，改用 CDP 执行",
+    "varEmpty": "变量 {name} 为空",
+    "callTooDeep": "call 嵌套过深",
+    "flowNotFound": "找不到流程：{name}",
+    "callStart": "▶ 调用{kind}「{name}」",
+    "callOutput": "◀ {kind}「{name}」输出：{value}",
+    "callFailed": "{kind}「{name}」失败：{err}",
+    "openSegStart": "打开片段起始页 {url}",
+    "notSegStart": "当前页面不是片段起始页（{url}），继续执行",
+    "aiNotConfigured": "未配置 AI，请先在设置中填写模型服务",
+    "aiExtracted": "AI 抽取 {name} = {value}",
+    "requestFailed": "请求失败：",
+    "noResult": "页面没有返回结果",
+    "notJson": "响应不是 JSON（HTTP {status}）",
+    "requestDone": "{method} {url} → {status}，{name}.body = {body}",
+    "saveVarNeedsName": "saveVar 需要名称(target)",
+    "savedVar": "已保存 {name} = {value}",
+    "loadVarNeedsName": "loadVar 需要名称(target)",
+    "loadedVar": "读取 {key} → {name} = {value}",
+    "appendNeedsName": "appendData 需要数据集名称(target)",
+    "appended": "数据集「{name}」追加 {n} 行，共 {total} 行",
+    "notified": "通知：{title} {body}",
+    "cookies": "读取 {n} 个 cookie → {name}",
+    "downloadFailed": "下载失败：{err}",
+    "downloadTimeout": "下载超时（{ms}ms）",
+    "downloadAmbiguous": "分不清「{file}」是哪个流程下载的（几个流程在同时从同一个网站下载）：为免拿错文件，这一步停下。请让它们错开下载",
+    "noHref": "元素没有 href / src 可下载",
+    "downloaded": "已下载：{file}",
+    "noNewDownload": "{ms}ms 内没有新的下载",
+    "downloadDone": "下载完成：{file}",
+    "waitUserDefault": "请在页面上完成操作，然后点击「继续」",
+    "waitUser": "⏸ 等待人工：{msg}{max}",
+    "waitUserMax": "（最多等待 {time}）",
+    "waitUserTimeout": "等待人工处理超过 {time}，已超时",
+    "initJsDone": "已注册页面初始化脚本（本次运行内的后续页面生效）",
+    "aiClickRetryShot": "文本快照中没找到「{desc}」，附带截图再找一次",
+    "aiClickNotFound": "AI 没有找到「{desc}」{reason}",
+    "aiLocated": "AI 定位「{desc}」→ {loc}",
+    "agentCannot": "AI 代理不能执行 {cmd}",
+    "exportedN": "已导出 {n} 条到 {file}",
+    "exported": "已导出到 {file}",
+    "varMissing": "变量 {name} 没有值：运行前在「运行参数」里填写，或在流程变量里设置；通过 API / MCP 运行时用 vars 传入",
+    "bgHint": "这个标签页在后台运行。有些网页在后台不加载内容：可在「设置」里勾选「运行时把标签页切到前台」再试。"
+  },
+  "dsl": {
+    "notObject": "流程必须是 JSON 对象",
+    "stepsNotArray": "steps 必须是数组",
+    "untitled": "未命名流程",
+    "unknownCmd": "未知命令 \"{cmd}\"",
+    "missingTarget": "{cmd} 缺少 target",
+    "midOutsideIf": "{cmd} 必须位于 if 块内",
+    "extraEnd": "多余的 end",
+    "loopOnly": "{cmd} 必须位于循环内",
+    "missingEnd": "{cmd} 缺少对应的 end"
+  },
+  "ai": {
+    "usageIn": "输入 {n}",
+    "usageCache": "缓存命中 {n}{write}",
+    "usageWrite": " / 写入 {n}",
+    "usageOut": "输出 {n}",
+    "notConfigured": "AI 未配置：请在「设置」中填写模型服务地址、模型名与 API Key",
+    "timeout": "{api} 接口 {s} 秒无响应，已超时",
+    "httpError": "{api} 接口错误 {status}：{msg}",
+    "refused": "模型拒绝了该请求",
+    "reasonSuffix": "：{reason}",
+    "truncated": "模型输出被截断（max_tokens 太小）",
+    "callFailed": "模型调用失败：",
+    "refusedColon": "模型拒绝了该请求：",
+    "incomplete": "模型输出不完整：",
+    "model": "模型",
+    "badJson": "模型没有返回合法 JSON：",
+    "segName": "片段{n}",
+    "shotReasonFail": "上一轮文本定位失败或模型要求查看截图",
+    "shotReasonFew": "页面可交互元素很少",
+    "withShot": "🤖 附带截图（{reason}）",
+    "noVision": "🤖 当前模型不支持图片，后续只用文本快照",
+    "round": "🤖 第 {n} 轮：{thought}（{usage}）",
+    "result": "🤖 结果：{result}",
+    "total": "🤖 本次代理共计：{usage}",
+    "actionFailed": "🤖 动作失败：{action}：{err}",
+    "maxSteps": "🤖 达到步数上限 {max}，代理停止（{usage}）"
+  },
+  "ex": {
+    "amazonSearch": {
+      "name": "演示：亚马逊搜索结果抓取",
+      "desc": "按关键词搜索亚马逊，翻页抓取商品 ASIN、标题、价格、评分、评论数、链接并导出 CSV。运行前会提示修改关键词和页数。",
+      "pPages": "抓取页数",
+      "cOpen": "打开搜索结果页",
+      "cLoop": "逐页抓取",
+      "cWait": "等结果出现（出现验证码时可在页面上手动处理）",
+      "cScrape": "抓取本页商品",
+      "cNext": "下一页",
+      "log": "共抓取 ${len(items)} 个商品",
+      "cExport": "导出 CSV（在下载目录）"
+    },
+    "common": {
+      "keyword": "搜索关键词",
+      "scrolls": "向下滚动加载的次数"
+    },
+    "amazonDetail": {
+      "name": "演示：亚马逊商品详情与价格记录",
+      "desc": "按 ASIN 打开商品详情，提取标题、价格、评分、评论数、库存，并追加到「亚马逊价格记录」数据集，可配合定时运行做价格监控。运行前会提示修改 ASIN。",
+      "pAsin": "商品 ASIN（商品链接 /dp/ 后面的 10 位编号）",
+      "cOpen": "打开商品详情页",
+      "dataset": "亚马逊价格记录",
+      "cAppend": "追加一条记录（数据页可查看导出）",
+      "log": "${title} · ${price} · ${rating} · ${reviews} 条评论"
+    },
+    "tiktokFollowers": {
+      "name": "演示：TikTok 账号粉丝监控",
+      "desc": "读取 TikTok 账号的粉丝数、关注数、获赞数，记录到「TikTok 粉丝记录」数据集；与上次相比有变化时发系统通知。在「定时运行」里打开即可定期监控。运行前会提示修改账号 ID。",
+      "pAccount": "账号 ID（主页链接 @ 后面的部分）",
+      "cOpen": "打开账号主页",
+      "cLast": "上次记录的粉丝数",
+      "dataset": "TikTok 粉丝记录",
+      "notifyTitle": "TikTok 粉丝变化",
+      "notifyBody": "@${account}：${last} → ${followers}",
+      "cSave": "保存本次结果，供下次比较",
+      "log": "@${account} 粉丝 ${followersText}（上次 ${last ?? \"无记录\"}）"
+    },
+    "tiktokSearch": {
+      "name": "演示：TikTok 关键词搜索视频",
+      "desc": "按关键词搜索 TikTok 视频，抓取视频链接、作者、视频 ID。TikTok 未登录时不显示搜索结果，流程会暂停提示你在页面上登录。运行前会提示修改关键词。",
+      "cOpen": "打开视频搜索结果",
+      "waitLogin": "TikTok 未登录时不显示搜索结果：请在这个页面登录 TikTok，看到结果后点「继续」",
+      "cScroll": "滚动加载更多",
+      "cUnique": "去重",
+      "log": "关键词「${keyword}」抓到 ${len(videos)} 条视频"
+    },
+    "githubStars": {
+      "name": "演示：GitHub 仓库 Star 监控",
+      "desc": "用 GitHub 公开 API 获取精确 Star 数（页面改版不影响），记录到「GitHub Star 记录」数据集。运行前会提示修改仓库。",
+      "pRepo": "仓库（作者/仓库名）",
+      "cApi": "公开 API，精确数字",
+      "cFallback": "API 不可用时退回页面上的 \"12.6k stars\"",
+      "dataset": "GitHub Star 记录",
+      "log": "${repo}：${stars} stars"
+    },
+    "listen": {
+      "name": "演示：监听接口数据包（滚动加载）",
+      "desc": "先监听再触发，直接拿到接口 JSON。智能模式下通过页面挂钩抓 fetch / XHR，不接管页面、不出现调试提示条。运行前可修改滚动次数。",
+      "cListen": "开始监听接口",
+      "cOpen": "页面加载时会请求第 1 页接口",
+      "cWait": "等待数据包，body 自动解析为 JSON",
+      "cScroll": "滚到底触发下一页",
+      "log": "从接口拿到 ${len(quotes)} 条名言，第一条作者：${quotes[0].author.name}"
+    },
+    "ai": {
+      "name": "演示：AI 运行时代理",
+      "desc": "需先在设置里配置模型；AI 观察页面后自主完成指令，执行过的步骤可保存为流程",
+      "pTask": "要 AI 完成的事",
+      "task": "找到排名第一的新闻，返回它的标题和积分",
+      "log": "AI 结果：${$ai}"
+    }
+  },
+  "panel": {
+    "bgRestarted": "后台已重启，请重试",
+    "groupWorkflows": "工作流",
+    "groupSegments": "片段",
+    "groupFlows": "流程",
+    "newFlowName": "新流程",
+    "unsaved": "未保存",
+    "saved": "已保存",
+    "saveFailedShort": "保存失败",
+    "saveFailed": "保存失败：",
+    "schedDaily": "（每天 {at}）",
+    "schedEvery": "（每 {n} 分钟）",
+    "csvPrompt": "导入 {n} 行，保存为变量：",
+    "csvImported": "已导入 {n} 行到变量 {name}，可用 forEach 逐行处理",
+    "csvFailed": "CSV 解析失败：",
+    "stepErr": "第{n}步：{msg}",
+    "stepCount": "{n} 步",
+    "needTarget": "先填写定位",
+    "matchCount": "匹配 {n} 个（可见 {visible}）：{first}",
+    "noMatch": "页面中没有匹配的元素",
+    "flowErrors": "流程有错误：第{n}步 {msg}",
+    "noFlowOpen": "还没有打开流程：先在上方选一个或新建一个。",
+    "resume": "继续",
+    "pause": "暂停",
+    "stopRec": "停止录制",
+    "recTitle": "开始录制",
+    "recChoose": "当前流程「{name}」已有 {n} 步。录下的步骤放到哪里？",
+    "recNew": "新建流程",
+    "recAppend": "追加到当前流程",
+    "recFlowName": "录制 {time}",
+    "recEndedN": "录制结束：录下 {n} 步",
+    "rec": "录制",
+    "recordingHint": "录制中：在网页上操作，步骤会自动加入",
+    "ready": "就绪",
+    "pickingHint": "拾取中：在网页上点击目标元素（Esc 取消）",
+    "runningSeg": "运行中 · 片段「{name}」",
+    "runningName": "运行中：{name}",
+    "waitUser": "等待人工：{msg}（完成后点 ⏸ 继续）",
+    "needUser": "需要人工处理：",
+    "paused": "已暂停{at}，可单步或继续",
+    "pausedAt": "（第 {n} 步前）",
+    "doneIn": "完成，用时 {sec}s",
+    "runDone": "运行完成（{sec}s）",
+    "errorPrefix": "出错：",
+    "sumOk": "✓ 成功",
+    "sumStopped": "■ 已停止",
+    "sumFailed": "✗ 失败",
+    "recording": "录制中",
+    "locFilled": "已填入定位：",
+    "clickAdded": "已添加 click 步骤，定位已复制：",
+    "nothingToExport": "没有可导出的数据",
+    "appliedWithIssues": "已应用，但有 {n} 个问题：{msg}",
+    "applied": "已应用",
+    "jsonError": "JSON 有误：",
+    "copySuffix": " 副本",
+    "examplesRestored": "已补回 {n} 个演示：{names}",
+    "examplesAllThere": "演示流程都在，没有需要补回的",
+    "deleteConfirm": "删除流程「{name}」？",
+    "imported": "已导入 {n} 个流程",
+    "importFailed": "导入失败：",
+    "runningPrefix": "运行中：",
+    "initFailed": "初始化失败：",
+    "needGoal": "先填写目标说明",
+    "segGenerating": "AI 正在按片段约定生成步骤…",
+    "segReplaceConfirm": "AI 生成了 {n} 步，替换当前片段的 {old} 步？",
+    "compileConfirm": "AI 将在目标标签页上按约定实际操作一遍，并用录下的确定步骤替换本片段。继续？",
+    "cmdCopied": "已复制启动命令",
+    "copyFailed": "复制失败，请手动选中命令",
+    "noDataset": "还没有数据集",
+    "clearDatasetConfirm": "清空数据集「{name}」？",
+    "runTitle": "运行「{name}」",
+    "emptySteps": "还没有步骤。<br>点 <b>录制</b> 在网页上操作，或去 <b>AI</b> 页用一句话生成，<br>也可以手动 <b>添加步骤</b>。",
+    "noData": "没有数据",
+    "first300": "仅显示前 300 条，共 {n} 条",
+    "targetActive": "目标：当前活动标签页",
+    "none": "（暂无）",
+    "segGenerated": "已生成 {n} 步",
+    "compiled": "已固化为 {n} 个确定步骤",
+    "compiledMissing": "；注意：没有写入输出变量 {names}，请补充 extract / scrape"
+  },
+  "chat": {
+    "aiFlowPrefix": "AI：",
+    "generating": "正在分析页面并生成流程…",
+    "vars": "变量：",
+    "usage": "用量：",
+    "checkError": "自检出错：",
+    "checkOk": "✓ 已在当前页面试抓 {n} 条，所有字段都有值",
+    "checkEmpty": "自检：字段 {fields} 取不到值",
+    "checkFixed": "，已按真实页面修正 {fields}",
+    "checkStill": "；仍为空：{fields}，请手动检查",
+    "load": "载入编辑器",
+    "append": "追加到当前流程",
+    "saveNew": "另存为新流程",
+    "loadRun": "载入并运行",
+    "agentStarted": "代理已启动，正在观察页面…",
+    "agentDone": "✅ 完成",
+    "agentRecorded": "执行了 {n} 个动作（已换算为稳定定位），可保存为流程，以后无需 AI 即可重放：",
+    "saveAsNew": "保存为新流程",
+    "planning": "正在拆解任务…",
+    "planSegments": "片段（{n}）：每个片段单独保存，可单独运行和复用",
+    "planStepsReady": "（已生成 {n} 步）",
+    "planStepsPending": "（待在对应页面生成）",
+    "planWorkflow": "工作流：",
+    "planCreate": "创建工作流与片段",
+    "planCreated": "已创建工作流「{name}」和 {n} 个片段",
+    "planPendingSegs": "；{n} 个片段待固化（打开片段 → AI 探索并固化）",
+    "saveAsSegment": "保存为片段",
+    "saveAsSegmentTitle": "保存为可被工作流调用的片段，写入的变量作为输出",
+    "savedSegment": "已保存为片段「{name}」，输出：{outputs}"
+  },
+  "bridgeUi": {
+    "waiting": "未连接：正在等待本机服务",
+    "disabled": "未启用",
+    "connecting": "连接中…",
+    "error": "错误：",
+    "connectedTo": "已连接本机服务 ✓（v{version}）",
+    "notInstalled": "本机服务未安装：按下面的提示安装一次",
+    "forbidden": "本机服务是为另一个插件 ID 安装的（插件换了文件夹？）：请按下面的提示重新安装",
+    "starting": "正在启动本机服务…",
+    "replaced": "另一个 Chrome（或另一个配置）正在使用本机服务。这里先不连，免得两边互相挤掉；它断开后会自动连上。要改用这里，点「检测」。",
+    "serviceError": "本机服务出错：{err}"
+  },
+  "settingsUi": {
+    "testing": "测试中…",
+    "testOk": "✓ 连接成功（{api} · {model}）",
+    "cacheTesting": "检测中（同一请求发送两次）…",
+    "cacheHit": "✓ 缓存生效（{api}）：第二次输入 {input} tokens，命中 {hit}",
+    "cacheMiss": "✗ 未命中缓存（{api}）：{reason}；第一次写入 {write}，第二次命中 0",
+    "cacheMaybeUnsupported": "该模型/网关可能不支持提示缓存，或缓存尚未生效",
+    "cacheDisabled": "未启用提示缓存"
+  },
+  "chart": {
+    "if": "如果 ",
+    "else": "否则",
+    "elseIf": "否则如果 ",
+    "forEach": "↻ 遍历 {list} 的每一项（{item}）",
+    "repeat": "↻ 重复 {n} 次",
+    "while": "↻ 当 {cond} 时循环",
+    "yes": "是",
+    "segPrefix": "片段 ",
+    "mermaidCopied": "已复制 Mermaid 流程图代码",
+    "branch": "条件分支",
+    "noOp": "（无操作）",
+    "callTitle": "{kind}「{name}」",
+    "open": "打开",
+    "notFound": "（未找到）",
+    "inputs": "输入：",
+    "outputs": "输出：",
+    "storeIn": "存入 ",
+    "start": "开始",
+    "end": "结束",
+    "noSteps": "（还没有步骤）",
+    "expand": "展开片段内部步骤",
+    "copyMermaid": "复制 Mermaid",
+    "organize": "串联 / 梳理"
+  },
+  "step": {
+    "dragHint": "拖动排序；双击设置断点",
+    "pick": "拾取页面元素",
+    "find": "在页面中高亮匹配",
+    "more": "更多选项",
+    "healedWith": "已用备选/AI 定位：",
+    "adopt": "采用",
+    "comment": "备注",
+    "commentPh": "这一步做什么",
+    "opts": "选项 opts（JSON）",
+    "optsAvail": "可用：",
+    "optsCommon": "通用：timeout（等待元素）/ stepTimeout（本步最长时间）/ optional / retry / index / frame / engine",
+    "alts": "备选定位（每行一个，主定位失败时依次尝试）",
+    "disable": "禁用",
+    "bp": "断点",
+    "runOne": "仅此步",
+    "runFrom": "从此步运行",
+    "up": "上移",
+    "down": "下移",
+    "insert": "下方插入",
+    "dup": "复制",
+    "del": "删除"
+  },
+  "contract": {
+    "in": "输入",
+    "out": "输出",
+    "title": "类型与约定",
+    "kind": "类型",
+    "kindFlow": "普通流程",
+    "kindSegment": "片段（可单独运行、被工作流调用）",
+    "kindWorkflow": "工作流（串联多个片段）",
+    "goal": "目标说明（AI 生成 / 固化片段时使用）",
+    "goalPh": "例如：在商品列表页抓取所有商品的标题、价格、链接",
+    "startUrl": "起始页（可选；当前页面不匹配时自动打开）",
+    "params": "输入参数（每行：名称 = 默认值 # 说明）",
+    "paramsPh": "keyword = 耳机 # 搜索关键词",
+    "outputs": "输出变量（每行：名称 # 说明）",
+    "outputsPh": "items # 商品数组",
+    "genTitle": "用当前页面结构 + 片段约定生成确定步骤",
+    "gen": "AI 生成步骤（当前页）",
+    "compileTitle": "AI 在当前页面按约定完成一次，录下动作并参数化，替换片段步骤",
+    "compile": "AI 探索并固化",
+    "hint": "片段声明了输入 / 输出后在独立作用域运行：工作流用 <code>call</code> 调用，<code>opts.args</code> 传参，<code>value</code> 接收输出。"
+  },
+  "ckpt": {
+    "loop": "，循环第 {n} 轮",
+    "stopped": "上次运行在第 {n} 步{loop}被停止（{when}）",
+    "interrupted": "上次运行在第 {n} 步{loop}中断（{when}）",
+    "resume": "从断点继续",
+    "clear": "清除"
+  },
+  "settings": {
+    "langAuto": "自动（跟随浏览器）",
+    "general": "通用",
+    "lang": "界面语言 · Language",
+    "exec": "执行",
+    "engine": "默认引擎",
+    "engineAuto": "智能：DOM 事件为主，必要时才接管（默认不出现提示条，推荐）",
+    "engineCdp": "真实输入 CDP（扩展内置，配合静默启动参数使用）",
+    "engineRemote": "远程 CDP（无提示条，需 bridge + 调试端口启动）",
+    "engineDom": "DOM 事件（无提示条，isTrusted=false）",
+    "engineNative": "系统级输入（真实鼠标键盘，isTrusted=true，无提示条；运行时占用鼠标，需要本机桥接）",
+    "nativeNeedBridge": "系统级输入由本机服务发出：请勾选下面的「本机桥接」。",
+    "nativeNeedUpdate": "本机服务版本太旧，不支持系统级输入：请在下面更新本机服务。",
+    "nativeUnsupported": "这个系统暂不支持系统级输入（支持 macOS、Windows，以及 Linux 的 X11 桌面）。",
+    "nativeNeedTrust": "还没有授权：点右边的按钮，在「隐私与安全性 → 辅助功能」里打开开关。这里会自动检测。",
+    "nativeReady": "可以使用。运行时会占用真实的鼠标和键盘，动鼠标会让流程停下。",
+    "nativeTrustBtn": "打开辅助功能设置",
+    "human": "拟人操作（鼠标轨迹与抖动、随机点击位置、逐字输入、动态操作间隔）",
+    "humanPace": "拟人操作的节奏",
+    "paceFast": "快",
+    "paceNormal": "正常",
+    "paceSlow": "慢",
+    "timeout": "元素等待超时（毫秒）",
+    "pageLoadTimeout": "页面加载超时（毫秒）",
+    "stepTimeout": "单步最长时间（毫秒，0 = 不限；单步可在 opts.stepTimeout 里单独设置）",
+    "runTimeout": "整个流程最长时间（毫秒，0 = 不限）",
+    "waitUserTimeout": "等待人工处理最长时间（毫秒，0 = 不限）",
+    "stepDelay": "步骤间额外延时（毫秒）",
+    "dialog": "弹窗处理",
+    "dialogAccept": "自动确定",
+    "dialogDismiss": "自动取消",
+    "dialogIgnore": "不处理",
+    "onError": "出错时",
+    "onErrorStop": "停止运行",
+    "onErrorContinue": "记录并继续",
+    "foreground": "运行时把标签页切到前台（默认在后台运行，不打断你正在看的页面）",
+    "keepAttached": "运行结束后保持调试连接（减少提示条闪烁）",
+    "aiHeal": "定位失败时让 AI 根据页面自动修复",
+    "ai": "AI 模型",
+    "provider": "协议",
+    "providerAnthropic": "Anthropic Claude（Messages API）",
+    "providerOpenai": "OpenAI / 兼容网关（内部网关 / DeepSeek / 通义 / Kimi / Ollama）",
+    "openaiApi": "接口风格",
+    "apiResponses": "Responses（/responses，OpenAI 推荐）",
+    "apiChat": "Chat Completions（/chat/completions，兼容网关通用）",
+    "baseUrl": "服务地址",
+    "apiKey": "API Key",
+    "apiKeyPh": "只保存在本机浏览器",
+    "model": "模型",
+    "effort": "推理强度 effort",
+    "effortLow": "low（快）",
+    "temperature": "temperature（留空用默认；推理模型不支持）",
+    "vision": "视觉（截图识别）",
+    "visionFallback": "仅在文本识别失败时附带截图（推荐）",
+    "visionAlways": "每一轮都附带截图",
+    "visionOff": "关闭",
+    "cacheTitle": "提示缓存",
+    "cache": "启用提示缓存（不变的系统提示放在最前；Claude 用 cache_control，OpenAI 用 prompt_cache_key）",
+    "cacheTtl": "Claude 缓存时长",
+    "cacheTtl5m": "5 分钟（默认）",
+    "cacheTtl1h": "1 小时（写入价更高，适合间隔较长的批量任务）",
+    "openaiCacheTtl": "OpenAI 缓存时长",
+    "default": "默认",
+    "ttl24h": "24h · prompt_cache_retention（GPT-5.5 及更早）",
+    "ttl30m": "30m · prompt_cache_options.ttl（GPT-5.6+）",
+    "ttl12h": "12h · prompt_cache_options.ttl（GPT-5.6+，仅 Responses）",
+    "explicitBreakpoint": "显式缓存断点 prompt_cache_breakpoint（GPT-5.6+）",
+    "stateful": "代理模式服务端会话续接 previous_response_id（store=true，数据会保存在 OpenAI）",
+    "chatCacheControl": "兼容显式缓存：system 块标 cache_control（通义千问等）",
+    "cacheKeyCompat": "向兼容网关也发送 prompt_cache_key",
+    "aiTest": "测试连接",
+    "cacheTest": "检测缓存",
+    "bridgeTitle": "本机桥接（供 Python 脚本 / Claude Code 等 MCP 客户端调用）",
+    "bridgeUrl": "地址",
+    "token": "Token",
+    "tokenPh": "由本机服务自动填写",
+    "bridgeStatus": "状态：",
+    "save": "保存设置",
+    "bridgeEnable": "启用（自动启动本机服务）",
+    "bridgeAdvanced": "高级：连接地址与 token（会自动填写）"
+  },
+  "hdr": {
+    "flowSel": "选择流程",
+    "new": "新建流程",
+    "more": "更多"
+  },
+  "menu": {
+    "import": "导入（JSON / 宏）",
+    "export": "导出当前流程",
+    "exportAll": "导出全部流程",
+    "duplicate": "复制当前流程",
+    "openTab": "在标签页中打开编辑器",
+    "devapi": "开发者 API 与 MCP 接入",
+    "examples": "补回演示流程",
+    "delete": "删除当前流程",
+    "organize": "串联 / AI 梳理流程…"
+  },
+  "tb": {
+    "runTitle": "运行（Ctrl/⌘+Enter）",
+    "run": "运行",
+    "pauseTitle": "暂停 / 继续",
+    "stepTitle": "单步执行",
+    "stopTitle": "停止",
+    "recTitle": "录制页面操作",
+    "pickTitle": "拾取页面元素定位",
+    "engineTitle": "智能（默认）：DOM 事件为主，不接管页面、不出现调试提示条；只有上传、拖拽等必须用 CDP 的步骤才临时接管；检测到静默启动后自动全部改用真实输入\n真实输入 CDP：扩展内置 chrome.debugger，事件 isTrusted=true；用静默参数启动 Chrome 可去掉调试提示条\n远程 CDP：经本机 bridge 走 --remote-debugging-port，无提示条\nDOM：合成事件，无提示条，isTrusted=false 系统级输入：操作系统发出的真实鼠标键盘，不接管页面、没有提示条，运行时不要动鼠标。"
+  },
+  "engine": {
+    "auto": "智能（默认）",
+    "cdp": "真实输入 CDP",
+    "remote": "远程 CDP（无提示条）",
+    "native": "系统级输入",
+    "dom": "DOM 事件"
+  },
+  "warn": {
+    "copyCmd": "复制命令"
+  },
+  "tabs": {
+    "steps": "步骤",
+    "chart": "流程图",
+    "log": "日志 / 数据",
+    "settings": "设置"
+  },
+  "tags": {
+    "you": "你（面板）",
+    "sched": "定时任务：{name}",
+    "busy": "标签页 {tab}「{title}」正由 {owner} 操作（{ago}前最后一次操作）：你只能看（快照、读取），不能操作。请用 browser_open_tab 打开你自己的标签页，或在 browser_tabs 里找一个没人占用的；对方空闲 {idle} 分钟后它会自动释放",
+    "busyUser": "标签页 {tab}「{title}」已被用户在面板里接管：你只能看（快照、读取），不能操作。请用 browser_open_tab 打开你自己的标签页",
+    "notYours": "这个标签页正由 {owner} 操作，你不能释放它",
+    "notYourRun": "这个流程是 {owner} 启动的：你只能停止、暂停自己启动的流程",
+    "secs": "{n} 秒",
+    "mins": "{n} 分钟",
+    "shotBusy": "标签页 {tab} 正由 {owner} 操作，而且不在前台：截图要把它切到前台，会打扰对方。请用 browser_snapshot 看它的内容",
+    "title": "多个 AI 同时操作",
+    "hint": "AI 操作一个标签页时会给它打上标签：别的 AI 只能看、不能操作，直到它释放、空闲超时或标签页关闭。AI 自己开的标签页放在单独的窗口里，按 AI 分组。",
+    "idle": "空闲多久自动释放（分钟）",
+    "none": "现在没有被占用的标签页",
+    "release": "释放",
+    "idleFor": "空闲 {ago}",
+    "running": "运行中",
+    "takeOverConfirm": "这个标签页正由 {owner} 操作（{ago}前最后一次操作）。接管后对方不能再操作它，直到你在「设置 → 多个 AI 同时操作」里释放。要接管并运行吗？",
+    "takeOver": "接管并运行",
+    "released": "已释放"
+  },
+  "steps": {
+    "flowNamePh": "流程名称",
+    "add": "添加步骤"
+  },
+  "vars": {
+    "title": "流程变量",
+    "ph": "每行一个：keyword = 手机\npages = 3",
+    "hint": "步骤中用 <code>${变量}</code> 引用；数字、true/false、JSON 会自动识别类型。CSV 导入后为对象数组，可用 forEach 逐行处理（数据驱动）。",
+    "csv": "导入 CSV 为变量"
+  },
+  "sched": {
+    "title": "定时运行",
+    "on": "启用",
+    "every": "每隔",
+    "daily": "每天",
+    "minutes": "分钟",
+    "closeTab": "结束后关闭标签页",
+    "hint": "到点在新标签页中运行；浏览器需保持打开且窗口不要最小化（真实输入需要页面可见）。"
+  },
+  "code": {
+    "apply": "应用修改",
+    "format": "格式化",
+    "copy": "复制",
+    "locHelp": "定位语法速查"
+  },
+  "aiUi": {
+    "notice": "尚未配置模型服务。",
+    "gotoSettings": "去设置",
+    "intro": "用自然语言描述要做的事。<b>生成流程</b>：AI 结合当前页面结构写出可反复运行的流程，确认后载入编辑器；<b>直接执行</b>：AI 边看页面边操作，执行过的步骤可保存为流程，之后无需 AI 即可重放。",
+    "inputPh": "例如：在当前页面搜索“蓝牙耳机”，抓取前 3 页商品的标题、价格和链接，导出 CSV",
+    "withSnapshot": "附带当前页面结构",
+    "modify": "基于当前流程修改",
+    "agentTitle": "AI 观察页面并逐步操作",
+    "agent": "直接执行",
+    "planTitle": "长需求：拆成可单独保存的片段，再用工作流串起来",
+    "plan": "拆解为工作流",
+    "gen": "生成流程",
+    "organize": "梳理现有流程",
+    "organizeTitle": "把已保存的流程按顺序串成工作流，或让 AI 重新拆分、合并、参数化"
+  },
+  "log": {
+    "clear": "清空日志",
+    "runData": "运行数据",
+    "dataHint": "运行结束后，这里显示 extract / scrape 等步骤得到的变量。",
+    "shotAlt": "最近截图",
+    "datasets": "持久数据集",
+    "dsClear": "清空",
+    "dsHint": "流程中用 appendData 写入的记录（如监控历史）会保存在这里，跨运行保留。"
+  },
+  "dev": {
+    "quickHint": "勾选「本机桥接」后，插件会启动<b>本机服务</b>（首次使用需安装一次），编程工具用地址 <code>http://127.0.0.1:17310/mcp</code> 接入，各系统相同。把接入命令和参考提示词粘贴到 Claude Code、Cursor、Codex 等编程工具，它就能直接操作这个浏览器，并了解流程 JSON、命令和定位语法。浏览器没开时，编程工具一调用就会自动打开它。其它工具的配置见<b>开发者 API</b> 页面。",
+    "copyPrompt": "复制参考提示词",
+    "copyMcpCmd": "复制 Claude Code 接入命令",
+    "openPage": "开发者 API 页面",
+    "previewPrompt": "预览参考提示词",
+    "promptMcp": "你可以通过 MCP 服务「browserbot」操作我电脑上正在使用的 Chrome（BrowserBot 插件）。所有动作都在真实浏览器中执行，会用到我已登录的账号，请只做我要求的事。\n\n## 工具\n- browser_tabs：列出标签页，拿到 tabId\n- browser_snapshot：读取页面结构：可交互元素（带 ref 编号与稳定定位 loc）和页面文本。操作前先调用\n- browser_run_steps：执行一组步骤（JSON 数组），返回 ok / error / vars\n- browser_screenshot：截图；只在文本快照看不出来时使用\n- browser_list_flows / browser_get_flow / browser_save_flow / browser_run_flow：管理并运行插件中保存的流程\n\n## 做法\n1. 先 browser_snapshot 观察，再用 browser_run_steps 小步执行；每次根据返回的 error 和 vars 决定下一步。\n2. 定位优先用快照里的 loc（稳定）；ref:N 只在当次快照内有效。\n3. 跑通后用 browser_save_flow 保存为流程（name、params、steps），以后用 browser_run_flow 直接重放，不再需要 AI。\n4. 遇到登录、验证码等需要我处理的情况，加一个 waitUser 步骤暂停；我处理完会在插件里点「继续」。\n5. 需要接口数据时：先 listen（URL 片段），再触发页面请求，然后用 waitPacket 拿到已解析的 JSON。\n\n## 步骤格式\n{\"cmd\": \"命令\", \"target\": \"定位或网址\", \"value\": \"值\", \"opts\": {}}\n示例（keyword 通过 vars 传入）：\n[\n  {\"cmd\": \"open\", \"target\": \"https://www.bing.com/search?q=${encode(keyword)}\"},\n  {\"cmd\": \"scrape\", \"target\": \"css:#b_results > li.b_algo\", \"value\": \"rows\", \"opts\": {\"fields\": {\"title\": \"css:h2 | text\", \"link\": \"css:h2 a | href\"}}},\n  {\"cmd\": \"export\", \"target\": \"rows\", \"value\": \"rows.csv\"}\n]\n\n## 常用命令\n{commands}\n\n## 定位语法\n{locators}\n\n## 变量与表达式\n{exprs}\n\n完整的命令说明在 browser_run_steps 的工具描述中。",
+    "promptHttp": "我电脑上运行着 BrowserBot（Chrome 插件 + 本机 bridge），它提供 HTTP API 来操作我正在使用的 Chrome（会用到我已登录的账号）。请用它编写脚本完成任务，只做我要求的事。\n\n## 调用方式\n- POST http://127.0.0.1:{port}/api/<方法名>，请求体为 JSON，返回 {\"result\": ...} 或 {\"error\": \"...\"}\n- 请求头 Authorization: Bearer <token>；token 保存在 ~/.browserbot/token，不要写进代码仓库\n- 只接受本机请求；带网页 Origin 的请求会被拒绝\n\n## 常用方法\n- runSteps {steps, tabId?, vars?}：执行一组步骤，返回 {ok, error, vars}\n- snapshot {tabId?}：页面结构（可交互元素 + 稳定定位 loc + 页面文本）\n- tabs {}：标签页列表\n- screenshot {tabId?, full?}：截图（data URL）\n- listFlows {} / getFlow {id} / saveFlow {flow} / run {flowId, vars?, wait: true}：管理并运行已保存的流程\n- getDataset {name}：读取持久数据集（监控历史等）\n\n## Python（只用标准库：browserbot.py）\nfrom browserbot import BrowserBot\npage = BrowserBot().page()\npage.get('https://www.bing.com')\nrows = page.scrape('css:#b_results > li.b_algo', {'title': 'css:h2', 'link': 'css:h2 a | href'})\n\n## 步骤格式\n{\"cmd\": \"命令\", \"target\": \"定位或网址\", \"value\": \"值\", \"opts\": {}}\n\n## 常用命令\n{commands}\n\n## 定位语法\n{locators}\n\n## 变量与表达式\n{exprs}",
+    "downloaded": "已保存：{path}",
+    "downloadFailed": "下载失败：{err}",
+    "mcpAddress": "MCP 地址：",
+    "check": "检测",
+    "enableBridge": "启用本机桥接",
+    "installHint": "首次使用需要安装<b>本机服务</b>（只需一次）：下载约 7 MB 的程序，在终端运行一条命令。它不需要 Node / Python，会设为登录后自动运行；之后勾选「本机桥接」即可自动启动，浏览器没开时编程工具也能唤起它。Chrome 只允许插件启动登记过的本机程序，所以这一步需要你来做。",
+    "downloadService": "下载本机服务（{platform}，约 7 MB）",
+    "installRunUnix": "已下载。打开「终端」，粘贴并运行下面的命令（只需一次），装好后这里会自动连上：",
+    "installRunWin": "已下载。打开 PowerShell，粘贴并运行下面的命令（只需一次），装好后这里会自动连上：",
+    "copyInstall": "复制安装命令",
+    "updateHint": "本机服务版本较旧（v{version}）：重新下载并运行安装命令即可更新。",
+    "keepDanger": "Chrome 提示这个程序可能有害（没有数字签名的程序都会这样）：请在弹出的提示或下载列表里选择「保留」，下载完成后这里会显示安装命令",
+    "downloading": "正在下载…",
+    "openDownloads": "打开下载列表",
+    "needService": "还没有取得 token：请先勾选「本机桥接」，并按提示安装本机服务",
+    "installRunMac": "已下载。打开「终端」，粘贴并运行下面的命令（只需一次），装好后这里会自动连上。macOS 第一次会询问是否允许「终端」访问「下载」文件夹，请选择允许（命令没反应时，看看这个询问是不是被别的窗口挡住了）；选了不允许的话，到「系统设置 → 隐私与安全性 → 文件与文件夹」里为「终端」打开「下载」文件夹，再运行一次。",
+    "macAccessEcho": "BrowserBot：正在安装。如果 macOS 询问能否访问「下载」文件夹，请选择允许。"
+  },
+  "footer": {
+    "tabTitle": "目标标签页"
+  },
+  "params": {
+    "title": "运行参数",
+    "hint": "运行前确认或修改输入，例如关键词、商品 ASIN、账号 ID。",
+    "remember": "保存为这个流程的默认值",
+    "secretPh": "每次运行时输入，不会保存"
+  },
+  "devapi": {
+    "exprHelp": "变量：${name}、${item.title}、${rows[0].price}；数字、true/false、JSON 会自动识别类型\n表达式：+ - * / %、比较、&& || !、a ? b : c、??；不能执行任意 JS\nset / if / while 等的 value 以 = 开头时按表达式求值，如 =page + 1\n常用函数：\n  len(x)                         长度（数组 / 对象 / 字符串）\n  count(\"92.4M\")                 社交 / 电商数字 → 92400000（支持 K、M、B、万、亿、逗号）\n  int(x)  float(x)  num(x)  str(x)  round(x, 2)  min(a, b)  max(a, b)  abs(x)\n  trim(s)  lower(s)  upper(s)  split(s, \",\")  join(a, \",\")  replace(s, /正则/, \"替换\")\n  contains(a, b)  test(s, /正则/)  match(s, /(\\d+)/, 1)\n  encode(s)  decode(s)           URL 编码 / 解码\n  json(o)  parseJson(s)  csv(text)  keys(o)  pluck(rows, \"title\")  unique(a)  concat(a, b)  slice(a, 0, 10)  first(a)  last(a)\n  now()  date(\"YYYY-MM-DD HH:mm:ss\")  random(a, b)  randInt(a, b)  isEmpty(x)\n内置变量：$url（当前网址）、$index（循环序号，从 0 起）、$ai（AI 结果）、$download（下载结果）",
+    "title": "开发者 API",
+    "lead": "通过 <b>MCP</b>、<b>HTTP</b> 或 <b>Python</b> 调用 BrowserBot，在你正在使用的 Chrome 里执行自动化（使用你的登录状态）。把<b>参考提示词</b>复制到 Claude Code、Cursor、Codex 等编程工具，它就能直接调用，并理解流程 JSON、命令和定位语法。",
+    "navQuick": "快速开始",
+    "navMcp": "接入编程工具（MCP）",
+    "navPrompts": "参考提示词",
+    "navTools": "MCP 工具",
+    "navHttp": "HTTP API 与 Python",
+    "navFlow": "流程 JSON",
+    "navCommands": "命令参考",
+    "navLocators": "定位语法",
+    "navExprs": "变量与表达式",
+    "status": "本机桥接：",
+    "openSettings": "打开设置",
+    "copyFailed": "复制失败，请手动选中复制",
+    "step1": "<b>启用本机桥接</b>：点上方按钮，或在插件「设置 → 本机桥接」中勾选。插件会自动启动本机服务并取得 token。",
+    "step2": "<b>首次使用时安装本机服务</b>：状态显示「未安装」时，点「下载本机服务」，再把显示的命令粘贴到终端运行一次（macOS / Linux 用「终端」，Windows 用 PowerShell）。程序约 7 MB，不需要 Node / Python。",
+    "step3": "把下一节的接入命令粘贴到编程工具：地址都是 <code>http://127.0.0.1:17310/mcp</code>，各系统相同。",
+    "step4": "粘贴参考提示词，描述你的任务。浏览器没开时，编程工具一调用，本机服务就会打开 Chrome 并唤起插件，再执行任务。",
+    "security": "安全：bridge 只监听 127.0.0.1，所有请求都要 token，并拒绝网页发起的跨站请求。持有 token 的程序可以完全控制这个浏览器，请勿外传；通过 bridge 读取设置时 API Key 会被隐藏。",
+    "mcpHint": "编程工具直接连接本机服务的地址（Streamable HTTP），各系统相同，不需要文件路径；token 已填好（页面上打码，复制的是完整内容）。服务没在运行时，先在上方启用本机桥接或安装本机服务。",
+    "mcpClaude": "Claude Code（在终端执行）",
+    "mcpCodex": "Codex CLI（写入 ~/.codex/config.toml）",
+    "mcpVscode": "VS Code（.vscode/mcp.json）",
+    "promptsHint": "粘贴到编程工具的对话开头（或项目说明文件如 CLAUDE.md / AGENTS.md），再描述具体任务。内容随界面语言变化。",
+    "promptMcpTab": "MCP（推荐）",
+    "promptHttpTab": "HTTP / Python 脚本",
+    "toolsHint": "编程工具通过这些工具操作浏览器；browser_run_steps 的描述里自带完整命令表和定位语法。",
+    "httpHint": "<code>POST http://127.0.0.1:端口/api/&lt;方法&gt;</code>，JSON 请求体，请求头 <code>Authorization: Bearer &lt;token&gt;</code>；返回 <code>{\"result\": …}</code> 或 <code>{\"error\": \"…\"}</code>。另有 <code>GET /status</code>（连接状态）和 <code>GET /events</code>（最近事件）。",
+    "agentHint": "多个 AI 或脚本同时使用时，给每个调用者起个名字：请求头 <code>X-BrowserBot-Agent: 名字</code>（或请求体里的 <code>agent</code> 字段）。有名字的调用者操作标签页时会占用它，别人只能看、不能操作，直到释放或空闲超时；匿名调用不占用，也不能操作别人占着的标签页。Python 客户端：<code>BrowserBot(agent='名字')</code>。",
+    "pythonTitle": "Python 客户端（只用标准库）",
+    "methodsTitle": "方法",
+    "flowHint": "流程是一个 JSON 对象：<code>name</code>、<code>steps</code>，可选 <code>vars</code>（默认变量）、<code>kind</code>（<code>segment</code> 片段 / <code>workflow</code> 工作流）、<code>params</code> / <code>outputs</code>（片段的输入输出约定）、<code>goal</code>、<code>startUrl</code>。用 <code>browser_save_flow</code> 或 <code>saveFlow</code> 保存后，就能在插件里查看、修改和重放。",
+    "search": "搜索命令或说明…",
+    "colName": "名称",
+    "colParams": "参数",
+    "colDesc": "说明",
+    "colMethod": "方法",
+    "colCommand": "命令",
+    "tool": {
+      "browser_tabs": "列出浏览器中的网页标签页。",
+      "browser_snapshot": "当前（或指定）标签页的结构化快照：可交互元素（ref 编号与稳定定位 loc）和页面文本。操作页面前先调用。",
+      "browser_run_steps": "在真实浏览器中执行一组步骤（自动等待元素），返回 ok / error / vars。listen 与 waitPacket 放在同一次调用里。",
+      "browser_screenshot": "截取标签页截图（PNG）；full 为整页截图。",
+      "browser_list_flows": "列出插件中保存的流程（id、名称、步骤数）。",
+      "browser_get_flow": "读取一个流程的完整 JSON（id 或名称）。",
+      "browser_save_flow": "新建或覆盖一个流程，之后可在插件编辑器中查看、修改、重放。可带运行范围 scope、参数和定时。",
+      "browser_run_flow": "运行已保存的流程并等待结束，返回结果变量。scope 可选一个标签页、匹配网站的标签页或整个浏览器。",
+      "browser_open_tab": "新开一个标签页并标记为你在操作（默认在你自己的窗口里），之后不传 tabId 就用它。",
+      "browser_release_tab": "不再操作时释放标签页，让别的 AI 可以操作；空闲 5 分钟也会自动释放。"
+    },
+    "group": {
+      "page": "页面",
+      "run": "运行",
+      "flows": "流程",
+      "data": "数据",
+      "ai": "AI（需先在插件中配置模型）",
+      "tags": "多个 AI 同时操作"
+    },
+    "api": {
+      "tabs": "网页标签页列表。",
+      "snapshot": "页面结构化快照（可交互元素 + 稳定定位 + 文本）。",
+      "screenshot": "截图，返回 {url}（data URL）。",
+      "read": "读取元素的文本 / 属性（prop: text、html、value、href、@属性名…）。",
+      "locate": "测试定位：返回匹配数量、可见数量，并在页面上高亮。",
+      "runSteps": "执行一组步骤并等待结束，返回 {ok, status, error, vars}。",
+      "run": "运行已保存的流程；wait: true 时等待结束并返回结果，resume: true 从断点继续。",
+      "stop": "停止运行（all: true 停止全部）。",
+      "pause": "暂停运行。",
+      "resume": "继续运行（也用于 waitUser 之后继续）。",
+      "state": "插件状态：运行中的流程、录制状态、桥接状态。",
+      "listFlows": "列出流程。",
+      "getFlow": "读取流程 JSON。",
+      "saveFlow": "新建或覆盖流程。",
+      "deleteFlow": "删除流程。",
+      "importFlows": "导入流程（JSON 或宏文件）。",
+      "exportFlows": "导出流程。",
+      "listDatasets": "列出持久数据集。",
+      "getDataset": "读取数据集的全部行。",
+      "clearDataset": "清空数据集。",
+      "listVars": "列出持久变量（saveVar 保存的值）。",
+      "deleteVar": "删除持久变量。",
+      "history": "最近的运行记录。",
+      "aiGenerate": "用 AI 根据需求（和当前页面结构）生成流程，并在页面上自检抓取步骤。",
+      "aiAgent": "AI 代理直接在页面上完成目标，返回结果与可重放的步骤。",
+      "aiPlan": "把长需求拆成片段与工作流（只返回规划）。",
+      "createFromPlan": "按规划创建片段与工作流。",
+      "aiCompileSegment": "AI 在当前页面按片段约定完成一次并固化为确定步骤。",
+      "aiExtract": "AI 从页面文本中按说明抽取结构化数据。",
+      "chainFlows": "按顺序把流程串成工作流（不用 AI）：前一个的输出按名称传给后一个的参数。",
+      "aiReorganize": "AI 把已保存的流程重新梳理成片段 + 工作流，只返回方案（含来源、注意事项、校验结果），用 createFromPlan 创建。",
+      "openTab": "新开标签页并标记为你在操作（AI 默认放在它自己的窗口里），返回 tabId",
+      "releaseTab": "释放你占用的标签页（省略 tabId 释放全部），让别人可以操作",
+      "tabTags": "列出正被占用的标签页：谁在操作、空闲多久、是否在运行"
+    },
+    "downloadPy": "下载 Python 客户端（browserbot.py）",
+    "mcpCursor": "Cursor（~/.cursor/mcp.json）",
+    "mcpStdio": "只能用命令启动的客户端（如 Claude Desktop）：由它运行本机服务程序的 mcp 子命令"
+  },
+  "cmd": {
+    "open": {
+      "desc": "在当前标签页打开网址",
+      "target": "URL",
+      "opts": {
+        "newTab": "是否在新标签打开"
+      }
+    },
+    "back": {
+      "desc": "后退"
+    },
+    "forward": {
+      "desc": "前进"
+    },
+    "reload": {
+      "desc": "刷新"
+    },
+    "newTab": {
+      "desc": "新建标签页并切换过去",
+      "target": "URL(可选)"
+    },
+    "switchTab": {
+      "desc": "切换到指定标签页",
+      "target": "序号(从1起) / URL 片段 / 标题片段"
+    },
+    "closeTab": {
+      "desc": "关闭当前标签页并回到上一个"
+    },
+    "waitUrl": {
+      "desc": "等待地址栏匹配",
+      "value": "URL 片段或 /正则/"
+    },
+    "click": {
+      "desc": "点击",
+      "target": "定位",
+      "opts": {
+        "button": "left|right|middle",
+        "offset": "[x,y] 相对元素左上角",
+        "force": "被遮挡时也强制点击",
+        "waitNav": "点击后等待页面跳转完成"
+      }
+    },
+    "dblclick": {
+      "desc": "双击",
+      "target": "定位"
+    },
+    "rightClick": {
+      "desc": "右键",
+      "target": "定位"
+    },
+    "hover": {
+      "desc": "鼠标悬停",
+      "target": "定位"
+    },
+    "type": {
+      "desc": "输入文本（默认先清空）",
+      "target": "定位",
+      "value": "文本",
+      "opts": {
+        "clear": "默认 true",
+        "enter": "输入后回车",
+        "delay": "每个字符间隔 ms"
+      }
+    },
+    "press": {
+      "desc": "按键或组合键",
+      "target": "定位(可选，先聚焦)",
+      "value": "按键，如 Enter / Tab / Escape / Mod+A / Shift+Tab"
+    },
+    "select": {
+      "desc": "选择下拉选项",
+      "target": "<select> 定位",
+      "value": "选项文本或 value"
+    },
+    "check": {
+      "desc": "勾选复选框/单选框（已勾选则跳过）",
+      "target": "定位"
+    },
+    "uncheck": {
+      "desc": "取消勾选",
+      "target": "定位"
+    },
+    "scroll": {
+      "desc": "滚动页面，或把元素滚到可见",
+      "target": "定位(可选)",
+      "value": "top / bottom / 像素(+下 -上)"
+    },
+    "drag": {
+      "desc": "拖拽（需 cdp 引擎）",
+      "target": "起点定位",
+      "value": "终点定位"
+    },
+    "upload": {
+      "desc": "上传文件（需 cdp 引擎）",
+      "target": "<input type=file> 定位",
+      "value": "本地文件绝对路径，多个用 ; 分隔"
+    },
+    "wait": {
+      "desc": "固定等待",
+      "value": "毫秒"
+    },
+    "waitFor": {
+      "desc": "等待元素达到某状态",
+      "target": "定位",
+      "value": "visible|hidden|attached|detached|enabled"
+    },
+    "assert": {
+      "desc": "断言，失败即报错",
+      "target": "定位(可选)",
+      "value": "包含文本 或 =表达式"
+    },
+    "waitUser": {
+      "desc": "暂停并等待人工处理（验证码、扫码登录等），在面板点「继续」后接着执行",
+      "value": "提示文字"
+    },
+    "extract": {
+      "desc": "提取元素数据到变量",
+      "target": "定位",
+      "value": "变量名",
+      "opts": {
+        "prop": "text|html|value|href|src|@属性名|count|table",
+        "all": "提取所有匹配为数组"
+      }
+    },
+    "scrape": {
+      "desc": "批量抓取列表为对象数组",
+      "target": "列表项定位",
+      "value": "变量名",
+      "opts": {
+        "fields": "{字段: \"子定位 | 属性\"}；\"| @data-id\" 取列表项自身属性；也可写 {loc, prop, match: 正则}",
+        "limit": "最多条数",
+        "append": "追加到已有数组(翻页用)"
+      }
+    },
+    "set": {
+      "desc": "设置变量",
+      "target": "变量名",
+      "value": "值；以 = 开头为表达式，如 =count+1"
+    },
+    "eval": {
+      "desc": "在页面执行 JS",
+      "target": "变量名(可选)",
+      "value": "JS 代码（页面主环境执行，可 return）"
+    },
+    "log": {
+      "desc": "输出日志",
+      "value": "文本，可含 ${变量}"
+    },
+    "screenshot": {
+      "desc": "截图",
+      "target": "定位(可选，截元素)",
+      "value": "变量名 或 文件名.png"
+    },
+    "export": {
+      "desc": "导出数据并下载",
+      "target": "变量名",
+      "value": "文件名.csv / .json"
+    },
+    "request": {
+      "desc": "发请求，结果存入变量；默认在页面环境发出（自动带当前登录态 cookie）",
+      "target": "URL",
+      "value": "变量名",
+      "opts": {
+        "method": "GET|POST…",
+        "headers": "{}",
+        "body": "字符串或对象(自动 JSON)",
+        "type": "json|text，默认自动",
+        "via": "page（默认）| extension：从插件后台发出，不受页面跨域限制，用于钉钉/飞书等 webhook"
+      }
+    },
+    "saveVar": {
+      "desc": "持久保存一个值，跨运行保留（如上次的粉丝数）",
+      "target": "名称",
+      "value": "值；以 = 开头为表达式"
+    },
+    "loadVar": {
+      "desc": "读取持久保存的值，不存在时为 null",
+      "target": "名称",
+      "value": "读入的变量名(默认同名)"
+    },
+    "appendData": {
+      "desc": "向持久数据集追加一行（自动加 time 列），在「日志 / 数据」页查看和导出",
+      "target": "数据集名称",
+      "value": "一行数据，如 ={followers: n}",
+      "opts": {
+        "max": "最多保留行数，默认 10000"
+      }
+    },
+    "notify": {
+      "desc": "发送系统通知（如监控到变化时）",
+      "target": "标题",
+      "value": "内容"
+    },
+    "cookies": {
+      "desc": "读取当前网站的 cookies（数组）",
+      "value": "变量名",
+      "opts": {
+        "url": "指定网址，默认当前页"
+      }
+    },
+    "download": {
+      "desc": "下载文件并等待完成，结果在 $download",
+      "target": "URL 或 元素定位(取 href/src)",
+      "value": "保存文件名(可选)"
+    },
+    "waitDownload": {
+      "desc": "等待本次运行中由点击等触发的下一个下载完成",
+      "value": "变量名(默认 $download)",
+      "opts": {
+        "timeout": "默认 60000"
+      }
+    },
+    "listen": {
+      "desc": "开始监听网络（先监听，再做触发请求的操作）",
+      "target": "URL 片段或 /正则/（空=全部）",
+      "opts": {
+        "method": "GET|POST",
+        "types": "默认 XHR,Fetch 的完整响应；EventSource：逐条收 SSE 消息（含 fetch / XHR 的 text/event-stream 流）；WebSocket：逐条收发送和接收的帧；Document 等其他类型需 CDP"
+      }
+    },
+    "waitPacket": {
+      "desc": "等待匹配的数据包。完整响应：url / method / status / headers / reqHeaders / postData / body（JSON 自动解析，SSE 解析为事件数组，NDJSON 解析为数组）；SSE 消息与 WebSocket 帧：type / event / dir / data",
+      "target": "URL 片段(可选)",
+      "value": "变量名",
+      "opts": {
+        "count": "等 N 个，结果为数组",
+        "all": "立即取走已收到的全部匹配包（数组，可为空）",
+        "fitCount": "false：超时不报错，返回已收到的",
+        "pick": "只取内容（body / data）中的路径，如 data.items；多个包各取到数组时合并为一个数组",
+        "types": "只要某类包，如 EventSource",
+        "timeout": "默认 15000"
+      }
+    },
+    "stopListen": {
+      "desc": "停止监听（智能引擎下页面恢复原生的 fetch / XHR 等）"
+    },
+    "dialog": {
+      "desc": "设置 alert/confirm/prompt 的自动处理方式",
+      "value": "accept|dismiss",
+      "opts": {
+        "text": "prompt 输入内容"
+      }
+    },
+    "initJs": {
+      "desc": "之后每次加载页面时，在页面自身脚本之前注入执行（需 cdp）",
+      "value": "JS 代码"
+    },
+    "if": {
+      "desc": "条件开始",
+      "value": "表达式"
+    },
+    "elseIf": {
+      "desc": "否则如果",
+      "value": "表达式"
+    },
+    "else": {
+      "desc": "否则"
+    },
+    "while": {
+      "desc": "循环（条件为真时）",
+      "value": "表达式",
+      "opts": {
+        "max": "最大循环次数，默认 1000"
+      }
+    },
+    "forEach": {
+      "desc": "遍历数组",
+      "target": "数组变量名或 =表达式",
+      "value": "每项的变量名(默认 item)"
+    },
+    "repeat": {
+      "desc": "重复 N 次（$index 从 0 起）",
+      "value": "次数"
+    },
+    "end": {
+      "desc": "结束 if / while / forEach / repeat"
+    },
+    "break": {
+      "desc": "跳出循环"
+    },
+    "continue": {
+      "desc": "进入下一轮循环"
+    },
+    "call": {
+      "desc": "调用另一个流程或片段；片段声明了参数/输出时在独立作用域运行",
+      "target": "流程 / 片段名称",
+      "value": "接收输出的变量名(可选)",
+      "opts": {
+        "args": "{参数名: 值或 ${变量}}"
+      }
+    },
+    "comment": {
+      "desc": "注释行，不执行",
+      "value": "备注"
+    },
+    "ai": {
+      "desc": "AI 观察页面并自主完成该指令",
+      "value": "自然语言指令",
+      "opts": {
+        "maxSteps": "最多动作数，默认 10"
+      }
+    },
+    "aiExtract": {
+      "desc": "AI 按描述从页面抽取结构化数据",
+      "target": "范围定位(可选)",
+      "value": "变量名",
+      "opts": {
+        "instruction": "要抽取什么",
+        "schema": "期望的 JSON 结构示例"
+      }
+    },
+    "aiClick": {
+      "desc": "AI 根据描述找到元素并点击（开启视觉时可识别 canvas/图片按钮）",
+      "value": "元素描述，如“右上角的购物车图标”"
+    }
+  },
+  "cat": {
+    "nav": "导航",
+    "act": "交互",
+    "wait": "等待/断言",
+    "data": "数据",
+    "net": "网络",
+    "flow": "流程控制",
+    "ai": "AI"
+  },
+  "locatorHelp": "定位语法（自动穿透 shadow-root 与同源 iframe）：\n  #id            id 等于（#:x 包含, #^x 开头, #$x 结尾）\n  .cls           含有该 class\n  @attr=v        属性等于；@attr:v 包含；@attr^v 开头；@attr$v 结尾；@attr 存在\n  @@a=1@@b=2     多条件且；@|a=1@|b=2 或；@!a=1 非\n  text=登录      文本完全等于；text:登录 包含；text^ 开头；text$ 结尾\n  登录           无前缀 = 文本包含（同 text:）；明显的 CSS 写法（如 div.item > a）先按 CSS 匹配，匹配不到再按文本\n  tag:button@@text():提交@@class:primary   标签 + 条件\n  role:button@name=提交                     ARIA 角色 + 可访问名称\n  css:div.list > a   CSS 选择器（c: 也可）\n  xpath://a[1]       XPath（x: 也可，以 / 开头自动识别）\n  A >> B             链式：在 A 内找 B；A 为 iframe 时进入其文档\n  A >> nth=2         取第 2 个（-1 为最后一个）\n  A >> parent / parent=2 / next / prev / child=1 / children   相对定位：父级、后/前一个兄弟、子元素\n  ref:12             AI 快照中的元素编号（仅当次会话有效）",
+  "org": {
+    "title": "串联与梳理流程",
+    "hint": "勾选流程并用 ↑↓ 调整顺序。「按顺序串联」直接生成工作流（不调用 AI，前一个的输出按名称传给后一个的参数）；「AI 梳理」让 AI 去重、拆成可复用的片段并参数化，先给出方案，确认后才创建，原流程不会改动。",
+    "goal": "整理要求（可选，AI 梳理时使用）",
+    "goalPh": "例如：先登录，再按关键词抓取列表，逐个进入详情提取价格，最后导出 CSV",
+    "chain": "按顺序串联",
+    "ai": "AI 梳理",
+    "selected": "已选 {n} 个",
+    "needTwo": "串联至少要选 2 个流程",
+    "noneSelected": "请先勾选流程",
+    "tooLarge": "选中的流程太多或太长，请少选一些再试",
+    "chainName": "串联工作流（{n} 个流程）",
+    "chainDesc": "依次调用：{names}",
+    "chained": "已创建工作流「{name}」，共 {n} 步",
+    "chainedParams": "；运行时会询问参数：{names}",
+    "aiAsk": "🧩 梳理 {n} 个流程：{names}",
+    "thinking": "正在梳理流程…",
+    "summary": "整理说明：",
+    "notes": "需要你确认：",
+    "issues": "方案校验发现的问题：",
+    "callMissing": "工作流调用了不存在的片段或流程：{name}",
+    "stepIssue": "「{name}」第 {n} 步：{msg}",
+    "from": "来自："
+  },
+  "connect": {
+    "connecting": "正在连接本机服务…",
+    "done": "已连接本机服务，任务即将开始。",
+    "failed": "没有连上本机服务：{err}"
+  },
+  "silent": {
+    "warn": "刚才运行时，{browser} 顶部出现过“正在调试此浏览器”提示条。以静默方式重启浏览器后就不会再出现。",
+    "restart": "静默重启浏览器",
+    "later": "稍后",
+    "never": "不再提示",
+    "manual": "手动操作",
+    "manualMac": "按 Cmd+Q 彻底退出 {browser}，再在终端运行：",
+    "manualWin": "关闭 {browser} 的所有窗口，并在任务管理器里结束它的后台进程，再按 Win+R 运行：",
+    "manualLinux": "彻底退出 {browser}，再在终端运行：",
+    "needService": "一键重启需要先安装本机服务（只需一次）。",
+    "needUpdate": "本机服务太旧，还不支持一键重启：请重新下载并运行一次安装命令。",
+    "install": "去安装本机服务",
+    "on": "{browser} 是静默启动的：运行时不会出现调试提示条。",
+    "off": "{browser} 是普通启动的：用到真实输入时会出现调试提示条。",
+    "confirm": "将关闭并重新打开 {browser}，窗口和标签页会恢复。\n没提交的表单内容、无痕窗口会丢失，正在运行的流程会停止，正在进行的下载会中断。\n静默方式在你下次退出浏览器前一直有效。",
+    "restarting": "正在重启 {browser}…",
+    "failed": "浏览器没有退出，可能有网页在询问是否离开。处理后再试一次，或用「手动操作」里的命令。",
+    "done": "{browser} 已静默重启。点工具栏图标可重新打开面板。",
+    "doneNoFlag": "{browser} 已重新打开，但静默参数没有生效。请彻底退出后用「手动操作」里的命令打开。",
+    "userOnly": "重启浏览器会关掉所有窗口，只能由用户在面板里点按钮"
+  },
+  "scope": {
+    "browser": "整个浏览器（所有网页标签页）",
+    "sites": "指定网站的标签页…",
+    "sitesOf": "网站：{sites}",
+    "sitesPrompt": "在哪些网站的标签页里运行？多个用逗号分隔，例如 example.com, shop.com/orders*",
+    "edit": "改网站",
+    "confirm": "将在 {n} 个标签页里依次运行「{name}」：",
+    "skipped": "另有 {n} 个正被占用，会跳过。",
+    "progress": "第 {n} / {total} 个标签页：{title}",
+    "done": "{total} 个标签页里有 {ok} 个运行成功",
+    "stopped": "已停止：{total} 个标签页里完成了 {ok} 个",
+    "noTabs": "范围里没有可以运行的网页标签页。",
+    "busyBy": "正由 {owner} 操作",
+    "refTarget": "ref 编号只在那一次快照里有效，保存的流程要用快照里的 loc",
+    "noSites": "范围是指定网站，但没有写网站"
+  },
+  "recx": {
+    "paused": "录制已暂停",
+    "pause": "暂停",
+    "resume": "继续录",
+    "undo": "撤销一步",
+    "undoTitle": "去掉刚录下的一步",
+    "extract": "提取文字",
+    "extractTitle": "在页面上点一个元素，运行时把它的文字存进变量",
+    "waitFor": "等待出现",
+    "waitForTitle": "在页面上点一个元素，运行时等它出现再继续",
+    "doneTitle": "录制完成，共 {n} 步",
+    "valuesHint": "勾选每次运行都要改的内容，运行前会先问你：",
+    "try": "试运行",
+    "done": "完成",
+    "nameTaken": "已经有名为 {name} 的参数，换一个名字",
+    "fileParam": "要上传的文件的完整路径"
+  },
+  "quick": {
+    "title": "快速添加",
+    "open": "打开网页",
+    "openTitle": "默认填入当前标签页的网址",
+    "click": "点击",
+    "type": "输入文字",
+    "pickTitle": "点一下，再到页面上点选元素",
+    "wait": "等几秒",
+    "repeat": "重复几次"
+  }
+}

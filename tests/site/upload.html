@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>上传测试</title></head>
+<body style="padding:20px">
+  <button id="pick">选择文件</button>
+  <input type="file" id="real" name="doc" style="display:none">
+  <p id="out">未选择</p>
+<script>
+  document.getElementById('pick').onclick = () => document.getElementById('real').click();
+  document.getElementById('real').onchange = (e) => { document.getElementById('out').textContent = '已选：' + e.target.files[0].name; };
+</script>
+</body></html>

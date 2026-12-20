@@ -1,0 +1,11 @@
+{
+  "appName": {
+    "message": "BrowserBot 브라우저 자동화"
+  },
+  "appDesc": {
+    "message": "사내용 경량 브라우저 자동화 확장 프로그램: 시각적 녹화·편집, AI 플로 생성과 에이전트 실행, 실제 입력. 데이터는 내 컴퓨터에만 저장됩니다."
+  },
+  "openPanel": {
+    "message": "BrowserBot 패널 열기"
+  }
+}

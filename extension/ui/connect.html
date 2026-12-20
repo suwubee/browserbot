@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BrowserBot</title>
+  <link rel="stylesheet" href="panel.css">
+  <style>
+    body.connect { display: grid; place-items: center; min-height: 100vh; margin: 0; background: var(--bg); }
+    .connect main { text-align: center; max-width: 420px; padding: 24px; }
+    .connect h1 { font-size: 18px; margin: 10px 0 6px; }
+    .connect p { color: var(--fg2); line-height: 1.6; margin: 0; }
+  </style>
+</head>
+<!-- 本机服务在「插件没连上」时打开浏览器并打开本页：启用本机桥接、连上服务后，有其它标签页就自动关闭 -->
+<body class="connect">
+  <main>
+    <img src="../icons/48.png" alt="">
+    <h1>BrowserBot</h1>
+    <p id="msg" data-i18n="connect.connecting"></p>
+  </main>
+  <script type="module" src="connect.js"></script>
+</body>
+</html>

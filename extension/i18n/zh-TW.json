@@ -1,0 +1,1314 @@
+{
+  "bg": {
+    "restrictedPage": "無法在此頁面執行（chrome:// 等受限制的頁面）：",
+    "tabBusy": "這個分頁已有流程正在執行，請先停止，或改用其他分頁",
+    "alreadyRecording": "已在錄製中",
+    "recNeedWebTab": "請先在網頁分頁上開始錄製",
+    "flowNotFound": "找不到流程",
+    "noCheckpoint": "沒有可接續執行的檢查點",
+    "checkpointStale": "流程在中斷後已被修改，無法從舊的檢查點繼續；請清除檢查點後重新執行",
+    "adhocName": "臨時步驟",
+    "cannotDetachRunning": "流程執行中，無法中斷連線",
+    "aiNotConfigured": "尚未設定 AI",
+    "agentName": "AI 代理",
+    "segPending": "待固化：請到對應頁面點選「AI 探索並固化」以產生確定的步驟",
+    "newWorkflow": "新工作流程",
+    "segNotFound": "找不到片段",
+    "exploreFailed": "AI 探索失敗：",
+    "updatedSuffix": "（已更新）",
+    "verifyNoItems": "目前頁面上沒有符合的清單項目，未進行自我檢查",
+    "snapshotFailed": "無法取得頁面快照，將在沒有快照的情況下繼續：",
+    "unknownMethod": "未知的方法 {method}",
+    "debuggerCanceled": "偵錯連線已被使用者取消（點了提示列上的「取消」），後續步驟將改用 DOM 引擎",
+    "schedError": "排程執行失敗：",
+    "pageNoResponse": "頁面沒有回應",
+    "schedDone": "排程執行「{name}」已完成",
+    "schedFailed": "排程執行「{name}」失敗：{err}",
+    "menuOpenEditor": "BrowserBot：在分頁中開啟編輯器",
+    "menuDevApi": "BrowserBot：開發人員 API 與 MCP 串接",
+    "bridgeFileFailed": "儲存 bridge 檔案失敗：{err}",
+    "bridgeFileTimeout": "儲存 bridge 檔案逾時：如果 Chrome 提示該檔案可能有害，請在下載清單中選擇「保留」後再試一次",
+    "bridgeFileMissing": "安裝包裡沒有 {file}：請改用與本機系統對應的 BrowserBot 安裝包（檔名以 -mac.zip、-win.zip 或 -linux.zip 結尾）。如果用的就是本系統的安裝包，可能是防毒軟體隔離了這個檔案：還原後重新載入擴充功能",
+    "bridgeFileBlocked": "下載被攔截（{err}）：Chrome 或系統的安全軟體擋下了這個程式。可在 Windows 安全性的「保護歷程記錄」中允許它，然後重新下載",
+    "bridgeFileCanceled": "下載已取消（在 Chrome 的提示中選了「捨棄」，或下載被取消了）"
+  },
+  "rec": {
+    "openStart": "開啟起始頁面",
+    "switchTab": "切換到分頁",
+    "backForward": "瀏覽器上一頁 / 下一頁",
+    "segStart": "片段起始頁",
+    "pwParam": "密碼（錄製時沒有記下，執行時輸入）"
+  },
+  "content": {
+    "pickHint": "🎯 點擊要選取的元素（Esc 取消）",
+    "pwMasked": "密碼沒有錄下來：執行時會詢問 password",
+    "notFound": "找不到元素：{target}",
+    "notSelect": "select 指令的目標必須是 <select>",
+    "noOption": "下拉式選單中沒有選項「{value}」，可用選項：{options}",
+    "badScroll": "無效的捲動值「{value}」",
+    "notTable": "目標不是表格",
+    "notFileInput": "upload 的目標必須是 <input type=file>",
+    "unknownAction": "未知的動作 {action}",
+    "unknownOp": "未知的操作 {op}",
+    "fileMasked": "錄製時拿不到檔案的完整路徑：執行時會詢問 file"
+  },
+  "cdp": {
+    "noTarget": "找不到這個分頁的偵錯目標",
+    "attachFailed": "無法接管分頁（CDP）：{err}",
+    "inputTimeout": "頁面沒有回應輸入事件（分頁可能在背景中或已被暫停）",
+    "detached": "偵錯連線已中斷",
+    "badKey": "不支援的按鍵「{key}」",
+    "scriptError": "頁面指令碼發生錯誤：",
+    "noFileInput": "找不到檔案上傳欄位"
+  },
+  "common": {
+    "unknownError": "未知的錯誤",
+    "listSep": "；",
+    "enumSep": "、",
+    "segment": "片段",
+    "flow": "流程",
+    "colon": "：",
+    "minutes": "{n} 分鐘",
+    "seconds": "{n} 秒",
+    "segmentCap": "片段",
+    "workflowCap": "工作流程",
+    "flowCap": "流程",
+    "copied": "已複製",
+    "comma": "，",
+    "cancel": "取消",
+    "ok": "確定",
+    "delete": "刪除"
+  },
+  "net": {
+    "listenStopped": "監聽已停止",
+    "notListening": "尚未開始監聽，請先執行 listen",
+    "packetTimeout": "等待封包逾時（{ms}ms）",
+    "listenCdp": "開始監聽網路（CDP）：{target}",
+    "all": "全部",
+    "listenHook": "開始監聽網路（頁面掛鉤，不接管頁面）：{target}",
+    "gotPacket": "收到封包 {label}",
+    "gotPackets": "收到 {n} 個封包",
+    "lastPacket": "，最後一個：{label}",
+    "packetCount": "：需要 {want} 個，已收到 {got} 個",
+    "wsSend": "傳送",
+    "wsRecv": "接收",
+    "sseMsg": "SSE 訊息"
+  },
+  "bridge": {
+    "localOnly": "基於安全考量，橋接只允許連線到本機位址",
+    "connectFailed": "連線失敗（bridge 服務是否已啟動？）",
+    "closed": "bridge 連線已中斷",
+    "badToken": "token 不正確",
+    "notConnected": "本機 bridge 未連線（設定 → 本機橋接）",
+    "reqTimeout": "bridge 請求 {method} 逾時",
+    "serviceFailed": "本機服務沒有啟動",
+    "portBusyBridge": "連接埠 {port} 被另一個 BrowserBot 本機服務佔用（v{version}，處理程序 {pid}），它的 token 和這台電腦的不同，擴充功能連不上它。在終端機執行 {kill} 結束它，然後點「偵測」（或稍等片刻）就會連上。",
+    "portBusyPath": "程式位置：{path}",
+    "portBusyOther": "連接埠 {port} 被其他程式佔用：在「本機橋接」的進階設定裡把位址換成別的連接埠（例如 ws://127.0.0.1:17320/ext）並儲存。"
+  },
+  "util": {
+    "dataUrl": "[{head}… {n} 位元組]",
+    "array": "[陣列 {n} 項] {sample}"
+  },
+  "expr": {
+    "unclosedString": "字串未閉合",
+    "badChar": "無法辨識的字元 \"{c}\"",
+    "badMember": "成員名稱無效",
+    "incomplete": "運算式不完整",
+    "badKey": "物件的鍵無效",
+    "unexpected": "非預期的 \"{tok}\"",
+    "extra": "多餘的 \"{tok}\"",
+    "forbiddenProp": "禁止存取屬性 {prop}",
+    "unknownFn": "未知的函式 {fn}()",
+    "methodNotAllowed": "不允許呼叫方法 .{name}()",
+    "methodTarget": ".{name}() 只能用於字串/數字/陣列",
+    "notMethod": ".{name} 不是方法",
+    "badCall": "不支援的呼叫",
+    "cannotEval": "無法求值",
+    "expected": "預期為 \"{want}\"，實際為 {got}",
+    "end": "結尾"
+  },
+  "loc": {
+    "badCond": "無法解析條件 \"{cond}\"",
+    "empty": "定位器為空",
+    "relFirst": "{dir} 必須接在其他定位器之後，例如 text=使用者名稱 >> next",
+    "crossFrame": "無法以鏈式定位進入跨來源 iframe，請在步驟的 opts.frame 中填寫該 iframe 的 URL 片段"
+  },
+  "run": {
+    "stopped": "已停止",
+    "runTimeoutStopped": "整個流程執行超過 {time}，已停止",
+    "runTimeout": "流程執行超過 {time}（整個流程的最長時間）",
+    "breakpoint": "中斷點：第 {n} 步",
+    "stepAborted": "此步驟已逾時中止",
+    "flowHasErrors": "流程「{name}」有錯誤：",
+    "stepError": "第 {n} 步：{msg}",
+    "breakOutside": "break/continue 不在迴圈內",
+    "whileMax": "while 已達最大迴圈次數 {max}，已跳出",
+    "stepTimeout": "超過單一步驟的最長時間 {time}，已中止（可在步驟的 opts.stepTimeout 或設定中調整）",
+    "retry": "第 {n} 步失敗，重試 {attempt}/{retry}：{err}",
+    "stepFailed": "第 {n} 步 {cmd} {status}：{err}",
+    "failedSkipped": "失敗（已略過）",
+    "failed": "失敗",
+    "notImplemented": "尚未實作的指令 {cmd}",
+    "cdpNeededFailed": "CDP 接管失敗，無法執行這個步驟",
+    "cdpNeededDom": "這個步驟需要 CDP（網路監聽 / 上傳 / 拖曳 / 初始化指令碼等），但目前的引擎是「DOM 事件」，請改用「智慧」或「真實輸入 CDP」",
+    "nativeNotEnabled": "系統級輸入會佔用真實的滑鼠鍵盤，只有在設定裡把引擎選成「系統級輸入」才能使用",
+    "nativeBusy": "另一個流程正在使用系統級輸入：真實的滑鼠鍵盤同一時間只能給一個流程用",
+    "nativeBusyBy": "系統級輸入正由 {name} 的流程使用：真實的滑鼠鍵盤同一時間只能給一個流程用",
+    "nativeStart": "系統級輸入：執行期間請不要動滑鼠和鍵盤，移動滑鼠會讓流程停止",
+    "nativeNoPointer": "頁面收不到真實滑鼠事件，沒有點擊：瀏覽器視窗可能被別的視窗擋住了",
+    "native_unsupported": "這個系統暫不支援系統級輸入（支援 macOS、Windows，以及 Linux 的 X11 桌面）",
+    "native_denied": "系統沒有授權傳送滑鼠鍵盤事件：請在設定頁依提示打開「輔助使用」權限",
+    "native_not_front": "瀏覽器視窗不在前景，已停止：系統級輸入不會操作別的程式",
+    "native_user_moved": "偵測到你移動了滑鼠，已停止系統級輸入",
+    "nativeNoBridge": "系統級輸入需要本機服務：請在設定裡勾選「本機橋接」",
+    "nativeOldService": "本機服務版本太舊，不支援系統級輸入：請在設定裡更新本機服務",
+    "nativeNoFocus": "頁面沒有鍵盤焦點，沒有輸入：請先點擊頁面",
+    "nativeIme": "輸入法接走了按鍵，已取消並改用貼上輸入（可以切換到英文輸入法避免）",
+    "cdpTemp": "這個步驟需要 CDP，已暫時接管頁面（若 Chrome 未以靜默參數啟動，頂端會出現偵錯提示列）",
+    "cdpFailed": "CDP 接管失敗：{err}",
+    "cdpFallbackDom": "CDP 接管失敗，本次執行改用 DOM 引擎：{err}",
+    "infobarDetected": "瀏覽器頂部出現過偵錯提示列。以靜默方式重新啟動瀏覽器即可去掉：見面板上的提示，或「設定」裡的「靜默重新啟動瀏覽器」。",
+    "noIframe": "找不到 iframe：{frame}",
+    "pageTimeout30": "頁面 30 秒沒有回應（可能已卡住或仍在載入）",
+    "pageNoResponseNav": "頁面沒有回應（可能正在跳轉）",
+    "cannotInject": "無法在此頁面執行指令碼（不支援 chrome://、線上應用程式商店等受限制的頁面）：{err}",
+    "noTarget": "缺少定位器 target",
+    "usedAlt": "主要定位器沒有找到元素，已改用備用定位器：{loc}",
+    "healFailed": "AI 自我修復失敗：{err}",
+    "whyDisabled": "元素已停用（disabled）",
+    "whyHidden": "元素存在但不可見",
+    "whyNotFound": "找不到",
+    "waitElTimeout": "等待元素逾時 {ms}ms（{why}）：{target}",
+    "healed": "AI 自我修復：{from} → {to}（{reason}）",
+    "noIframeTop": "在最上層頁面找不到 iframe：{frame}",
+    "tabClosed": "分頁已關閉",
+    "pageLoadSlow": "頁面載入超過 {ms}ms，繼續執行",
+    "noNavAfterClick": "點擊後頁面沒有跳轉",
+    "tabNotFound": "找不到分頁：{key}",
+    "noPrevTab": "沒有可返回的分頁",
+    "waitUrlTimeout": "等待網址符合 {pattern} 逾時（目前為 {url}）",
+    "elGone": "元素在點擊前消失了",
+    "obscured": "元素被 {by} 遮住，改用 DOM 點擊",
+    "domTypeFailed": "DOM 輸入沒有生效（欄位值為「{value}」），改用真實鍵盤輸入",
+    "selected": "已選擇「{option}」",
+    "checkNoChange": "{action}後狀態沒有改變",
+    "checkAction": "勾選",
+    "uncheckAction": "取消勾選",
+    "filesSelected": "已選擇 {n} 個檔案",
+    "waitStateTimeout": "等待元素「{target}」變為 {state} 逾時",
+    "assertText": "斷言失敗：元素文字「{text}」不包含「{want}」",
+    "assertExpr": "斷言失敗：{expr}",
+    "scraped": "抓取 {n} 筆，{name} 共 {total} 筆",
+    "emptyFields": "抓取欄位 {fields} 在大多數資料中為空，請檢查這些欄位的定位器",
+    "setNeedsName": "set 需要變數名稱（target）",
+    "cspFallback": "頁面的安全性原則禁止執行指令碼，改用 CDP 執行",
+    "varEmpty": "變數 {name} 為空",
+    "callTooDeep": "call 巢狀層數過深",
+    "flowNotFound": "找不到流程：{name}",
+    "callStart": "▶ 呼叫{kind}「{name}」",
+    "callOutput": "◀ {kind}「{name}」輸出：{value}",
+    "callFailed": "{kind}「{name}」失敗：{err}",
+    "openSegStart": "開啟片段起始頁 {url}",
+    "notSegStart": "目前頁面不是片段起始頁（{url}），繼續執行",
+    "aiNotConfigured": "尚未設定 AI，請先在設定中填寫模型服務",
+    "aiExtracted": "AI 擷取 {name} = {value}",
+    "requestFailed": "請求失敗：",
+    "noResult": "頁面沒有傳回結果",
+    "notJson": "回應不是 JSON（HTTP {status}）",
+    "requestDone": "{method} {url} → {status}，{name}.body = {body}",
+    "saveVarNeedsName": "saveVar 需要名稱（target）",
+    "savedVar": "已儲存 {name} = {value}",
+    "loadVarNeedsName": "loadVar 需要名稱（target）",
+    "loadedVar": "讀取 {key} → {name} = {value}",
+    "appendNeedsName": "appendData 需要資料集名稱（target）",
+    "appended": "資料集「{name}」新增 {n} 筆，共 {total} 筆",
+    "notified": "通知：{title} {body}",
+    "cookies": "讀取 {n} 個 Cookie → {name}",
+    "downloadFailed": "下載失敗：{err}",
+    "downloadTimeout": "下載逾時（{ms}ms）",
+    "downloadAmbiguous": "分不清「{file}」是哪個流程下載的（幾個流程同時從同一個網站下載）：為免拿錯檔案，這一步停下。請讓它們錯開下載",
+    "noHref": "元素沒有可下載的 href / src",
+    "downloaded": "已下載：{file}",
+    "noNewDownload": "{ms}ms 內沒有新的下載",
+    "downloadDone": "下載完成：{file}",
+    "waitUserDefault": "請在頁面上完成操作，然後點選「繼續」",
+    "waitUser": "⏸ 等待人工處理：{msg}{max}",
+    "waitUserMax": "（最多等待 {time}）",
+    "waitUserTimeout": "等待人工處理超過 {time}，已逾時",
+    "initJsDone": "已註冊頁面初始化指令碼（對本次執行中後續載入的頁面生效）",
+    "aiClickRetryShot": "文字快照中找不到「{desc}」，附上截圖再找一次",
+    "aiClickNotFound": "AI 找不到「{desc}」{reason}",
+    "aiLocated": "AI 定位「{desc}」→ {loc}",
+    "agentCannot": "AI 代理無法執行 {cmd}",
+    "exportedN": "已匯出 {n} 筆到 {file}",
+    "exported": "已匯出到 {file}",
+    "varMissing": "變數 {name} 沒有值：執行前在「執行參數」裡填寫，或在流程變數裡設定；透過 API / MCP 執行時用 vars 傳入",
+    "bgHint": "這個分頁在背景執行。有些網頁在背景不載入內容：可在「設定」裡勾選「執行時把分頁切到前景」再試。"
+  },
+  "dsl": {
+    "notObject": "流程必須是 JSON 物件",
+    "stepsNotArray": "steps 必須是陣列",
+    "untitled": "未命名流程",
+    "unknownCmd": "未知的指令 \"{cmd}\"",
+    "missingTarget": "{cmd} 缺少 target",
+    "midOutsideIf": "{cmd} 必須位於 if 區塊內",
+    "extraEnd": "多餘的 end",
+    "loopOnly": "{cmd} 必須位於迴圈內",
+    "missingEnd": "{cmd} 缺少對應的 end"
+  },
+  "ai": {
+    "usageIn": "輸入 {n}",
+    "usageCache": "快取命中 {n}{write}",
+    "usageWrite": " / 寫入 {n}",
+    "usageOut": "輸出 {n}",
+    "notConfigured": "尚未設定 AI：請在「設定」中填寫模型服務網址、模型名稱與 API 金鑰",
+    "timeout": "{api} API {s} 秒沒有回應，已逾時",
+    "httpError": "{api} API 錯誤 {status}：{msg}",
+    "refused": "模型拒絕了這個請求",
+    "reasonSuffix": "：{reason}",
+    "truncated": "模型輸出被截斷（max_tokens 太小）",
+    "callFailed": "模型呼叫失敗：",
+    "refusedColon": "模型拒絕了這個請求：",
+    "incomplete": "模型輸出不完整：",
+    "model": "模型",
+    "badJson": "模型沒有傳回有效的 JSON：",
+    "segName": "片段{n}",
+    "shotReasonFail": "上一輪文字定位失敗，或模型要求查看截圖",
+    "shotReasonFew": "頁面上可互動的元素很少",
+    "withShot": "🤖 附上截圖（{reason}）",
+    "noVision": "🤖 目前的模型不支援圖片，之後只使用文字快照",
+    "round": "🤖 第 {n} 輪：{thought}（{usage}）",
+    "result": "🤖 結果：{result}",
+    "total": "🤖 本次代理合計：{usage}",
+    "actionFailed": "🤖 動作失敗：{action}：{err}",
+    "maxSteps": "🤖 已達步數上限 {max}，代理已停止（{usage}）"
+  },
+  "ex": {
+    "amazonSearch": {
+      "name": "示範：亞馬遜搜尋結果抓取",
+      "desc": "依關鍵字搜尋亞馬遜，逐頁抓取商品的 ASIN、標題、價格、評分、評論數與連結，並匯出 CSV。執行前會提示你修改關鍵字和頁數。",
+      "pPages": "抓取頁數",
+      "cOpen": "開啟搜尋結果頁",
+      "cLoop": "逐頁抓取",
+      "cWait": "等待結果出現（若出現驗證碼，可在頁面上手動處理）",
+      "cScrape": "抓取本頁商品",
+      "cNext": "下一頁",
+      "log": "共抓取 ${len(items)} 件商品",
+      "cExport": "匯出 CSV（存到下載資料夾）"
+    },
+    "common": {
+      "keyword": "搜尋關鍵字",
+      "scrolls": "向下捲動載入的次數"
+    },
+    "amazonDetail": {
+      "name": "示範：亞馬遜商品詳情與價格紀錄",
+      "desc": "依 ASIN 開啟商品詳情頁，擷取標題、價格、評分、評論數與庫存，並新增到「亞馬遜價格紀錄」資料集，可搭配排程執行來監控價格。執行前會提示你修改 ASIN。",
+      "pAsin": "商品 ASIN（商品連結中 /dp/ 後面的 10 碼編號）",
+      "cOpen": "開啟商品詳情頁",
+      "dataset": "亞馬遜價格紀錄",
+      "cAppend": "新增一筆紀錄（可在資料頁查看及匯出）",
+      "log": "${title} · ${price} · ${rating} · ${reviews} 則評論"
+    },
+    "tiktokFollowers": {
+      "name": "示範：TikTok 帳號粉絲監控",
+      "desc": "讀取 TikTok 帳號的粉絲數、追蹤數與按讚數，記錄到「TikTok 粉絲紀錄」資料集；與上次相比有變化時傳送系統通知。在「排程執行」中開啟即可定期監控。執行前會提示你修改帳號 ID。",
+      "pAccount": "帳號 ID（個人頁面連結中 @ 後面的部分）",
+      "cOpen": "開啟帳號個人頁面",
+      "cLast": "上次記錄的粉絲數",
+      "dataset": "TikTok 粉絲紀錄",
+      "notifyTitle": "TikTok 粉絲數變化",
+      "notifyBody": "@${account}：${last} → ${followers}",
+      "cSave": "儲存本次結果，供下次比較",
+      "log": "@${account} 粉絲 ${followersText}（上次 ${last ?? \"無紀錄\"}）"
+    },
+    "tiktokSearch": {
+      "name": "示範：TikTok 關鍵字搜尋影片",
+      "desc": "依關鍵字搜尋 TikTok 影片，抓取影片連結、作者與影片 ID。TikTok 未登入時不會顯示搜尋結果，流程會暫停並提示你在頁面上登入。執行前會提示你修改關鍵字。",
+      "cOpen": "開啟影片搜尋結果",
+      "waitLogin": "TikTok 未登入時不會顯示搜尋結果：請在這個頁面登入 TikTok，看到結果後點選「繼續」",
+      "cScroll": "捲動載入更多",
+      "cUnique": "去除重複",
+      "log": "關鍵字「${keyword}」抓到 ${len(videos)} 部影片"
+    },
+    "githubStars": {
+      "name": "示範：GitHub 儲存庫 Star 監控",
+      "desc": "透過 GitHub 公開 API 取得精確的 Star 數（不受頁面改版影響），記錄到「GitHub Star 紀錄」資料集。執行前會提示你修改儲存庫。",
+      "pRepo": "儲存庫（擁有者/儲存庫名稱）",
+      "cApi": "公開 API，數字精確",
+      "cFallback": "API 無法使用時，改用頁面上的 \"12.6k stars\" 文字",
+      "dataset": "GitHub Star 紀錄",
+      "log": "${repo}：${stars} 個 Star"
+    },
+    "listen": {
+      "name": "示範：監聽 API 封包（捲動載入）",
+      "desc": "先監聽再觸發請求，直接取得 API 的 JSON。智慧模式下透過頁面掛鉤擷取 fetch / XHR，不會接管頁面，也不會出現偵錯提示列。執行前可修改捲動次數。",
+      "cListen": "開始監聽 API",
+      "cOpen": "頁面載入時會請求第 1 頁的 API",
+      "cWait": "等待封包，body 會自動解析為 JSON",
+      "cScroll": "捲動到底部以觸發下一頁",
+      "log": "從 API 取得 ${len(quotes)} 則名言，第一則的作者：${quotes[0].author.name}"
+    },
+    "ai": {
+      "name": "示範：AI 執行階段代理",
+      "desc": "需先在「設定」中設定好模型；AI 觀察頁面後會自主完成指令，執行過的步驟可儲存為流程",
+      "pTask": "要讓 AI 完成的事",
+      "task": "找到排名第一的新聞，傳回它的標題和分數",
+      "log": "AI 結果：${$ai}"
+    }
+  },
+  "panel": {
+    "bgRestarted": "背景程式已重新啟動，請再試一次",
+    "groupWorkflows": "工作流程",
+    "groupSegments": "片段",
+    "groupFlows": "流程",
+    "newFlowName": "新流程",
+    "unsaved": "未儲存",
+    "saved": "已儲存",
+    "saveFailedShort": "儲存失敗",
+    "saveFailed": "儲存失敗：",
+    "schedDaily": "（每天 {at}）",
+    "schedEvery": "（每 {n} 分鐘）",
+    "csvPrompt": "將匯入 {n} 筆資料，儲存為變數：",
+    "csvImported": "已匯入 {n} 筆資料到變數 {name}，可用 forEach 逐筆處理",
+    "csvFailed": "CSV 解析失敗：",
+    "stepErr": "第 {n} 步：{msg}",
+    "stepCount": "{n} 步",
+    "needTarget": "請先填寫定位器",
+    "matchCount": "符合 {n} 個（可見 {visible} 個）：{first}",
+    "noMatch": "頁面中沒有符合的元素",
+    "flowErrors": "流程有錯誤：第 {n} 步 {msg}",
+    "noFlowOpen": "還沒有開啟流程：先在上方選一個或新建一個。",
+    "resume": "繼續",
+    "pause": "暫停",
+    "stopRec": "停止錄製",
+    "recTitle": "開始錄製",
+    "recChoose": "目前流程「{name}」已有 {n} 步。錄下的步驟要放到哪裡？",
+    "recNew": "新增流程",
+    "recAppend": "附加到目前流程",
+    "recFlowName": "錄製 {time}",
+    "recEndedN": "錄製結束：錄下 {n} 步",
+    "rec": "錄製",
+    "recordingHint": "錄製中：在網頁上操作，步驟會自動加入",
+    "ready": "就緒",
+    "pickingHint": "選取中：在網頁上點擊目標元素（Esc 取消）",
+    "runningSeg": "執行中 · 片段「{name}」",
+    "runningName": "執行中：{name}",
+    "waitUser": "等待人工處理：{msg}（完成後點 ⏸ 繼續）",
+    "needUser": "需要人工處理：",
+    "paused": "已暫停{at}，可逐步執行或繼續",
+    "pausedAt": "（第 {n} 步之前）",
+    "doneIn": "完成，耗時 {sec} 秒",
+    "runDone": "執行完成（{sec} 秒）",
+    "errorPrefix": "錯誤：",
+    "sumOk": "✓ 成功",
+    "sumStopped": "■ 已停止",
+    "sumFailed": "✗ 失敗",
+    "recording": "錄製中",
+    "locFilled": "已填入定位器：",
+    "clickAdded": "已新增 click 步驟，定位器已複製：",
+    "nothingToExport": "沒有可匯出的資料",
+    "appliedWithIssues": "已套用，但有 {n} 個問題：{msg}",
+    "applied": "已套用",
+    "jsonError": "JSON 有誤：",
+    "copySuffix": " 副本",
+    "examplesRestored": "已補回 {n} 個示範：{names}",
+    "examplesAllThere": "示範流程都在，沒有需要補回的",
+    "deleteConfirm": "要刪除流程「{name}」嗎？",
+    "imported": "已匯入 {n} 個流程",
+    "importFailed": "匯入失敗：",
+    "runningPrefix": "執行中：",
+    "initFailed": "初始化失敗：",
+    "needGoal": "請先填寫目標說明",
+    "segGenerating": "AI 正在依片段約定產生步驟…",
+    "segReplaceConfirm": "AI 產生了 {n} 個步驟，要取代目前片段的 {old} 個步驟嗎？",
+    "compileConfirm": "AI 將在目標分頁上依約定實際操作一遍，並以錄下的確定步驟取代本片段。要繼續嗎？",
+    "cmdCopied": "已複製啟動指令",
+    "copyFailed": "複製失敗，請手動選取指令",
+    "noDataset": "還沒有資料集",
+    "clearDatasetConfirm": "要清空資料集「{name}」嗎？",
+    "runTitle": "執行「{name}」",
+    "emptySteps": "還沒有步驟。<br>點選 <b>錄製</b> 後在網頁上操作，或到 <b>AI</b> 頁用一句話產生，<br>也可以手動 <b>新增步驟</b>。",
+    "noData": "沒有資料",
+    "first300": "僅顯示前 300 筆，共 {n} 筆",
+    "targetActive": "目標：目前使用中的分頁",
+    "none": "（無）",
+    "segGenerated": "已產生 {n} 個步驟",
+    "compiled": "已固化為 {n} 個確定步驟",
+    "compiledMissing": "；注意：沒有寫入輸出變數 {names}，請補上 extract / scrape"
+  },
+  "chat": {
+    "aiFlowPrefix": "AI：",
+    "generating": "正在分析頁面並產生流程…",
+    "vars": "變數：",
+    "usage": "用量：",
+    "checkError": "自我檢查出錯：",
+    "checkOk": "✓ 已在目前頁面試抓 {n} 筆，所有欄位都有值",
+    "checkEmpty": "自我檢查：欄位 {fields} 取不到值",
+    "checkFixed": "，已依實際頁面修正 {fields}",
+    "checkStill": "；仍為空：{fields}，請手動檢查",
+    "load": "載入編輯器",
+    "append": "附加到目前流程",
+    "saveNew": "另存為新流程",
+    "loadRun": "載入並執行",
+    "agentStarted": "代理已啟動，正在觀察頁面…",
+    "agentDone": "✅ 完成",
+    "agentRecorded": "執行了 {n} 個動作（已轉換為穩定的定位器），可儲存為流程，之後不需 AI 即可重播：",
+    "saveAsNew": "儲存為新流程",
+    "planning": "正在拆解任務…",
+    "planSegments": "片段（{n}）：每個片段單獨儲存，可單獨執行及重複使用",
+    "planStepsReady": "（已產生 {n} 步）",
+    "planStepsPending": "（待到對應頁面產生）",
+    "planWorkflow": "工作流程：",
+    "planCreate": "建立工作流程與片段",
+    "planCreated": "已建立工作流程「{name}」和 {n} 個片段",
+    "planPendingSegs": "；{n} 個片段待固化（開啟片段 → AI 探索並固化）",
+    "saveAsSegment": "儲存為片段",
+    "saveAsSegmentTitle": "儲存為可被工作流程呼叫的片段，寫入的變數作為輸出",
+    "savedSegment": "已儲存為片段「{name}」，輸出：{outputs}"
+  },
+  "bridgeUi": {
+    "waiting": "未連線：正在等待本機服務",
+    "disabled": "未啟用",
+    "connecting": "連線中…",
+    "error": "錯誤：",
+    "connectedTo": "已連線本機服務 ✓（v{version}）",
+    "notInstalled": "尚未安裝本機服務：請依下方提示安裝一次",
+    "forbidden": "本機服務是為另一個擴充功能 ID 安裝的（擴充功能換了資料夾？）：請依下方提示重新安裝",
+    "starting": "正在啟動本機服務…",
+    "replaced": "另一個 Chrome（或另一個設定檔）正在使用本機服務。這裡先不連，免得兩邊互相擠掉；它斷開後會自動連上。要改用這裡，點「偵測」。",
+    "serviceError": "本機服務發生錯誤：{err}"
+  },
+  "settingsUi": {
+    "testing": "測試中…",
+    "testOk": "✓ 連線成功（{api} · {model}）",
+    "cacheTesting": "檢測中（同一請求傳送兩次）…",
+    "cacheHit": "✓ 快取已生效（{api}）：第二次輸入 {input} tokens，命中 {hit}",
+    "cacheMiss": "✗ 未命中快取（{api}）：{reason}；第一次寫入 {write}，第二次命中 0",
+    "cacheMaybeUnsupported": "此模型/閘道可能不支援提示快取，或快取尚未生效",
+    "cacheDisabled": "未啟用提示快取"
+  },
+  "chart": {
+    "if": "如果 ",
+    "else": "否則",
+    "elseIf": "否則如果 ",
+    "forEach": "↻ 逐一處理 {list} 的每一項（{item}）",
+    "repeat": "↻ 重複 {n} 次",
+    "while": "↻ 當 {cond} 時重複執行",
+    "yes": "是",
+    "segPrefix": "片段 ",
+    "mermaidCopied": "已複製 Mermaid 流程圖程式碼",
+    "branch": "條件分支",
+    "noOp": "（無操作）",
+    "callTitle": "{kind}「{name}」",
+    "open": "開啟",
+    "notFound": "（找不到）",
+    "inputs": "輸入：",
+    "outputs": "輸出：",
+    "storeIn": "存入 ",
+    "start": "開始",
+    "end": "結束",
+    "noSteps": "（還沒有步驟）",
+    "expand": "展開片段內部步驟",
+    "copyMermaid": "複製 Mermaid",
+    "organize": "串聯 / 整理"
+  },
+  "step": {
+    "dragHint": "拖曳可調整順序；雙擊可切換中斷點",
+    "pick": "選取頁面元素",
+    "find": "在頁面上醒目標示符合的元素",
+    "more": "更多選項",
+    "healedWith": "已使用備用/AI 定位器：",
+    "adopt": "採用",
+    "comment": "備註",
+    "commentPh": "這一步要做什麼",
+    "opts": "選項 opts（JSON）",
+    "optsAvail": "可用：",
+    "optsCommon": "通用：timeout（等待元素）/ stepTimeout（本步驟最長時間）/ optional / retry / index / frame / engine",
+    "alts": "備用定位器（每行一個，主要定位器失敗時依序嘗試）",
+    "disable": "停用",
+    "bp": "中斷點",
+    "runOne": "僅執行此步",
+    "runFrom": "從此步開始執行",
+    "up": "上移",
+    "down": "下移",
+    "insert": "在下方插入",
+    "dup": "複製",
+    "del": "刪除"
+  },
+  "contract": {
+    "in": "輸入",
+    "out": "輸出",
+    "title": "類型與約定",
+    "kind": "類型",
+    "kindFlow": "一般流程",
+    "kindSegment": "片段（可單獨執行，或被工作流程呼叫）",
+    "kindWorkflow": "工作流程（串聯多個片段）",
+    "goal": "目標說明（AI 產生 / 固化片段時使用）",
+    "goalPh": "例如：在商品清單頁抓取所有商品的標題、價格與連結",
+    "startUrl": "起始頁（選填；目前頁面不符合時自動開啟）",
+    "params": "輸入參數（每行一個：名稱 = 預設值 # 說明）",
+    "paramsPh": "keyword = 耳機 # 搜尋關鍵字",
+    "outputs": "輸出變數（每行一個：名稱 # 說明）",
+    "outputsPh": "items # 商品陣列",
+    "genTitle": "依目前頁面結構 + 片段約定產生確定的步驟",
+    "gen": "AI 產生步驟（目前頁面）",
+    "compileTitle": "AI 在目前頁面依約定完成一次，錄下動作並參數化，取代片段步驟",
+    "compile": "AI 探索並固化",
+    "hint": "片段宣告了輸入 / 輸出後，會在獨立作用域中執行：工作流程用 <code>call</code> 呼叫，以 <code>opts.args</code> 傳入參數，用 <code>value</code> 接收輸出。"
+  },
+  "ckpt": {
+    "loop": "，迴圈第 {n} 輪",
+    "stopped": "上次執行在第 {n} 步{loop}被停止（{when}）",
+    "interrupted": "上次執行在第 {n} 步{loop}中斷（{when}）",
+    "resume": "從檢查點繼續",
+    "clear": "清除"
+  },
+  "settings": {
+    "langAuto": "自動（跟隨瀏覽器）",
+    "general": "一般",
+    "lang": "介面語言 · Language",
+    "exec": "執行",
+    "engine": "預設引擎",
+    "engineAuto": "智慧：以 DOM 事件為主，必要時才接管（預設不會出現提示列，建議使用）",
+    "engineCdp": "真實輸入 CDP（擴充功能內建，請搭配靜默啟動參數使用）",
+    "engineRemote": "遠端 CDP（無提示列；需要 bridge，並以偵錯連接埠啟動 Chrome）",
+    "engineDom": "DOM 事件（無提示列，isTrusted=false）",
+    "engineNative": "系統級輸入（真實滑鼠鍵盤，isTrusted=true，無提示列；執行時佔用滑鼠，需要本機橋接）",
+    "nativeNeedBridge": "系統級輸入由本機服務發出：請勾選下面的「本機橋接」。",
+    "nativeNeedUpdate": "本機服務版本太舊，不支援系統級輸入：請在下面更新本機服務。",
+    "nativeUnsupported": "這個系統暫不支援系統級輸入（支援 macOS、Windows，以及 Linux 的 X11 桌面）。",
+    "nativeNeedTrust": "尚未授權：點右邊的按鈕，在「隱私權與安全性 → 輔助使用」裡打開開關。這裡會自動偵測。",
+    "nativeReady": "可以使用。執行時會佔用真實的滑鼠和鍵盤，移動滑鼠會讓流程停止。",
+    "nativeTrustBtn": "打開輔助使用設定",
+    "human": "模擬真人操作（滑鼠軌跡與抖動、隨機點擊位置、逐字輸入、動態操作間隔）",
+    "humanPace": "模擬真人操作的節奏",
+    "paceFast": "快",
+    "paceNormal": "正常",
+    "paceSlow": "慢",
+    "timeout": "元素等待逾時（毫秒）",
+    "pageLoadTimeout": "頁面載入逾時（毫秒）",
+    "stepTimeout": "單一步驟最長時間（毫秒，0 = 不限；個別步驟可在 opts.stepTimeout 中另外設定）",
+    "runTimeout": "整個流程最長時間（毫秒，0 = 不限）",
+    "waitUserTimeout": "等待人工處理最長時間（毫秒，0 = 不限）",
+    "stepDelay": "步驟間額外延遲（毫秒）",
+    "dialog": "對話方塊處理",
+    "dialogAccept": "自動確定",
+    "dialogDismiss": "自動取消",
+    "dialogIgnore": "不處理",
+    "onError": "發生錯誤時",
+    "onErrorStop": "停止執行",
+    "onErrorContinue": "記錄並繼續",
+    "foreground": "執行時把分頁切到前景（預設在背景執行，不打斷你正在看的頁面）",
+    "keepAttached": "執行結束後保持偵錯連線（減少提示列閃爍）",
+    "aiHeal": "定位失敗時讓 AI 依頁面自動修復",
+    "ai": "AI 模型",
+    "provider": "協定",
+    "providerAnthropic": "Anthropic Claude（Messages API）",
+    "providerOpenai": "OpenAI / 相容閘道（內部閘道 / DeepSeek / 通義 / Kimi / Ollama）",
+    "openaiApi": "API 風格",
+    "apiResponses": "Responses（/responses，OpenAI 建議）",
+    "apiChat": "Chat Completions（/chat/completions，相容閘道通用）",
+    "baseUrl": "服務網址",
+    "apiKey": "API 金鑰",
+    "apiKeyPh": "只儲存在本機瀏覽器",
+    "model": "模型",
+    "effort": "推理強度 effort",
+    "effortLow": "low（快速）",
+    "temperature": "temperature（留空則使用預設值；推理模型不支援）",
+    "vision": "視覺（截圖辨識）",
+    "visionFallback": "僅在文字辨識失敗時附上截圖（建議）",
+    "visionAlways": "每一輪都附上截圖",
+    "visionOff": "關閉",
+    "cacheTitle": "提示快取",
+    "cache": "啟用提示快取（不變的系統提示放在最前面；Claude 使用 cache_control，OpenAI 使用 prompt_cache_key）",
+    "cacheTtl": "Claude 快取時長",
+    "cacheTtl5m": "5 分鐘（預設）",
+    "cacheTtl1h": "1 小時（寫入價格較高，適合間隔較長的批次任務）",
+    "openaiCacheTtl": "OpenAI 快取時長",
+    "default": "預設",
+    "ttl24h": "24h · prompt_cache_retention（GPT-5.5 及更早版本）",
+    "ttl30m": "30m · prompt_cache_options.ttl（GPT-5.6+）",
+    "ttl12h": "12h · prompt_cache_options.ttl（GPT-5.6+，僅限 Responses）",
+    "explicitBreakpoint": "明確快取中斷點 prompt_cache_breakpoint（GPT-5.6+）",
+    "stateful": "代理模式使用伺服器端對話接續 previous_response_id（store=true，資料會儲存在 OpenAI）",
+    "chatCacheControl": "相容的明確快取：在 system 區塊標記 cache_control（通義千問等）",
+    "cacheKeyCompat": "也向相容閘道傳送 prompt_cache_key",
+    "aiTest": "測試連線",
+    "cacheTest": "檢測快取",
+    "bridgeTitle": "本機橋接（供 Python 指令碼 / Claude Code 等 MCP 用戶端呼叫）",
+    "bridgeUrl": "網址",
+    "token": "Token",
+    "tokenPh": "由本機服務自動填寫",
+    "bridgeStatus": "狀態：",
+    "save": "儲存設定",
+    "bridgeEnable": "啟用（自動啟動本機服務）",
+    "bridgeAdvanced": "進階：連線位址與 token（會自動填寫）"
+  },
+  "hdr": {
+    "flowSel": "選擇流程",
+    "new": "新增流程",
+    "more": "更多"
+  },
+  "menu": {
+    "import": "匯入（JSON / 巨集）",
+    "export": "匯出目前流程",
+    "exportAll": "匯出所有流程",
+    "duplicate": "複製目前流程",
+    "openTab": "在分頁中開啟編輯器",
+    "devapi": "開發人員 API 與 MCP 串接",
+    "examples": "補回示範流程",
+    "delete": "刪除目前流程",
+    "organize": "串聯 / AI 整理流程…"
+  },
+  "tb": {
+    "runTitle": "執行（Ctrl/⌘+Enter）",
+    "run": "執行",
+    "pauseTitle": "暫停 / 繼續",
+    "stepTitle": "逐步執行",
+    "stopTitle": "停止",
+    "recTitle": "錄製頁面操作",
+    "pickTitle": "從頁面選取元素定位器",
+    "engineTitle": "智慧（預設）：以 DOM 事件為主，不接管頁面、不出現偵錯提示列；只有上傳、拖曳等必須使用 CDP 的步驟才會暫時接管；偵測到以靜默參數啟動後，自動全部改用真實輸入\n真實輸入 CDP：擴充功能內建的 chrome.debugger，事件 isTrusted=true；以靜默參數啟動 Chrome 即可去除偵錯提示列\n遠端 CDP：透過本機 bridge 使用 --remote-debugging-port，無提示列\nDOM：合成事件，無提示列，isTrusted=false 系統級輸入：作業系統發出的真實滑鼠鍵盤，不接管頁面、沒有提示列，執行時不要移動滑鼠。"
+  },
+  "engine": {
+    "auto": "智慧（預設）",
+    "cdp": "真實輸入 CDP",
+    "remote": "遠端 CDP（無提示列）",
+    "native": "系統級輸入",
+    "dom": "DOM 事件"
+  },
+  "warn": {
+    "copyCmd": "複製指令"
+  },
+  "tabs": {
+    "steps": "步驟",
+    "chart": "流程圖",
+    "log": "日誌 / 資料",
+    "settings": "設定"
+  },
+  "tags": {
+    "you": "你（面板）",
+    "sched": "排程任務：{name}",
+    "busy": "分頁 {tab}「{title}」正由 {owner} 操作（{ago}前最後一次操作）：你只能看（快照、讀取），不能操作。請用 browser_open_tab 開啟你自己的分頁，或在 browser_tabs 裡找一個沒人佔用的；對方閒置 {idle} 分鐘後會自動釋放",
+    "busyUser": "分頁 {tab}「{title}」已被使用者在面板裡接管：你只能看（快照、讀取），不能操作。請用 browser_open_tab 開啟你自己的分頁",
+    "notYours": "這個分頁正由 {owner} 操作，你不能釋放它",
+    "notYourRun": "這個流程是 {owner} 啟動的：你只能停止、暫停自己啟動的流程",
+    "secs": "{n} 秒",
+    "mins": "{n} 分鐘",
+    "shotBusy": "分頁 {tab} 正由 {owner} 操作，而且不在前景：截圖要把它切到前景，會打擾對方。請用 browser_snapshot 看它的內容",
+    "title": "多個 AI 同時操作",
+    "hint": "AI 操作一個分頁時會為它加上標籤：其他 AI 只能看、不能操作，直到它釋放、閒置逾時或分頁關閉。AI 自己開的分頁放在獨立的視窗裡，依 AI 分組。",
+    "idle": "閒置多久自動釋放（分鐘）",
+    "none": "目前沒有被佔用的分頁",
+    "release": "釋放",
+    "idleFor": "閒置 {ago}",
+    "running": "執行中",
+    "takeOverConfirm": "這個分頁正由 {owner} 操作（{ago}前最後一次操作）。接管後對方不能再操作它，直到你在「設定 → 多個 AI 同時操作」裡釋放。要接管並執行嗎？",
+    "takeOver": "接管並執行",
+    "released": "已釋放"
+  },
+  "steps": {
+    "flowNamePh": "流程名稱",
+    "add": "新增步驟"
+  },
+  "vars": {
+    "title": "流程變數",
+    "ph": "每行一個：keyword = 手機\npages = 3",
+    "hint": "在步驟中用 <code>${變數}</code> 引用；數字、true/false、JSON 會自動辨識類型。CSV 匯入後為物件陣列，可用 forEach 逐筆處理（資料驅動）。",
+    "csv": "匯入 CSV 為變數"
+  },
+  "sched": {
+    "title": "排程執行",
+    "on": "啟用",
+    "every": "每隔",
+    "daily": "每天",
+    "minutes": "分鐘",
+    "closeTab": "結束後關閉分頁",
+    "hint": "時間到時會在新分頁中執行；瀏覽器需保持開啟，且視窗不要最小化（真實輸入需要頁面可見）。"
+  },
+  "code": {
+    "apply": "套用變更",
+    "format": "格式化",
+    "copy": "複製",
+    "locHelp": "定位器語法速查"
+  },
+  "aiUi": {
+    "notice": "尚未設定模型服務。",
+    "gotoSettings": "前往設定",
+    "intro": "用自然語言描述要做的事。<b>產生流程</b>：AI 結合目前頁面結構，寫出可重複執行的流程，確認後載入編輯器；<b>直接執行</b>：AI 邊看頁面邊操作，執行過的步驟可儲存為流程，之後不需 AI 即可重播。",
+    "inputPh": "例如：在目前頁面搜尋「藍牙耳機」，抓取前 3 頁商品的標題、價格和連結，並匯出 CSV",
+    "withSnapshot": "附上目前頁面結構",
+    "modify": "以目前流程為基礎修改",
+    "agentTitle": "AI 觀察頁面並逐步操作",
+    "agent": "直接執行",
+    "planTitle": "需求較長時：拆成可單獨儲存的片段，再用工作流程串起來",
+    "plan": "拆解為工作流程",
+    "gen": "產生流程",
+    "organize": "整理現有流程",
+    "organizeTitle": "把已儲存的流程依序串成工作流程，或讓 AI 重新拆分、合併、參數化"
+  },
+  "log": {
+    "clear": "清空日誌",
+    "runData": "執行資料",
+    "dataHint": "執行結束後，這裡會顯示 extract / scrape 等步驟取得的變數。",
+    "shotAlt": "最近的截圖",
+    "datasets": "持久資料集",
+    "dsClear": "清空",
+    "dsHint": "流程中用 appendData 寫入的紀錄（例如監控歷史）會保存在這裡，跨次執行保留。"
+  },
+  "dev": {
+    "quickHint": "勾選「本機橋接」後，擴充功能會啟動<b>本機服務</b>（首次使用需安裝一次），程式開發工具以位址 <code>http://127.0.0.1:17310/mcp</code> 串接，各系統相同。把串接指令和參考提示詞貼到 Claude Code、Cursor、Codex 等程式開發工具，它就能直接操作這個瀏覽器，並了解流程 JSON、指令和定位器語法。瀏覽器沒開時，程式開發工具一呼叫就會自動開啟它。其他工具的設定請見<b>開發人員 API</b> 頁面。",
+    "copyPrompt": "複製參考提示詞",
+    "copyMcpCmd": "複製 Claude Code 串接指令",
+    "openPage": "開發人員 API 頁面",
+    "previewPrompt": "預覽參考提示詞",
+    "promptMcp": "你可以透過 MCP 伺服器「browserbot」操作我電腦上正在使用的 Chrome（BrowserBot 擴充功能）。所有動作都會在真實瀏覽器中執行，並使用我已登入的帳號，請只做我要求的事。\n\n## 工具\n- browser_tabs：列出分頁，取得 tabId\n- browser_snapshot：讀取頁面結構：可互動的元素（附 ref 編號與穩定的定位器 loc）和頁面文字。操作前先呼叫\n- browser_run_steps：執行一組步驟（JSON 陣列），傳回 ok / error / vars\n- browser_screenshot：截圖；只在文字快照看不出來時使用\n- browser_list_flows / browser_get_flow / browser_save_flow / browser_run_flow：管理並執行擴充功能中儲存的流程\n\n## 做法\n1. 先用 browser_snapshot 觀察，再用 browser_run_steps 小步執行；每次依傳回的 error 和 vars 決定下一步。\n2. 定位器優先使用快照中的 loc（穩定）；ref:N 只在該次快照內有效。\n3. 跑通後用 browser_save_flow 儲存為流程（name、params、steps），之後用 browser_run_flow 直接重播，不再需要 AI。\n4. 遇到登入、驗證碼等需要我處理的情況，加入一個 waitUser 步驟暫停；我處理完會在擴充功能中點選「繼續」。\n5. 需要 API 資料時：先 listen（URL 片段），再觸發頁面請求，然後用 waitPacket 取得已解析的 JSON。\n\n## 步驟格式\n{\"cmd\": \"指令\", \"target\": \"定位器或網址\", \"value\": \"值\", \"opts\": {}}\n範例（keyword 透過 vars 傳入）：\n[\n  {\"cmd\": \"open\", \"target\": \"https://www.bing.com/search?q=${encode(keyword)}\"},\n  {\"cmd\": \"scrape\", \"target\": \"css:#b_results > li.b_algo\", \"value\": \"rows\", \"opts\": {\"fields\": {\"title\": \"css:h2 | text\", \"link\": \"css:h2 a | href\"}}},\n  {\"cmd\": \"export\", \"target\": \"rows\", \"value\": \"rows.csv\"}\n]\n\n## 常用指令\n{commands}\n\n## 定位器語法\n{locators}\n\n## 變數與運算式\n{exprs}\n\n完整的指令說明在 browser_run_steps 的工具描述中。",
+    "promptHttp": "我的電腦上執行著 BrowserBot（Chrome 擴充功能 + 本機 bridge），它提供 HTTP API 來操作我正在使用的 Chrome（會使用我已登入的帳號）。請用它撰寫指令碼來完成任務，只做我要求的事。\n\n## 呼叫方式\n- POST http://127.0.0.1:{port}/api/<方法名稱>，請求主體為 JSON，傳回 {\"result\": ...} 或 {\"error\": \"...\"}\n- 請求標頭 Authorization: Bearer <token>；token 儲存在 ~/.browserbot/token，不要提交到程式碼儲存庫\n- 只接受本機請求；帶有網頁 Origin 的請求會被拒絕\n\n## 常用方法\n- runSteps {steps, tabId?, vars?}：執行一組步驟，傳回 {ok, error, vars}\n- snapshot {tabId?}：頁面結構（可互動元素 + 穩定定位器 loc + 頁面文字）\n- tabs {}：分頁清單\n- screenshot {tabId?, full?}：截圖（data URL）\n- listFlows {} / getFlow {id} / saveFlow {flow} / run {flowId, vars?, wait: true}：管理並執行已儲存的流程\n- getDataset {name}：讀取持久資料集（監控歷史等）\n\n## Python（只用標準函式庫：browserbot.py）\nfrom browserbot import BrowserBot\npage = BrowserBot().page()\npage.get('https://www.bing.com')\nrows = page.scrape('css:#b_results > li.b_algo', {'title': 'css:h2', 'link': 'css:h2 a | href'})\n\n## 步驟格式\n{\"cmd\": \"指令\", \"target\": \"定位器或網址\", \"value\": \"值\", \"opts\": {}}\n\n## 常用指令\n{commands}\n\n## 定位器語法\n{locators}\n\n## 變數與運算式\n{exprs}",
+    "downloaded": "已儲存：{path}",
+    "downloadFailed": "下載失敗：{err}",
+    "mcpAddress": "MCP 位址：",
+    "check": "偵測",
+    "enableBridge": "啟用本機橋接",
+    "installHint": "首次使用需要安裝<b>本機服務</b>（只需一次）：下載約 7 MB 的程式，在終端機執行一行指令。它不需要 Node / Python，會設為登入後自動執行；之後勾選「本機橋接」即可自動啟動，瀏覽器沒開時程式開發工具也能喚起它。Chrome 只允許擴充功能啟動已登記的本機程式，所以這一步需要由你完成。",
+    "downloadService": "下載本機服務（{platform}，約 7 MB）",
+    "installRunUnix": "已下載。開啟「終端機」，貼上並執行下面的指令（只需一次），安裝好後這裡會自動連線：",
+    "installRunWin": "已下載。開啟 PowerShell，貼上並執行下面的指令（只需一次），安裝好後這裡會自動連線：",
+    "copyInstall": "複製安裝指令",
+    "updateHint": "本機服務版本較舊（v{version}）：重新下載並執行安裝指令即可更新。",
+    "keepDanger": "Chrome 提示這個程式可能有害（沒有數位簽章的程式都會這樣）：請在彈出的提示或下載清單中選擇「保留」，下載完成後這裡會顯示安裝指令",
+    "downloading": "正在下載…",
+    "openDownloads": "開啟下載清單",
+    "needService": "尚未取得 token：請先勾選「本機橋接」，並依提示安裝本機服務",
+    "installRunMac": "已下載。開啟「終端機」，貼上並執行下面的指令（只需一次），安裝好後這裡會自動連線。macOS 第一次會詢問是否允許「終端機」存取「下載項目」檔案夾，請選擇允許（指令沒反應時，看看這個詢問是不是被其他視窗擋住了）；選了不允許的話，到「系統設定 → 隱私權與安全性 → 檔案和檔案夾」裡為「終端機」開啟「下載項目」檔案夾，再執行一次。",
+    "macAccessEcho": "BrowserBot：正在安裝。如果 macOS 詢問能否存取「下載項目」檔案夾，請選擇允許。"
+  },
+  "footer": {
+    "tabTitle": "目標分頁"
+  },
+  "params": {
+    "title": "執行參數",
+    "hint": "執行前確認或修改輸入，例如關鍵字、商品 ASIN、帳號 ID。",
+    "remember": "儲存為這個流程的預設值",
+    "secretPh": "每次執行時輸入，不會儲存"
+  },
+  "devapi": {
+    "exprHelp": "變數：${name}、${item.title}、${rows[0].price}；數字、true/false、JSON 會自動辨識類型\n運算式：+ - * / %、比較、&& || !、a ? b : c、??；不能執行任意 JS\nset / if / while 等的 value 以 = 開頭時會當成運算式求值，例如 =page + 1\n常用函式：\n  len(x)                         長度（陣列 / 物件 / 字串）\n  count(\"92.4M\")                 社群 / 電商數字 → 92400000（支援 K、M、B、萬、億、逗號）\n  int(x)  float(x)  num(x)  str(x)  round(x, 2)  min(a, b)  max(a, b)  abs(x)\n  trim(s)  lower(s)  upper(s)  split(s, \",\")  join(a, \",\")  replace(s, /正規表示式/, \"取代文字\")\n  contains(a, b)  test(s, /正規表示式/)  match(s, /(\\d+)/, 1)\n  encode(s)  decode(s)           URL 編碼 / 解碼\n  json(o)  parseJson(s)  csv(text)  keys(o)  pluck(rows, \"title\")  unique(a)  concat(a, b)  slice(a, 0, 10)  first(a)  last(a)\n  now()  date(\"YYYY-MM-DD HH:mm:ss\")  random(a, b)  randInt(a, b)  isEmpty(x)\n內建變數：$url（目前網址）、$index（迴圈序號，從 0 起算）、$ai（AI 結果）、$download（下載結果）",
+    "title": "開發人員 API",
+    "lead": "透過 <b>MCP</b>、<b>HTTP</b> 或 <b>Python</b> 呼叫 BrowserBot，在你正在使用的 Chrome 中執行自動化（使用你的登入狀態）。把<b>參考提示詞</b>複製到 Claude Code、Cursor、Codex 等程式開發工具，它就能直接呼叫，並理解流程 JSON、指令和定位器語法。",
+    "navQuick": "快速入門",
+    "navMcp": "串接程式開發工具（MCP）",
+    "navPrompts": "參考提示詞",
+    "navTools": "MCP 工具",
+    "navHttp": "HTTP API 與 Python",
+    "navFlow": "流程 JSON",
+    "navCommands": "指令參考",
+    "navLocators": "定位器語法",
+    "navExprs": "變數與運算式",
+    "status": "本機橋接：",
+    "openSettings": "開啟設定",
+    "copyFailed": "複製失敗，請手動選取並複製",
+    "step1": "<b>啟用本機橋接</b>：點上方按鈕，或在擴充功能「設定 → 本機橋接」中勾選。擴充功能會自動啟動本機服務並取得 token。",
+    "step2": "<b>首次使用時安裝本機服務</b>：狀態顯示「尚未安裝」時，點「下載本機服務」，再把顯示的指令貼到終端機執行一次（macOS / Linux 用「終端機」，Windows 用 PowerShell）。程式約 7 MB，不需要 Node / Python。",
+    "step3": "把下一節的串接指令貼到程式開發工具：位址都是 <code>http://127.0.0.1:17310/mcp</code>，各系統相同。",
+    "step4": "貼上參考提示詞，描述你的任務。瀏覽器沒開時，程式開發工具一呼叫，本機服務就會開啟 Chrome 並喚起擴充功能，再執行任務。",
+    "security": "安全性：bridge 只監聽 127.0.0.1，所有請求都需要 token，並會拒絕網頁發起的跨站請求。持有 token 的程式可以完全控制這個瀏覽器，請勿外流；透過 bridge 讀取設定時，API 金鑰會被隱藏。",
+    "mcpHint": "程式開發工具直接連線到本機服務的位址（Streamable HTTP），各系統相同，不需要檔案路徑；token 已填好（頁面上遮蔽，複製的是完整內容）。服務沒在執行時，請先在上方啟用本機橋接或安裝本機服務。",
+    "mcpClaude": "Claude Code（在終端機執行）",
+    "mcpCodex": "Codex CLI（寫入 ~/.codex/config.toml）",
+    "mcpVscode": "VS Code（.vscode/mcp.json）",
+    "promptsHint": "貼到程式開發工具的對話開頭（或專案說明檔，如 CLAUDE.md / AGENTS.md），再描述具體任務。內容會隨介面語言變化。",
+    "promptMcpTab": "MCP（建議）",
+    "promptHttpTab": "HTTP / Python 指令碼",
+    "toolsHint": "程式開發工具透過這些工具操作瀏覽器；browser_run_steps 的描述中已內含完整的指令表和定位器語法。",
+    "httpHint": "<code>POST http://127.0.0.1:連接埠/api/&lt;方法&gt;</code>，JSON 請求主體，請求標頭 <code>Authorization: Bearer &lt;token&gt;</code>；傳回 <code>{\"result\": …}</code> 或 <code>{\"error\": \"…\"}</code>。另有 <code>GET /status</code>（連線狀態）和 <code>GET /events</code>（最近事件）。",
+    "agentHint": "多個 AI 或腳本同時使用時，為每個呼叫者取個名字：請求標頭 <code>X-BrowserBot-Agent: 名字</code>（或請求本文裡的 <code>agent</code> 欄位）。有名字的呼叫者操作分頁時會佔用它，其他人只能看、不能操作，直到釋放或閒置逾時；匿名呼叫不佔用，也不能操作別人佔著的分頁。Python 用戶端：<code>BrowserBot(agent='名字')</code>。",
+    "pythonTitle": "Python 用戶端（只用標準函式庫）",
+    "methodsTitle": "方法",
+    "flowHint": "流程是一個 JSON 物件：<code>name</code>、<code>steps</code>，可選 <code>vars</code>（預設變數）、<code>kind</code>（<code>segment</code> 片段 / <code>workflow</code> 工作流程）、<code>params</code> / <code>outputs</code>（片段的輸入輸出約定）、<code>goal</code>、<code>startUrl</code>。用 <code>browser_save_flow</code> 或 <code>saveFlow</code> 儲存後，就能在擴充功能中查看、修改和重播。",
+    "search": "搜尋指令或說明…",
+    "colName": "名稱",
+    "colParams": "參數",
+    "colDesc": "說明",
+    "colMethod": "方法",
+    "colCommand": "指令",
+    "tool": {
+      "browser_tabs": "列出瀏覽器中的網頁分頁。",
+      "browser_snapshot": "目前（或指定）分頁的結構化快照：可互動的元素（ref 編號與穩定定位器 loc）和頁面文字。操作頁面前先呼叫。",
+      "browser_run_steps": "在真實瀏覽器中執行一組步驟（自動等待元素），傳回 ok / error / vars。listen 與 waitPacket 要放在同一次呼叫中。",
+      "browser_screenshot": "擷取分頁截圖（PNG）；full 為整頁截圖。",
+      "browser_list_flows": "列出擴充功能中儲存的流程（id、名稱、步驟數）。",
+      "browser_get_flow": "讀取一個流程的完整 JSON（依 id 或名稱）。",
+      "browser_save_flow": "新增或覆寫一個流程，之後可在擴充功能編輯器中查看、修改、重播。可帶執行範圍 scope、參數和排程。",
+      "browser_run_flow": "執行已儲存的流程並等待結束，傳回結果變數。scope 可選一個分頁、符合網站的分頁或整個瀏覽器。",
+      "browser_open_tab": "開一個新分頁並標記為你在操作（預設在你自己的視窗裡），之後不傳 tabId 就用它。",
+      "browser_release_tab": "不再操作時釋放分頁，讓其他 AI 可以操作；閒置 5 分鐘也會自動釋放。"
+    },
+    "group": {
+      "page": "頁面",
+      "run": "執行",
+      "flows": "流程",
+      "data": "資料",
+      "ai": "AI（需先在擴充功能中設定模型）",
+      "tags": "多個 AI 同時操作"
+    },
+    "api": {
+      "tabs": "網頁分頁清單。",
+      "snapshot": "頁面結構化快照（可互動元素 + 穩定定位器 + 文字）。",
+      "screenshot": "截圖，傳回 {url}（data URL）。",
+      "read": "讀取元素的文字 / 屬性（prop: text、html、value、href、@屬性名稱…）。",
+      "locate": "測試定位器：傳回符合數量與可見數量，並在頁面上醒目標示。",
+      "runSteps": "執行一組步驟並等待結束，傳回 {ok, status, error, vars}。",
+      "run": "執行已儲存的流程；wait: true 時等待結束並傳回結果，resume: true 時從檢查點繼續。",
+      "stop": "停止執行（all: true 停止全部）。",
+      "pause": "暫停執行。",
+      "resume": "繼續執行（也用於 waitUser 之後繼續）。",
+      "state": "擴充功能狀態：執行中的流程、錄製狀態、橋接狀態。",
+      "listFlows": "列出流程。",
+      "getFlow": "讀取流程 JSON。",
+      "saveFlow": "新增或覆寫流程。",
+      "deleteFlow": "刪除流程。",
+      "importFlows": "匯入流程（JSON 或巨集檔）。",
+      "exportFlows": "匯出流程。",
+      "listDatasets": "列出持久資料集。",
+      "getDataset": "讀取資料集的所有資料。",
+      "clearDataset": "清空資料集。",
+      "listVars": "列出持久變數（saveVar 儲存的值）。",
+      "deleteVar": "刪除持久變數。",
+      "history": "最近的執行紀錄。",
+      "aiGenerate": "用 AI 依需求（和目前頁面結構）產生流程，並在頁面上自我檢查抓取步驟。",
+      "aiAgent": "AI 代理直接在頁面上完成目標，傳回結果與可重播的步驟。",
+      "aiPlan": "把長需求拆成片段與工作流程（只傳回規劃）。",
+      "createFromPlan": "依規劃建立片段與工作流程。",
+      "aiCompileSegment": "AI 在目前頁面依片段約定完成一次，並固化為確定的步驟。",
+      "aiExtract": "AI 依說明從頁面文字中擷取結構化資料。",
+      "chainFlows": "依序把流程串成工作流程（不用 AI）：前一個的輸出依名稱傳給後一個的參數。",
+      "aiReorganize": "AI 把已儲存的流程重新整理成片段 + 工作流程，只傳回方案（含來源、注意事項、檢查結果），用 createFromPlan 建立。",
+      "openTab": "開新分頁並標記為你在操作（AI 預設放在它自己的視窗裡），回傳 tabId",
+      "releaseTab": "釋放你佔用的分頁（省略 tabId 釋放全部），讓別人可以操作",
+      "tabTags": "列出正被佔用的分頁：誰在操作、閒置多久、是否在執行"
+    },
+    "downloadPy": "下載 Python 用戶端（browserbot.py）",
+    "mcpCursor": "Cursor（~/.cursor/mcp.json）",
+    "mcpStdio": "只能用指令啟動的用戶端（如 Claude Desktop）：由它執行本機服務程式的 mcp 子指令"
+  },
+  "cmd": {
+    "open": {
+      "desc": "在目前分頁開啟網址",
+      "target": "URL",
+      "opts": {
+        "newTab": "是否在新分頁開啟"
+      }
+    },
+    "back": {
+      "desc": "返回上一頁"
+    },
+    "forward": {
+      "desc": "前往下一頁"
+    },
+    "reload": {
+      "desc": "重新載入"
+    },
+    "newTab": {
+      "desc": "開新分頁並切換過去",
+      "target": "URL（選填）"
+    },
+    "switchTab": {
+      "desc": "切換到指定分頁",
+      "target": "序號（從 1 起算）/ URL 片段 / 標題片段"
+    },
+    "closeTab": {
+      "desc": "關閉目前分頁並回到上一個分頁"
+    },
+    "waitUrl": {
+      "desc": "等待網址列符合",
+      "value": "URL 片段或 /正規表示式/"
+    },
+    "click": {
+      "desc": "點擊",
+      "target": "定位器",
+      "opts": {
+        "button": "left|right|middle",
+        "offset": "[x,y] 相對於元素左上角",
+        "force": "被遮住時也強制點擊",
+        "waitNav": "點擊後等待頁面跳轉完成"
+      }
+    },
+    "dblclick": {
+      "desc": "雙擊",
+      "target": "定位器"
+    },
+    "rightClick": {
+      "desc": "按右鍵",
+      "target": "定位器"
+    },
+    "hover": {
+      "desc": "滑鼠懸停",
+      "target": "定位器"
+    },
+    "type": {
+      "desc": "輸入文字（預設先清空）",
+      "target": "定位器",
+      "value": "文字",
+      "opts": {
+        "clear": "預設 true",
+        "enter": "輸入後按 Enter",
+        "delay": "每個字元的間隔 ms"
+      }
+    },
+    "press": {
+      "desc": "按下按鍵或組合鍵",
+      "target": "定位器（選填，會先聚焦）",
+      "value": "按鍵，例如 Enter / Tab / Escape / Mod+A / Shift+Tab"
+    },
+    "select": {
+      "desc": "選擇下拉式選單的選項",
+      "target": "<select> 定位器",
+      "value": "選項文字或 value"
+    },
+    "check": {
+      "desc": "勾選核取方塊/選項按鈕（已勾選則略過）",
+      "target": "定位器"
+    },
+    "uncheck": {
+      "desc": "取消勾選",
+      "target": "定位器"
+    },
+    "scroll": {
+      "desc": "捲動頁面，或把元素捲動到可見範圍",
+      "target": "定位器（選填）",
+      "value": "top / bottom / 像素（+下 -上）"
+    },
+    "drag": {
+      "desc": "拖曳（需 cdp 引擎）",
+      "target": "起點定位器",
+      "value": "終點定位器"
+    },
+    "upload": {
+      "desc": "上傳檔案（需 cdp 引擎）",
+      "target": "<input type=file> 定位器",
+      "value": "本機檔案的絕對路徑，多個時用 ; 分隔"
+    },
+    "wait": {
+      "desc": "固定等待",
+      "value": "毫秒"
+    },
+    "waitFor": {
+      "desc": "等待元素達到某個狀態",
+      "target": "定位器",
+      "value": "visible|hidden|attached|detached|enabled"
+    },
+    "assert": {
+      "desc": "斷言，不成立即報錯",
+      "target": "定位器（選填）",
+      "value": "包含的文字 或 =運算式"
+    },
+    "waitUser": {
+      "desc": "暫停並等待人工處理（驗證碼、掃碼登入等），在面板點選「繼續」後接著執行",
+      "value": "提示文字"
+    },
+    "extract": {
+      "desc": "擷取元素資料到變數",
+      "target": "定位器",
+      "value": "變數名稱",
+      "opts": {
+        "prop": "text|html|value|href|src|@屬性名稱|count|table",
+        "all": "將所有符合項目擷取為陣列"
+      }
+    },
+    "scrape": {
+      "desc": "批次抓取清單為物件陣列",
+      "target": "清單項目定位器",
+      "value": "變數名稱",
+      "opts": {
+        "fields": "{欄位: \"子定位器 | 屬性\"}；\"| @data-id\" 取清單項目本身的屬性；也可寫成 {loc, prop, match: 正規表示式}",
+        "limit": "最多筆數",
+        "append": "附加到既有陣列（翻頁時使用）"
+      }
+    },
+    "set": {
+      "desc": "設定變數",
+      "target": "變數名稱",
+      "value": "值；以 = 開頭為運算式，例如 =count+1"
+    },
+    "eval": {
+      "desc": "在頁面執行 JS",
+      "target": "變數名稱（選填）",
+      "value": "JS 程式碼（在頁面主環境執行，可 return）"
+    },
+    "log": {
+      "desc": "輸出日誌",
+      "value": "文字，可包含 ${變數}"
+    },
+    "screenshot": {
+      "desc": "截圖",
+      "target": "定位器（選填，擷取該元素）",
+      "value": "變數名稱 或 檔名.png"
+    },
+    "export": {
+      "desc": "匯出資料並下載",
+      "target": "變數名稱",
+      "value": "檔名.csv / .json"
+    },
+    "request": {
+      "desc": "傳送請求，結果存入變數；預設從頁面環境發出（自動帶上目前登入狀態的 Cookie）",
+      "target": "URL",
+      "value": "變數名稱",
+      "opts": {
+        "method": "GET|POST…",
+        "headers": "{}",
+        "body": "字串或物件（自動轉為 JSON）",
+        "type": "json|text，預設自動判斷",
+        "via": "page（預設）| extension：從擴充功能背景發出，不受頁面跨來源限制，用於釘釘/飛書等 webhook"
+      }
+    },
+    "saveVar": {
+      "desc": "持久保存一個值，跨次執行保留（例如上次的粉絲數）",
+      "target": "名稱",
+      "value": "值；以 = 開頭為運算式"
+    },
+    "loadVar": {
+      "desc": "讀取持久保存的值，不存在時為 null",
+      "target": "名稱",
+      "value": "要讀入的變數名稱（預設同名）"
+    },
+    "appendData": {
+      "desc": "向持久資料集新增一筆資料（自動加上 time 欄位），可在「日誌 / 資料」頁查看和匯出",
+      "target": "資料集名稱",
+      "value": "一筆資料，例如 ={followers: n}",
+      "opts": {
+        "max": "最多保留筆數，預設 10000"
+      }
+    },
+    "notify": {
+      "desc": "傳送系統通知（例如監控到變化時）",
+      "target": "標題",
+      "value": "內容"
+    },
+    "cookies": {
+      "desc": "讀取目前網站的 Cookie（陣列）",
+      "value": "變數名稱",
+      "opts": {
+        "url": "指定網址，預設為目前頁面"
+      }
+    },
+    "download": {
+      "desc": "下載檔案並等待完成，結果在 $download",
+      "target": "URL 或 元素定位器（取 href/src）",
+      "value": "儲存的檔名（選填）"
+    },
+    "waitDownload": {
+      "desc": "等待本次執行中由點擊等操作觸發的下一個下載完成",
+      "value": "變數名稱（預設 $download）",
+      "opts": {
+        "timeout": "預設 60000"
+      }
+    },
+    "listen": {
+      "desc": "開始監聽網路（先監聽，再執行會觸發請求的操作）",
+      "target": "URL 片段或 /正規表示式/（空白=全部）",
+      "opts": {
+        "method": "GET|POST",
+        "types": "預設為 XHR,Fetch 的完整回應；EventSource：逐則接收 SSE 訊息（含 fetch / XHR 的 text/event-stream 串流）；WebSocket：逐一接收傳送與接收的訊框；Document 等其他類型需要 CDP"
+      }
+    },
+    "waitPacket": {
+      "desc": "等待符合的封包。完整回應：url / method / status / headers / reqHeaders / postData / body（JSON 自動解析，SSE 解析為事件陣列，NDJSON 解析為陣列）；SSE 訊息與 WebSocket 訊框：type / event / dir / data",
+      "target": "URL 片段（選填）",
+      "value": "變數名稱",
+      "opts": {
+        "count": "等待 N 個，結果為陣列",
+        "all": "立即取走已收到的全部符合封包（陣列，可為空）",
+        "fitCount": "false：逾時不報錯，傳回已收到的",
+        "pick": "只取內容（body / data）中的路徑，如 data.items；多個封包各取到陣列時合併為一個陣列",
+        "types": "只要某類封包，如 EventSource",
+        "timeout": "預設 15000"
+      }
+    },
+    "stopListen": {
+      "desc": "停止監聽（智慧引擎下頁面恢復原生的 fetch / XHR 等）"
+    },
+    "dialog": {
+      "desc": "設定 alert/confirm/prompt 的自動處理方式",
+      "value": "accept|dismiss",
+      "opts": {
+        "text": "prompt 要輸入的內容"
+      }
+    },
+    "initJs": {
+      "desc": "之後每次載入頁面時，在頁面本身的指令碼之前注入並執行（需 cdp）",
+      "value": "JS 程式碼"
+    },
+    "if": {
+      "desc": "條件開始",
+      "value": "運算式"
+    },
+    "elseIf": {
+      "desc": "否則如果",
+      "value": "運算式"
+    },
+    "else": {
+      "desc": "否則"
+    },
+    "while": {
+      "desc": "迴圈（條件為真時）",
+      "value": "運算式",
+      "opts": {
+        "max": "最大迴圈次數，預設 1000"
+      }
+    },
+    "forEach": {
+      "desc": "逐一走訪陣列",
+      "target": "陣列變數名稱或 =運算式",
+      "value": "每一項的變數名稱（預設 item）"
+    },
+    "repeat": {
+      "desc": "重複 N 次（$index 從 0 起算）",
+      "value": "次數"
+    },
+    "end": {
+      "desc": "結束 if / while / forEach / repeat"
+    },
+    "break": {
+      "desc": "跳出迴圈"
+    },
+    "continue": {
+      "desc": "進入下一輪迴圈"
+    },
+    "call": {
+      "desc": "呼叫另一個流程或片段；片段宣告了參數/輸出時，會在獨立作用域中執行",
+      "target": "流程 / 片段名稱",
+      "value": "接收輸出的變數名稱（選填）",
+      "opts": {
+        "args": "{參數名稱: 值或 ${變數}}"
+      }
+    },
+    "comment": {
+      "desc": "註解行，不會執行",
+      "value": "備註"
+    },
+    "ai": {
+      "desc": "AI 觀察頁面並自主完成該指令",
+      "value": "自然語言指令",
+      "opts": {
+        "maxSteps": "最多動作數，預設 10"
+      }
+    },
+    "aiExtract": {
+      "desc": "AI 依描述從頁面擷取結構化資料",
+      "target": "範圍定位器（選填）",
+      "value": "變數名稱",
+      "opts": {
+        "instruction": "要擷取什麼",
+        "schema": "期望的 JSON 結構範例"
+      }
+    },
+    "aiClick": {
+      "desc": "AI 依描述找到元素並點擊（開啟視覺時可辨識 canvas/圖片按鈕）",
+      "value": "元素描述，例如「右上角的購物車圖示」"
+    }
+  },
+  "cat": {
+    "nav": "導覽",
+    "act": "互動",
+    "wait": "等待/斷言",
+    "data": "資料",
+    "net": "網路",
+    "flow": "流程控制",
+    "ai": "AI"
+  },
+  "locatorHelp": "定位器語法（自動穿透 shadow-root 與同源 iframe）：\n  #id            id 等於（#:x 包含, #^x 開頭, #$x 結尾）\n  .cls           含有該 class\n  @attr=v        屬性等於；@attr:v 包含；@attr^v 開頭；@attr$v 結尾；@attr 存在\n  @@a=1@@b=2     多條件且；@|a=1@|b=2 或；@!a=1 非\n  text=登入      文字完全等於；text:登入 包含；text^ 開頭；text$ 結尾\n  登入           無前綴 = 文字包含（同 text:）；明顯的 CSS 寫法（如 div.item > a）先依 CSS 比對，比對不到再依文字\n  tag:button@@text():送出@@class:primary   標籤 + 條件\n  role:button@name=送出                     ARIA 角色 + 無障礙名稱\n  css:div.list > a   CSS 選擇器（c: 也可）\n  xpath://a[1]       XPath（x: 也可，以 / 開頭會自動辨識）\n  A >> B             鏈式：在 A 內找 B；A 為 iframe 時進入其文件\n  A >> nth=2         取第 2 個（-1 為最後一個）\n  A >> parent / parent=2 / next / prev / child=1 / children   相對定位：父層、後/前一個兄弟元素、子元素\n  ref:12             AI 快照中的元素編號（僅在該次工作階段有效）",
+  "org": {
+    "title": "串聯與整理流程",
+    "hint": "勾選流程並用 ↑↓ 調整順序。「依序串聯」直接產生工作流程（不呼叫 AI，前一個的輸出依名稱傳給後一個的參數）；「AI 整理」讓 AI 去重、拆成可重複使用的片段並參數化，先給出方案，確認後才建立，原流程不會變動。",
+    "goal": "整理要求（選填，AI 整理時使用）",
+    "goalPh": "例如：先登入，再依關鍵字抓取列表，逐一進入詳情擷取價格，最後匯出 CSV",
+    "chain": "依序串聯",
+    "ai": "AI 整理",
+    "selected": "已選 {n} 個",
+    "needTwo": "串聯至少要選 2 個流程",
+    "noneSelected": "請先勾選流程",
+    "tooLarge": "選取的流程太多或太長，請少選一些再試",
+    "chainName": "串聯工作流程（{n} 個流程）",
+    "chainDesc": "依序呼叫：{names}",
+    "chained": "已建立工作流程「{name}」，共 {n} 步",
+    "chainedParams": "；執行時會詢問參數：{names}",
+    "aiAsk": "🧩 整理 {n} 個流程：{names}",
+    "thinking": "正在整理流程…",
+    "summary": "整理說明：",
+    "notes": "需要你確認：",
+    "issues": "方案檢查發現的問題：",
+    "callMissing": "工作流程呼叫了不存在的片段或流程：{name}",
+    "stepIssue": "「{name}」第 {n} 步：{msg}",
+    "from": "來源："
+  },
+  "connect": {
+    "connecting": "正在連線本機服務…",
+    "done": "已連線本機服務，任務即將開始。",
+    "failed": "無法連線本機服務：{err}"
+  },
+  "silent": {
+    "warn": "剛才執行時，{browser} 頂部出現過「正在偵錯此瀏覽器」提示列。以靜默方式重新啟動瀏覽器後就不會再出現。",
+    "restart": "靜默重新啟動瀏覽器",
+    "later": "稍後",
+    "never": "不再提示",
+    "manual": "手動操作",
+    "manualMac": "按 Cmd+Q 完全結束 {browser}，再於終端機執行：",
+    "manualWin": "關閉 {browser} 的所有視窗，並在工作管理員結束它的背景程序，再按 Win+R 執行：",
+    "manualLinux": "完全結束 {browser}，再於終端機執行：",
+    "needService": "一鍵重新啟動需要先安裝本機服務（只需一次）。",
+    "needUpdate": "本機服務太舊，還不支援一鍵重新啟動：請重新下載並執行一次安裝命令。",
+    "install": "去安裝本機服務",
+    "on": "{browser} 是靜默啟動的：執行時不會出現偵錯提示列。",
+    "off": "{browser} 是一般啟動的：用到真實輸入時會出現偵錯提示列。",
+    "confirm": "將關閉並重新開啟 {browser}，視窗和分頁會還原。\n未送出的表單內容、無痕視窗會遺失，執行中的流程會停止，進行中的下載會中斷。\n靜默方式在你下次結束瀏覽器前一直有效。",
+    "restarting": "正在重新啟動 {browser}…",
+    "failed": "瀏覽器沒有結束，可能有網頁在詢問是否離開。處理後再試一次，或用「手動操作」裡的命令。",
+    "done": "{browser} 已靜默重新啟動。點工具列圖示可重新開啟面板。",
+    "doneNoFlag": "{browser} 已重新開啟，但靜默參數沒有生效。請完全結束後用「手動操作」裡的命令開啟。",
+    "userOnly": "重新啟動瀏覽器會關掉所有視窗，只能由使用者在面板裡點按鈕"
+  },
+  "scope": {
+    "browser": "整個瀏覽器（所有網頁分頁）",
+    "sites": "指定網站的分頁…",
+    "sitesOf": "網站：{sites}",
+    "sitesPrompt": "在哪些網站的分頁裡執行？多個用逗號分隔，例如 example.com, shop.com/orders*",
+    "edit": "改網站",
+    "confirm": "將在 {n} 個分頁裡依序執行「{name}」：",
+    "skipped": "另有 {n} 個正被占用，會略過。",
+    "progress": "第 {n} / {total} 個分頁：{title}",
+    "done": "{total} 個分頁裡有 {ok} 個執行成功",
+    "stopped": "已停止：{total} 個分頁裡完成了 {ok} 個",
+    "noTabs": "範圍裡沒有可以執行的網頁分頁。",
+    "busyBy": "正由 {owner} 操作",
+    "refTarget": "ref 編號只在那一次快照裡有效，儲存的流程要用快照裡的 loc",
+    "noSites": "範圍是指定網站，但沒有寫網站"
+  },
+  "recx": {
+    "paused": "錄製已暫停",
+    "pause": "暫停",
+    "resume": "繼續錄",
+    "undo": "復原一步",
+    "undoTitle": "去掉剛錄下的一步",
+    "extract": "擷取文字",
+    "extractTitle": "在頁面上點一個元素，執行時把它的文字存進變數",
+    "waitFor": "等待出現",
+    "waitForTitle": "在頁面上點一個元素，執行時等它出現再繼續",
+    "doneTitle": "錄製完成，共 {n} 步",
+    "valuesHint": "勾選每次執行都要改的內容，執行前會先問你：",
+    "try": "試執行",
+    "done": "完成",
+    "nameTaken": "已經有名為 {name} 的參數，換一個名字",
+    "fileParam": "要上傳的檔案的完整路徑"
+  },
+  "quick": {
+    "title": "快速新增",
+    "open": "開啟網頁",
+    "openTitle": "預設填入目前分頁的網址",
+    "click": "點擊",
+    "type": "輸入文字",
+    "pickTitle": "點一下，再到頁面上點選元素",
+    "wait": "等幾秒",
+    "repeat": "重複幾次"
+  }
+}

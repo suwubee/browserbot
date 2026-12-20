@@ -1,0 +1,29 @@
+{
+  "name": "browserbot",
+  "version": "0.2.1",
+  "private": true,
+  "license": "MIT",
+  "description": "Browser automation extension for Chrome and Edge: recorder, AI agent, MCP server, HTTP API",
+  "keywords": ["browser-automation", "chrome-extension", "edge-extension", "mcp", "mcp-server", "rpa", "web-scraping", "ai-agent", "claude-code", "workflow-automation"],
+  "type": "module",
+  "scripts": {
+    "test": "npm run test:unit && node tests/e2e.test.mjs",
+    "test:unit": "node tests/unit/expr.test.mjs && node tests/unit/netparse.test.mjs && node tests/unit/human.test.mjs && node tests/unit/scope.test.mjs && node tests/unit/i18n.test.mjs && node tools/i18n.mjs check",
+    "test:e2e": "node tests/e2e.test.mjs",
+    "test:restart": "node tests/restart.test.mjs",
+    "test:bridge": "cd bridge && ${GO:-go} test -count=1 ./...",
+    "test:real": "node tests/real-demos.mjs",
+    "test:signals": "node tests/measure-signals.mjs",
+    "bridge": "node tools/bridge.mjs serve",
+    "mcp": "node tools/bridge.mjs mcp",
+    "build:bridge": "node tools/build-bridge.mjs",
+    "pack": "node tools/package.mjs",
+    "icons": "node tools/make-icons.mjs",
+    "docs": "node tools/gen-dsl-doc.mjs && node tools/i18n.mjs sync",
+    "i18n:sync": "node tools/i18n.mjs sync",
+    "i18n:check": "node tools/i18n.mjs check",
+    "dev": "node tools/dev-browser.mjs",
+    "dev:reload": "node tools/dev-browser.mjs --reload"
+  },
+  "engines": { "node": ">=22" }
+}

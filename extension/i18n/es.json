@@ -1,0 +1,1314 @@
+{
+  "bg": {
+    "restrictedPage": "No se puede ejecutar en esta página (chrome:// y otras páginas restringidas): ",
+    "tabBusy": "Ya hay un flujo en ejecución en esta pestaña. Detenlo primero o usa otra pestaña.",
+    "alreadyRecording": "Ya se está grabando",
+    "recNeedWebTab": "Inicia primero la grabación en una pestaña con una página web",
+    "flowNotFound": "No se encontró el flujo",
+    "noCheckpoint": "No hay ningún punto de control desde el que reanudar",
+    "checkpointStale": "El flujo se modificó después de detenerse, así que no puede reanudarse desde el punto de control anterior. Borra el punto de control y vuelve a ejecutarlo.",
+    "adhocName": "Pasos temporales",
+    "cannotDetachRunning": "Hay un flujo en ejecución; no se puede desconectar ahora",
+    "aiNotConfigured": "La IA no está configurada",
+    "agentName": "Agente de IA",
+    "segPending": "Pendiente de compilar: abre la página correspondiente y haz clic en \"Explorar y compilar con IA\" para generar pasos concretos",
+    "newWorkflow": "Nuevo flujo de trabajo",
+    "segNotFound": "No se encontró el segmento",
+    "exploreFailed": "Error en la exploración con IA: ",
+    "updatedSuffix": " (actualizado)",
+    "verifyNoItems": "No hay elementos de lista coincidentes en la página actual; se omitió la autocomprobación",
+    "snapshotFailed": "No se pudo obtener la instantánea de la página; se continúa sin ella: ",
+    "unknownMethod": "Método desconocido: {method}",
+    "debuggerCanceled": "El usuario canceló la conexión del depurador (hizo clic en \"Cancelar\" en la barra de aviso); los pasos restantes usarán el motor DOM",
+    "schedError": "Error en la ejecución programada: ",
+    "pageNoResponse": "La página no respondió",
+    "schedDone": "Ejecución programada \"{name}\" finalizada",
+    "schedFailed": "La ejecución programada \"{name}\" falló: {err}",
+    "menuOpenEditor": "BrowserBot: abrir el editor en una pestaña",
+    "menuDevApi": "BrowserBot: API para desarrolladores y configuración de MCP",
+    "bridgeFileFailed": "No se pudo guardar el archivo del puente: {err}",
+    "bridgeFileTimeout": "Se agotó el tiempo al guardar el archivo del puente. Si Chrome avisó de que el archivo puede ser peligroso, elige Conservar en la lista de descargas y vuelve a intentarlo.",
+    "bridgeFileMissing": "Este paquete de BrowserBot no incluye {file}. Usa el paquete para tu sistema (su nombre termina en -mac.zip, -win.zip o -linux.zip). Si es el paquete correcto, puede que tu antivirus haya puesto el archivo en cuarentena: restáuralo y vuelve a cargar la extensión.",
+    "bridgeFileBlocked": "Se bloqueó la descarga ({err}): Chrome o tu software de seguridad detuvo este programa. Puedes permitirlo en Seguridad de Windows → Historial de protección y volver a descargarlo.",
+    "bridgeFileCanceled": "Se canceló la descarga (se eligió Descartar en el aviso de Chrome o se canceló la descarga)."
+  },
+  "rec": {
+    "openStart": "Abrir la página de inicio",
+    "switchTab": "Cambiar a la pestaña",
+    "backForward": "Atrás / adelante en el navegador",
+    "segStart": "Página de inicio del segmento",
+    "pwParam": "Contraseña (no se grabó; se introduce al ejecutar)"
+  },
+  "content": {
+    "pickHint": "🎯 Haz clic en el elemento que quieres seleccionar (Esc para cancelar)",
+    "pwMasked": "Contraseña no grabada: se pedirá \"password\" al ejecutar",
+    "notFound": "No se encontró el elemento: {target}",
+    "notSelect": "El destino de select debe ser un <select>",
+    "noOption": "La lista desplegable no tiene la opción \"{value}\"; disponibles: {options}",
+    "badScroll": "Valor de desplazamiento no válido: \"{value}\"",
+    "notTable": "El destino no es una tabla",
+    "notFileInput": "El destino de upload debe ser un <input type=file>",
+    "unknownAction": "Acción desconocida: {action}",
+    "unknownOp": "Operación desconocida: {op}",
+    "fileMasked": "La ruta completa no está disponible al grabar: se pedirá file al ejecutar"
+  },
+  "cdp": {
+    "noTarget": "No se encontró ningún destino de depuración para esta pestaña",
+    "attachFailed": "No se puede conectar a la pestaña (CDP): {err}",
+    "inputTimeout": "La página no respondió a los eventos de entrada (puede que la pestaña esté en segundo plano o suspendida)",
+    "detached": "Se cerró la conexión del depurador",
+    "badKey": "Tecla no admitida: \"{key}\"",
+    "scriptError": "Error en el script de la página: ",
+    "noFileInput": "No se encontró el campo de archivo"
+  },
+  "common": {
+    "unknownError": "Error desconocido",
+    "listSep": "; ",
+    "enumSep": ", ",
+    "segment": "segmento",
+    "flow": "flujo",
+    "colon": ": ",
+    "minutes": "{n} min",
+    "seconds": "{n} s",
+    "segmentCap": "Segmento",
+    "workflowCap": "Flujo de trabajo",
+    "flowCap": "Flujo",
+    "copied": "Copiado",
+    "comma": ", ",
+    "cancel": "Cancelar",
+    "ok": "Aceptar",
+    "delete": "Eliminar"
+  },
+  "net": {
+    "listenStopped": "Se detuvo la escucha",
+    "notListening": "Todavía no se está escuchando; ejecuta listen primero",
+    "packetTimeout": "Se agotó el tiempo de espera del paquete ({ms} ms)",
+    "listenCdp": "Escuchando la red (CDP): {target}",
+    "all": "todo",
+    "listenHook": "Escuchando la red (hook en la página, sin conectarse a ella): {target}",
+    "gotPacket": "Paquete recibido: {label}",
+    "gotPackets": "Paquetes recibidos: {n}",
+    "lastPacket": "; último: {label}",
+    "packetCount": ": se necesitaban {want}, se recibieron {got}",
+    "wsSend": "enviado",
+    "wsRecv": "recibido",
+    "sseMsg": "Mensaje SSE"
+  },
+  "bridge": {
+    "localOnly": "Por seguridad, el puente solo puede conectarse a una dirección local",
+    "connectFailed": "Error de conexión (¿está en marcha el servidor del puente?)",
+    "closed": "Se cerró la conexión con el puente",
+    "badToken": "Token incorrecto",
+    "notConnected": "El puente local no está conectado (Configuración → Puente local)",
+    "reqTimeout": "Se agotó el tiempo de espera de la solicitud {method} al puente",
+    "serviceFailed": "El servicio local no se inició",
+    "portBusyBridge": "El puerto {port} está ocupado por otro servicio local de BrowserBot (v{version}, proceso {pid}). Su token es distinto del de este equipo, así que la extensión no puede conectarse. Ejecuta {kill} en una terminal para detenerlo y luego pulsa \"Comprobar\" (o espera un momento) para conectar.",
+    "portBusyPath": "Programa: {path}",
+    "portBusyOther": "El puerto {port} está ocupado por otro programa: en la configuración avanzada del puente local, cambia la dirección a otro puerto (por ejemplo ws://127.0.0.1:17320/ext) y guarda."
+  },
+  "util": {
+    "dataUrl": "[{head}… {n} bytes]",
+    "array": "[array, {n} elementos] {sample}"
+  },
+  "expr": {
+    "unclosedString": "Cadena sin cerrar",
+    "badChar": "Carácter no reconocido: \"{c}\"",
+    "badMember": "Nombre de miembro no válido",
+    "incomplete": "Expresión incompleta",
+    "badKey": "Clave de objeto no válida",
+    "unexpected": "\"{tok}\" inesperado",
+    "extra": "\"{tok}\" sobrante al final",
+    "forbiddenProp": "No se permite acceder a la propiedad {prop}",
+    "unknownFn": "Función desconocida: {fn}()",
+    "methodNotAllowed": "No se permite llamar al método .{name}()",
+    "methodTarget": ".{name}() solo funciona con cadenas, números y arrays",
+    "notMethod": ".{name} no es un método",
+    "badCall": "Llamada no admitida",
+    "cannotEval": "No se puede evaluar",
+    "expected": "Se esperaba \"{want}\", pero se encontró {got}",
+    "end": "el final de la entrada"
+  },
+  "loc": {
+    "badCond": "No se puede analizar la condición \"{cond}\"",
+    "empty": "El localizador está vacío",
+    "relFirst": "{dir} debe ir después de otro localizador, p. ej., text=Usuario >> next",
+    "crossFrame": "No se puede encadenar dentro de un iframe de otro origen; en su lugar, indica un fragmento de la URL de ese iframe en opts.frame del paso"
+  },
+  "run": {
+    "stopped": "Detenido",
+    "runTimeoutStopped": "El flujo completo superó {time} de ejecución; se detuvo",
+    "runTimeout": "El flujo superó {time} de ejecución (tiempo máximo de ejecución del flujo)",
+    "breakpoint": "Punto de interrupción: paso {n}",
+    "stepAborted": "Este paso se interrumpió al agotarse el tiempo",
+    "flowHasErrors": "El flujo \"{name}\" tiene errores: ",
+    "stepError": "Paso {n}: {msg}",
+    "breakOutside": "break/continue no está dentro de un bucle",
+    "whileMax": "while alcanzó el máximo de {max} iteraciones; se salió del bucle",
+    "stepTimeout": "Se superó el tiempo máximo por paso de {time}; se interrumpió (ajústalo en opts.stepTimeout del paso o en Configuración)",
+    "retry": "El paso {n} falló, reintento {attempt}/{retry}: {err}",
+    "stepFailed": "Paso {n} {cmd} {status}: {err}",
+    "failedSkipped": "falló (omitido)",
+    "failed": "falló",
+    "notImplemented": "Comando no implementado: {cmd}",
+    "cdpNeededFailed": "No se pudo conectar CDP, así que este paso no puede ejecutarse",
+    "cdpNeededDom": "Este paso necesita CDP (escucha de red / subida de archivos / arrastre / script de inicialización, etc.), pero el motor es \"Eventos DOM\". Cambia a \"Inteligente\" o \"Entrada real (CDP)\".",
+    "nativeNotEnabled": "La entrada del sistema ocupa el ratón y el teclado reales, así que solo funciona si eliges «Entrada del sistema» como motor en Ajustes",
+    "nativeBusy": "Otro flujo está usando la entrada del sistema: el ratón y el teclado reales solo pueden servir a un flujo a la vez",
+    "nativeBusyBy": "La entrada del sistema la está usando un flujo de {name}: el ratón y el teclado reales solo pueden servir a un flujo a la vez",
+    "nativeStart": "Entrada del sistema: no toques el ratón ni el teclado durante la ejecución; mover el ratón detiene el flujo",
+    "nativeNoPointer": "La página no recibe eventos reales del ratón, así que no se hizo clic: puede que otra ventana cubra el navegador",
+    "native_unsupported": "La entrada del sistema aún no está disponible en este sistema (solo macOS, Windows y Linux con X11)",
+    "native_denied": "El sistema no ha autorizado el envío de eventos de ratón y teclado: activa el permiso de Accesibilidad como se indica en Ajustes",
+    "native_not_front": "Detenido porque la ventana del navegador no está en primer plano: la entrada del sistema nunca maneja otros programas",
+    "native_user_moved": "Entrada del sistema detenida porque moviste el ratón",
+    "nativeNoBridge": "La entrada del sistema necesita el servicio local: activa «Puente local» en Ajustes",
+    "nativeOldService": "El servicio local es demasiado antiguo para la entrada del sistema: actualízalo en Ajustes",
+    "nativeNoFocus": "No se escribió nada porque la página no tiene el foco del teclado: haz clic primero en la página",
+    "nativeIme": "El método de entrada capturó las pulsaciones, así que se cancelaron y el texto se pegó (un método de entrada en inglés lo evita)",
+    "cdpTemp": "Este paso necesita CDP, así que se conectó temporalmente a la página (si Chrome no se inició con el parámetro silencioso, aparece una barra de aviso de depuración en la parte superior)",
+    "cdpFailed": "Error al conectar CDP: {err}",
+    "cdpFallbackDom": "Error al conectar CDP; esta ejecución usará el motor DOM en su lugar: {err}",
+    "infobarDetected": "El navegador mostró la barra de depuración. Reinícialo en modo silencioso para quitarla: consulta el aviso del panel o «Reiniciar en modo silencioso» en Ajustes.",
+    "noIframe": "No se encontró el iframe: {frame}",
+    "pageTimeout30": "La página no respondió durante 30 segundos (puede que esté bloqueada o aún cargando)",
+    "pageNoResponseNav": "La página no respondió (puede que esté navegando)",
+    "cannotInject": "No se pueden ejecutar scripts en esta página (no se admiten páginas restringidas como chrome:// o Chrome Web Store): {err}",
+    "noTarget": "Falta el localizador (target)",
+    "usedAlt": "El localizador principal no coincidió; se usó el localizador alternativo: {loc}",
+    "healFailed": "Falló la autorreparación con IA: {err}",
+    "whyDisabled": "el elemento está deshabilitado",
+    "whyHidden": "el elemento existe pero no es visible",
+    "whyNotFound": "no encontrado",
+    "waitElTimeout": "Se agotó el tiempo de espera del elemento tras {ms} ms ({why}): {target}",
+    "healed": "Autorreparación con IA: {from} → {to} ({reason})",
+    "noIframeTop": "No se encontró el iframe en la página de nivel superior: {frame}",
+    "tabClosed": "Se cerró la pestaña",
+    "pageLoadSlow": "La página tardó más de {ms} ms en cargar; se continúa",
+    "noNavAfterClick": "No hubo navegación después del clic",
+    "tabNotFound": "No se encontró la pestaña: {key}",
+    "noPrevTab": "No hay ninguna pestaña a la que volver",
+    "waitUrlTimeout": "Se agotó el tiempo de espera para que la URL coincida con {pattern} (actual: {url})",
+    "elGone": "El elemento desapareció antes del clic",
+    "obscured": "El elemento está tapado por {by}; se usará un clic DOM en su lugar",
+    "domTypeFailed": "La entrada DOM no surtió efecto (el valor del campo es \"{value}\"); se cambia a entrada real de teclado",
+    "selected": "Seleccionado: \"{option}\"",
+    "checkNoChange": "El estado no cambió después de {action}",
+    "checkAction": "marcar",
+    "uncheckAction": "desmarcar",
+    "filesSelected": "{n} archivo(s) seleccionado(s)",
+    "waitStateTimeout": "Se agotó el tiempo de espera para que el elemento \"{target}\" pase al estado {state}",
+    "assertText": "Aserción fallida: el texto del elemento \"{text}\" no contiene \"{want}\"",
+    "assertExpr": "Aserción fallida: {expr}",
+    "scraped": "Se extrajeron {n} filas; {name} tiene ahora {total}",
+    "emptyFields": "Los campos extraídos {fields} están vacíos en la mayoría de las filas; revisa sus localizadores",
+    "setNeedsName": "set necesita un nombre de variable (target)",
+    "cspFallback": "La política de seguridad de la página bloquea los scripts; se ejecuta mediante CDP en su lugar",
+    "varEmpty": "La variable {name} está vacía",
+    "callTooDeep": "call tiene demasiados niveles de anidamiento",
+    "flowNotFound": "No se encontró el flujo: {name}",
+    "callStart": "▶ Llamando al {kind} \"{name}\"",
+    "callOutput": "◀ Salida del {kind} \"{name}\": {value}",
+    "callFailed": "El {kind} \"{name}\" falló: {err}",
+    "openSegStart": "Abriendo la página de inicio del segmento {url}",
+    "notSegStart": "La página actual no es la página de inicio del segmento ({url}); se continúa",
+    "aiNotConfigured": "La IA no está configurada; configura primero un servicio de modelos en Configuración",
+    "aiExtracted": "La IA extrajo {name} = {value}",
+    "requestFailed": "Error en la solicitud: ",
+    "noResult": "la página no devolvió ningún resultado",
+    "notJson": "La respuesta no es JSON (HTTP {status})",
+    "requestDone": "{method} {url} → {status}, {name}.body = {body}",
+    "saveVarNeedsName": "saveVar necesita un nombre (target)",
+    "savedVar": "Guardado {name} = {value}",
+    "loadVarNeedsName": "loadVar necesita un nombre (target)",
+    "loadedVar": "Cargado {key} → {name} = {value}",
+    "appendNeedsName": "appendData necesita un nombre de conjunto de datos (target)",
+    "appended": "Conjunto de datos \"{name}\": {n} fila(s) añadida(s), {total} en total",
+    "notified": "Notificación: {title} {body}",
+    "cookies": "{n} cookie(s) leída(s) → {name}",
+    "downloadFailed": "Error en la descarga: {err}",
+    "downloadTimeout": "Se agotó el tiempo de la descarga ({ms} ms)",
+    "downloadAmbiguous": "No se sabe qué flujo descargó «{file}» (varios flujos descargan del mismo sitio): se detiene aquí para no tomar el archivo equivocado. Haz que descarguen uno tras otro",
+    "noHref": "El elemento no tiene href / src para descargar",
+    "downloaded": "Descargado: {file}",
+    "noNewDownload": "No hubo ninguna descarga nueva en {ms} ms",
+    "downloadDone": "Descarga finalizada: {file}",
+    "waitUserDefault": "Completa la tarea en la página y luego haz clic en \"Continuar\"",
+    "waitUser": "⏸ Esperándote: {msg}{max}",
+    "waitUserMax": " (hasta {time})",
+    "waitUserTimeout": "La espera de tu intervención superó {time}; se agotó el tiempo",
+    "initJsDone": "Script de inicialización registrado (se aplica a las páginas siguientes de esta ejecución)",
+    "aiClickRetryShot": "No se encontró \"{desc}\" en la instantánea de texto; se vuelve a intentar con una captura de pantalla",
+    "aiClickNotFound": "La IA no pudo encontrar \"{desc}\"{reason}",
+    "aiLocated": "La IA localizó \"{desc}\" → {loc}",
+    "agentCannot": "El agente de IA no puede ejecutar {cmd}",
+    "exportedN": "Se exportaron {n} filas a {file}",
+    "exported": "Exportado a {file}",
+    "varMissing": "La variable \"{name}\" no tiene valor: rellénala en \"Parámetros de ejecución\" antes de ejecutar o defínela como variable del flujo; al ejecutar por API / MCP, pásala en vars",
+    "bgHint": "Esta pestaña se ejecutó en segundo plano. Algunas páginas no cargan contenido así: activa «Traer la pestaña al frente al ejecutar» en Ajustes e inténtalo de nuevo."
+  },
+  "dsl": {
+    "notObject": "Un flujo debe ser un objeto JSON",
+    "stepsNotArray": "steps debe ser un array",
+    "untitled": "Flujo sin título",
+    "unknownCmd": "Comando desconocido: \"{cmd}\"",
+    "missingTarget": "Falta target en {cmd}",
+    "midOutsideIf": "{cmd} debe estar dentro de un bloque if",
+    "extraEnd": "end inesperado",
+    "loopOnly": "{cmd} debe estar dentro de un bucle",
+    "missingEnd": "Falta el end de {cmd}"
+  },
+  "ai": {
+    "usageIn": "entrada {n}",
+    "usageCache": "aciertos de caché {n}{write}",
+    "usageWrite": " / escritos {n}",
+    "usageOut": "salida {n}",
+    "notConfigured": "La IA no está configurada: introduce la URL del servicio de modelos, el nombre del modelo y la clave de API en Configuración",
+    "timeout": "{api} no respondió en {s} s; se agotó el tiempo de espera",
+    "httpError": "Error de {api} {status}: {msg}",
+    "refused": "El modelo rechazó la solicitud",
+    "reasonSuffix": ": {reason}",
+    "truncated": "La salida del modelo se truncó (max_tokens es demasiado pequeño)",
+    "callFailed": "Error al llamar al modelo: ",
+    "refusedColon": "El modelo rechazó la solicitud: ",
+    "incomplete": "La salida del modelo está incompleta: ",
+    "model": "Modelo",
+    "badJson": "El modelo no devolvió un JSON válido: ",
+    "segName": "Segmento {n}",
+    "shotReasonFail": "la búsqueda por texto anterior falló o el modelo pidió una captura de pantalla",
+    "shotReasonFew": "la página tiene muy pocos elementos interactivos",
+    "withShot": "🤖 Adjuntando una captura de pantalla ({reason})",
+    "noVision": "🤖 Este modelo no admite imágenes; a partir de ahora solo se usarán instantáneas de texto",
+    "round": "🤖 Ronda {n}: {thought} ({usage})",
+    "result": "🤖 Resultado: {result}",
+    "total": "🤖 Total del agente: {usage}",
+    "actionFailed": "🤖 Acción fallida: {action}: {err}",
+    "maxSteps": "🤖 Se alcanzó el límite de {max} pasos; el agente se detuvo ({usage})"
+  },
+  "ex": {
+    "amazonSearch": {
+      "name": "Demo: extracción de resultados de búsqueda de Amazon",
+      "desc": "Busca en Amazon por palabra clave, extrae el ASIN, el título, el precio, la valoración, el número de reseñas y el enlace de varias páginas, y exporta un CSV. Antes de ejecutarlo se te pedirá que ajustes la palabra clave y el número de páginas.",
+      "pPages": "Número de páginas que extraer",
+      "cOpen": "Abrir la página de resultados de búsqueda",
+      "cLoop": "Extraer página por página",
+      "cWait": "Esperar los resultados (si aparece un CAPTCHA, resuélvelo en la página)",
+      "cScrape": "Extraer los productos de esta página",
+      "cNext": "Página siguiente",
+      "log": "Se extrajeron ${len(items)} productos en total",
+      "cExport": "Exportar CSV (a la carpeta Descargas)"
+    },
+    "common": {
+      "keyword": "Palabra clave de búsqueda",
+      "scrolls": "Cuántas veces desplazarse hacia abajo para cargar más"
+    },
+    "amazonDetail": {
+      "name": "Demo: detalles de producto e historial de precios de Amazon",
+      "desc": "Abre un producto por su ASIN, extrae el título, el precio, la valoración, el número de reseñas y la disponibilidad, y los añade al conjunto de datos \"Historial de precios de Amazon\"; combínalo con ejecuciones programadas para vigilar los precios. Antes de ejecutarlo se te pedirá que ajustes el ASIN.",
+      "pAsin": "ASIN del producto (el código de 10 caracteres que va después de /dp/ en el enlace del producto)",
+      "cOpen": "Abrir la página del producto",
+      "dataset": "Historial de precios de Amazon",
+      "cAppend": "Añadir un registro (consúltalo y expórtalo en la pestaña Registro / Datos)",
+      "log": "${title} · ${price} · ${rating} · ${reviews} reseñas"
+    },
+    "tiktokFollowers": {
+      "name": "Demo: monitor de seguidores de TikTok",
+      "desc": "Lee los recuentos de seguidores, seguidos y Me gusta de una cuenta de TikTok y los registra en el conjunto de datos \"Seguidores de TikTok\"; envía una notificación del sistema cuando cambia el número de seguidores. Activa \"Ejecución programada\" para vigilarla periódicamente. Antes de ejecutarlo se te pedirá que ajustes el ID de la cuenta.",
+      "pAccount": "ID de la cuenta (la parte que va después de @ en el enlace del perfil)",
+      "cOpen": "Abrir la página del perfil",
+      "cLast": "Número de seguidores registrado la última vez",
+      "dataset": "Seguidores de TikTok",
+      "notifyTitle": "Cambio en los seguidores de TikTok",
+      "notifyBody": "@${account}: ${last} → ${followers}",
+      "cSave": "Guardar este resultado para la próxima comparación",
+      "log": "@${account}: ${followersText} seguidores (la última vez: ${last ?? \"sin registro\"})"
+    },
+    "tiktokSearch": {
+      "name": "Demo: búsqueda de vídeos de TikTok por palabra clave",
+      "desc": "Busca vídeos de TikTok por palabra clave y extrae los enlaces, los autores y los ID de los vídeos. TikTok no muestra resultados de búsqueda si no has iniciado sesión, así que el flujo se pausa y te pide que inicies sesión en la página. Antes de ejecutarlo se te pedirá que ajustes la palabra clave.",
+      "cOpen": "Abrir los resultados de búsqueda de vídeos",
+      "waitLogin": "TikTok no muestra resultados de búsqueda sin iniciar sesión: inicia sesión en TikTok en esta página y, cuando veas resultados, haz clic en \"Continuar\"",
+      "cScroll": "Desplazarse para cargar más",
+      "cUnique": "Quitar duplicados",
+      "log": "Palabra clave \"${keyword}\": se encontraron ${len(videos)} vídeos"
+    },
+    "githubStars": {
+      "name": "Demo: monitor de estrellas de un repositorio de GitHub",
+      "desc": "Obtiene el número exacto de estrellas desde la API pública de GitHub (no le afectan los rediseños de la página) y lo registra en el conjunto de datos \"Estrellas de GitHub\". Antes de ejecutarlo se te pedirá que ajustes el repositorio.",
+      "pRepo": "Repositorio (propietario/nombre)",
+      "cApi": "API pública, número exacto",
+      "cFallback": "Si la API no está disponible, recurrir al texto \"12.6k stars\" de la página",
+      "dataset": "Estrellas de GitHub",
+      "log": "${repo}: ${stars} estrellas"
+    },
+    "listen": {
+      "name": "Demo: escuchar paquetes de la API (desplazamiento infinito)",
+      "desc": "Empieza a escuchar, provoca las solicitudes y obtén directamente el JSON de la API. En el modo Inteligente, fetch / XHR se capturan mediante un hook en la página, así que no se conecta a la página ni aparece la barra de aviso de depuración. Antes de ejecutarlo puedes ajustar el número de desplazamientos.",
+      "cListen": "Empezar a escuchar la API",
+      "cOpen": "Al cargarse, la página solicita la página 1 de la API",
+      "cWait": "Esperar el paquete; el body se analiza como JSON automáticamente",
+      "cScroll": "Desplazarse hasta el final para provocar la página siguiente",
+      "log": "Se obtuvieron ${len(quotes)} citas de la API; autor de la primera: ${quotes[0].author.name}"
+    },
+    "ai": {
+      "name": "Demo: agente de IA en tiempo de ejecución",
+      "desc": "Configura primero un modelo en Configuración. La IA observa la página y completa la instrucción por sí sola; los pasos ejecutados se pueden guardar como flujo.",
+      "pTask": "Qué debe hacer la IA",
+      "task": "Encuentra la noticia mejor posicionada y devuelve su título y sus puntos",
+      "log": "Resultado de la IA: ${$ai}"
+    }
+  },
+  "panel": {
+    "bgRestarted": "El proceso en segundo plano se reinició; inténtalo de nuevo",
+    "groupWorkflows": "Flujos de trabajo",
+    "groupSegments": "Segmentos",
+    "groupFlows": "Flujos",
+    "newFlowName": "Nuevo flujo",
+    "unsaved": "Sin guardar",
+    "saved": "Guardado",
+    "saveFailedShort": "Error al guardar",
+    "saveFailed": "Error al guardar: ",
+    "schedDaily": " (a diario a las {at})",
+    "schedEvery": " (cada {n} min)",
+    "csvPrompt": "Importar {n} filas y guardarlas en la variable:",
+    "csvImported": "Se importaron {n} filas a la variable {name}; usa forEach para procesarlas fila por fila",
+    "csvFailed": "Error al analizar el CSV: ",
+    "stepErr": "Paso {n}: {msg}",
+    "stepCount": "{n} pasos",
+    "needTarget": "Rellena primero un localizador",
+    "matchCount": "{n} coincidencia(s), {visible} visible(s): {first}",
+    "noMatch": "No hay ningún elemento coincidente en la página",
+    "flowErrors": "El flujo tiene errores: paso {n} {msg}",
+    "noFlowOpen": "No hay ningún flujo abierto: elige uno arriba o crea uno nuevo.",
+    "resume": "Continuar",
+    "pause": "Pausar",
+    "stopRec": "Detener grabación",
+    "recTitle": "Iniciar grabación",
+    "recChoose": "El flujo actual «{name}» ya tiene {n} pasos. ¿Dónde quieres poner los pasos grabados?",
+    "recNew": "Nuevo flujo",
+    "recAppend": "Añadir al flujo actual",
+    "recFlowName": "Grabación {time}",
+    "recEndedN": "Grabación finalizada: {n} pasos grabados",
+    "rec": "Grabar",
+    "recordingHint": "Grabando: trabaja en la página web y los pasos se añadirán automáticamente",
+    "ready": "Listo",
+    "pickingHint": "Seleccionando: haz clic en el elemento de destino en la página web (Esc para cancelar)",
+    "runningSeg": "En ejecución · segmento \"{name}\"",
+    "runningName": "En ejecución: {name}",
+    "waitUser": "Esperándote: {msg} (haz clic en ⏸ para continuar cuando termines)",
+    "needUser": "Se necesita tu intervención: ",
+    "paused": "En pausa{at}; avanza paso a paso o continúa",
+    "pausedAt": " (antes del paso {n})",
+    "doneIn": "Completado en {sec} s",
+    "runDone": "Ejecución finalizada ({sec} s)",
+    "errorPrefix": "Error: ",
+    "sumOk": "✓ Correcto",
+    "sumStopped": "■ Detenido",
+    "sumFailed": "✗ Fallido",
+    "recording": "Grabando",
+    "locFilled": "Localizador rellenado: ",
+    "clickAdded": "Se añadió un paso click; localizador copiado: ",
+    "nothingToExport": "No hay datos para exportar",
+    "appliedWithIssues": "Aplicado, pero con {n} problema(s): {msg}",
+    "applied": "Aplicado",
+    "jsonError": "JSON no válido: ",
+    "copySuffix": " (copia)",
+    "examplesRestored": "Se restauraron {n} demo(s): {names}",
+    "examplesAllThere": "Todos los flujos de demostración están presentes; no hay nada que restaurar",
+    "deleteConfirm": "¿Eliminar el flujo \"{name}\"?",
+    "imported": "Se importaron {n} flujo(s)",
+    "importFailed": "Error al importar: ",
+    "runningPrefix": "En ejecución: ",
+    "initFailed": "Error de inicialización: ",
+    "needGoal": "Rellena primero el objetivo",
+    "segGenerating": "La IA está generando pasos a partir del contrato del segmento…",
+    "segReplaceConfirm": "La IA generó {n} pasos. ¿Reemplazar los {old} pasos actuales de este segmento?",
+    "compileConfirm": "La IA realizará de verdad la tarea en la pestaña de destino según el contrato y después reemplazará este segmento por los pasos concretos grabados. ¿Continuar?",
+    "cmdCopied": "Comando de inicio copiado",
+    "copyFailed": "No se pudo copiar; selecciona el comando manualmente",
+    "noDataset": "Aún no hay conjuntos de datos",
+    "clearDatasetConfirm": "¿Vaciar el conjunto de datos \"{name}\"?",
+    "runTitle": "Ejecutar \"{name}\"",
+    "emptySteps": "Aún no hay pasos.<br>Haz clic en <b>Grabar</b> y trabaja en la página web, o describe la tarea en una frase en la pestaña <b>AI</b>,<br>o haz clic en <b>Añadir paso</b>.",
+    "noData": "No hay datos",
+    "first300": "Se muestran las primeras 300 de {n} filas",
+    "targetActive": "Destino: la pestaña activa",
+    "none": "(ninguno)",
+    "segGenerated": "Se generaron {n} pasos",
+    "compiled": "Compilado en {n} pasos concretos",
+    "compiledMissing": "; nota: no se asignan las variables de salida {names}, añade pasos extract / scrape"
+  },
+  "chat": {
+    "aiFlowPrefix": "IA: ",
+    "generating": "Analizando la página y generando el flujo…",
+    "vars": "Variables: ",
+    "usage": "Uso: ",
+    "checkError": "Error en la autocomprobación: ",
+    "checkOk": "✓ Extracción de prueba: {n} filas en la página actual; todos los campos tienen valor",
+    "checkEmpty": "Autocomprobación: los campos {fields} no devolvieron ningún valor",
+    "checkFixed": "; se corrigieron {fields} con la página real",
+    "checkStill": "; siguen vacíos: {fields}, revísalos manualmente",
+    "load": "Cargar en el editor",
+    "append": "Añadir al flujo actual",
+    "saveNew": "Guardar como flujo nuevo",
+    "loadRun": "Cargar y ejecutar",
+    "agentStarted": "Agente iniciado, observando la página…",
+    "agentDone": "✅ Hecho",
+    "agentRecorded": "Se ejecutaron {n} acciones (convertidas a localizadores estables). Guárdalas como flujo para repetirlas más tarde sin IA:",
+    "saveAsNew": "Guardar como un flujo nuevo",
+    "planning": "Desglosando la tarea…",
+    "planSegments": "Segmentos ({n}): cada uno se guarda por separado y se puede ejecutar y reutilizar de forma independiente",
+    "planStepsReady": "({n} pasos generados)",
+    "planStepsPending": "(se generarán en la página correspondiente)",
+    "planWorkflow": "Flujo de trabajo:",
+    "planCreate": "Crear el flujo de trabajo y los segmentos",
+    "planCreated": "Se crearon el flujo de trabajo \"{name}\" y {n} segmentos",
+    "planPendingSegs": "; {n} segmentos aún deben compilarse (abre el segmento → Explorar y compilar con IA)",
+    "saveAsSegment": "Guardar como segmento",
+    "saveAsSegmentTitle": "Guárdalo como un segmento que los flujos de trabajo pueden llamar; las variables que escribe pasan a ser sus salidas",
+    "savedSegment": "Guardado como segmento \"{name}\"; salidas: {outputs}"
+  },
+  "bridgeUi": {
+    "waiting": "No conectado: esperando al servicio local",
+    "disabled": "Desactivado",
+    "connecting": "Conectando…",
+    "error": "Error: ",
+    "connectedTo": "Conectado al servicio local ✓ (v{version})",
+    "notInstalled": "Servicio local no instalado: instálalo una vez como se indica abajo",
+    "forbidden": "El servicio local se instaló para otro ID de extensión (¿cambió la carpeta de la extensión?): vuelve a instalarlo como se indica abajo",
+    "starting": "Iniciando el servicio local…",
+    "replaced": "Otro Chrome (u otro perfil) está usando el servicio local. Este se queda desconectado para que no se expulsen mutuamente, y se conecta solo cuando el otro se desconecte. Para usar este en su lugar, haz clic en «Comprobar».",
+    "serviceError": "Error del servicio local: {err}"
+  },
+  "settingsUi": {
+    "testing": "Probando…",
+    "testOk": "✓ Conectado ({api} · {model})",
+    "cacheTesting": "Comprobando (se envía la misma solicitud dos veces)…",
+    "cacheHit": "✓ La caché funciona ({api}): la segunda solicitud tuvo {input} tokens de entrada y {hit} aciertos de caché",
+    "cacheMiss": "✗ Sin aciertos de caché ({api}): {reason}; la primera solicitud escribió {write} y la segunda acertó 0",
+    "cacheMaybeUnsupported": "puede que el modelo / la pasarela no admita la caché de prompts o que la caché aún no esté activa",
+    "cacheDisabled": "la caché de prompts está desactivada"
+  },
+  "chart": {
+    "if": "Si ",
+    "else": "Si no",
+    "elseIf": "Si no, si ",
+    "forEach": "↻ Para cada elemento de {list} ({item})",
+    "repeat": "↻ Repetir {n} veces",
+    "while": "↻ Repetir mientras {cond}",
+    "yes": "Sí",
+    "segPrefix": "Segmento ",
+    "mermaidCopied": "Código del diagrama de flujo Mermaid copiado",
+    "branch": "Condición",
+    "noOp": "(sin acción)",
+    "callTitle": "{kind} \"{name}\"",
+    "open": "Abrir",
+    "notFound": "(no encontrado)",
+    "inputs": "Entradas: ",
+    "outputs": "Salidas: ",
+    "storeIn": "guardado en ",
+    "start": "Inicio",
+    "end": "Fin",
+    "noSteps": "(aún no hay pasos)",
+    "expand": "Expandir los pasos del segmento",
+    "copyMermaid": "Copiar Mermaid",
+    "organize": "Encadenar / organizar"
+  },
+  "step": {
+    "dragHint": "Arrastra para reordenar; haz doble clic para activar o desactivar un punto de interrupción",
+    "pick": "Seleccionar un elemento de la página",
+    "find": "Resaltar las coincidencias en la página",
+    "more": "Más opciones",
+    "healedWith": "Se usó un localizador alternativo / de IA: ",
+    "adopt": "Adoptar",
+    "comment": "Comentario",
+    "commentPh": "Qué hace este paso",
+    "opts": "Opciones opts (JSON)",
+    "optsAvail": "Disponibles: ",
+    "optsCommon": "Comunes: timeout (espera del elemento) / stepTimeout (tiempo máximo de este paso) / optional / retry / index / frame / engine",
+    "alts": "Localizadores alternativos (uno por línea; se prueban en orden si falla el principal)",
+    "disable": "Desactivar",
+    "bp": "Punto de interrupción",
+    "runOne": "Ejecutar este paso",
+    "runFrom": "Ejecutar desde aquí",
+    "up": "Subir",
+    "down": "Bajar",
+    "insert": "Insertar debajo",
+    "dup": "Duplicar",
+    "del": "Eliminar"
+  },
+  "contract": {
+    "in": "entrada",
+    "out": "salida",
+    "title": "Tipo y contrato",
+    "kind": "Tipo",
+    "kindFlow": "Flujo normal",
+    "kindSegment": "Segmento (se ejecuta por sí solo o lo llaman los flujos de trabajo)",
+    "kindWorkflow": "Flujo de trabajo (encadena varios segmentos)",
+    "goal": "Objetivo (se usa cuando la IA genera / compila el segmento)",
+    "goalPh": "p. ej.: extraer el título, el precio y el enlace de todos los productos de la página de listado",
+    "startUrl": "Página de inicio (opcional; se abre automáticamente si la página actual no coincide)",
+    "params": "Parámetros de entrada (uno por línea: nombre = valor predeterminado # descripción)",
+    "paramsPh": "keyword = auriculares # palabra clave de búsqueda",
+    "outputs": "Variables de salida (una por línea: nombre # descripción)",
+    "outputsPh": "items # array de productos",
+    "genTitle": "Generar pasos concretos a partir de la estructura de la página actual y del contrato del segmento",
+    "gen": "Generar pasos con IA (página actual)",
+    "compileTitle": "La IA ejecuta el contrato una vez en la página actual, graba y parametriza las acciones y reemplaza los pasos del segmento",
+    "compile": "Explorar y compilar con IA",
+    "hint": "Un segmento que declara entradas / salidas se ejecuta en su propio ámbito: los flujos de trabajo lo llaman con <code>call</code>, pasan los argumentos en <code>opts.args</code> y reciben la salida en <code>value</code>."
+  },
+  "ckpt": {
+    "loop": ", iteración {n} del bucle",
+    "stopped": "La última ejecución se detuvo en el paso {n}{loop} ({when})",
+    "interrupted": "La última ejecución se interrumpió en el paso {n}{loop} ({when})",
+    "resume": "Reanudar desde el punto de control",
+    "clear": "Borrar"
+  },
+  "settings": {
+    "langAuto": "Automático (según el navegador)",
+    "general": "General",
+    "lang": "Idioma · Language",
+    "exec": "Ejecución",
+    "engine": "Motor predeterminado",
+    "engineAuto": "Inteligente: principalmente eventos DOM; solo se conecta cuando es necesario (sin barra de aviso por defecto, recomendado)",
+    "engineCdp": "Entrada real CDP (integrada en la extensión; úsala con el parámetro de inicio silencioso)",
+    "engineRemote": "CDP remoto (sin barra de aviso; requiere el puente y un puerto de depuración)",
+    "engineDom": "Eventos DOM (sin barra de aviso, isTrusted=false)",
+    "engineNative": "Entrada del sistema (ratón y teclado reales, isTrusted=true, sin aviso; ocupa el ratón durante la ejecución y necesita el puente local)",
+    "nativeNeedBridge": "La entrada del sistema la envía el servicio local: activa «Puente local» más abajo.",
+    "nativeNeedUpdate": "El servicio local es demasiado antiguo para la entrada del sistema: actualízalo más abajo.",
+    "nativeUnsupported": "La entrada del sistema aún no está disponible en este sistema (solo macOS, Windows y Linux con X11).",
+    "nativeNeedTrust": "Aún sin autorización: pulsa el botón y activa el interruptor en Privacidad y seguridad → Accesibilidad. Esta página lo comprueba automáticamente.",
+    "nativeReady": "Lista para usar. Durante la ejecución ocupa el ratón y el teclado reales; mover el ratón detiene el flujo.",
+    "nativeTrustBtn": "Abrir ajustes de Accesibilidad",
+    "human": "Entrada similar a la humana (trayectorias del ratón con temblor, puntos de clic aleatorios, escritura carácter a carácter, pausas variables entre acciones)",
+    "humanPace": "Ritmo de la entrada similar a la humana",
+    "paceFast": "Rápido",
+    "paceNormal": "Normal",
+    "paceSlow": "Lento",
+    "timeout": "Tiempo de espera de elementos (ms)",
+    "pageLoadTimeout": "Tiempo de espera de carga de página (ms)",
+    "stepTimeout": "Tiempo máximo por paso (ms, 0 = sin límite; se puede cambiar en cada paso con opts.stepTimeout)",
+    "runTimeout": "Tiempo máximo del flujo completo (ms, 0 = sin límite)",
+    "waitUserTimeout": "Tiempo máximo de espera de tu intervención (ms, 0 = sin límite)",
+    "stepDelay": "Retraso adicional entre pasos (ms)",
+    "dialog": "Cuadros de diálogo",
+    "dialogAccept": "Aceptar automáticamente",
+    "dialogDismiss": "Cancelar automáticamente",
+    "dialogIgnore": "No hacer nada",
+    "onError": "En caso de error",
+    "onErrorStop": "Detener la ejecución",
+    "onErrorContinue": "Registrar y continuar",
+    "foreground": "Traer la pestaña al frente al ejecutar (por defecto se ejecuta en segundo plano y no cambia tu pestaña actual)",
+    "keepAttached": "Mantener el depurador conectado tras una ejecución (la barra de aviso parpadea menos)",
+    "aiHeal": "Permitir que la IA repare los localizadores fallidos a partir de la página",
+    "ai": "Modelo de IA",
+    "provider": "Protocolo",
+    "providerAnthropic": "Anthropic Claude (Messages API)",
+    "providerOpenai": "OpenAI / pasarela compatible (pasarela interna / DeepSeek / Qwen / Kimi / Ollama)",
+    "openaiApi": "Estilo de API",
+    "apiResponses": "Responses (/responses, recomendado por OpenAI)",
+    "apiChat": "Chat Completions (/chat/completions, funciona con la mayoría de las pasarelas compatibles)",
+    "baseUrl": "URL del servicio",
+    "apiKey": "Clave de API",
+    "apiKeyPh": "Solo se guarda en este navegador",
+    "model": "Modelo",
+    "effort": "Esfuerzo de razonamiento",
+    "effortLow": "low (rápido)",
+    "temperature": "temperature (déjalo vacío para usar el valor predeterminado; los modelos de razonamiento no lo admiten)",
+    "vision": "Visión (capturas de pantalla)",
+    "visionFallback": "Adjuntar una captura solo si falla el reconocimiento por texto (recomendado)",
+    "visionAlways": "Adjuntar una captura en cada ronda",
+    "visionOff": "Desactivada",
+    "cacheTitle": "Caché de prompts",
+    "cache": "Activar la caché de prompts (el prompt del sistema, que no cambia, va primero; Claude usa cache_control y OpenAI, prompt_cache_key)",
+    "cacheTtl": "Duración de la caché de Claude",
+    "cacheTtl5m": "5 minutos (predeterminado)",
+    "cacheTtl1h": "1 hora (escritura más cara; adecuada para tareas por lotes con intervalos más largos)",
+    "openaiCacheTtl": "Duración de la caché de OpenAI",
+    "default": "Predeterminado",
+    "ttl24h": "24h · prompt_cache_retention (GPT-5.5 y anteriores)",
+    "ttl30m": "30m · prompt_cache_options.ttl (GPT-5.6+)",
+    "ttl12h": "12h · prompt_cache_options.ttl (GPT-5.6+, solo Responses)",
+    "explicitBreakpoint": "Punto de corte de caché explícito prompt_cache_breakpoint (GPT-5.6+)",
+    "stateful": "Encadenamiento de la conversación del agente en el servidor con previous_response_id (store=true; los datos se almacenan en OpenAI)",
+    "chatCacheControl": "Caché explícita compatible: marcar el bloque system con cache_control (Qwen, etc.)",
+    "cacheKeyCompat": "Enviar también prompt_cache_key a las pasarelas compatibles",
+    "aiTest": "Probar conexión",
+    "cacheTest": "Comprobar caché",
+    "bridgeTitle": "Puente local (para scripts de Python y clientes MCP como Claude Code)",
+    "bridgeUrl": "URL",
+    "token": "Token",
+    "tokenPh": "Lo rellena el servicio local",
+    "bridgeStatus": "Estado: ",
+    "save": "Guardar configuración",
+    "bridgeEnable": "Activar (inicia el servicio local automáticamente)",
+    "bridgeAdvanced": "Avanzado: dirección y token (se rellenan automáticamente)"
+  },
+  "hdr": {
+    "flowSel": "Elegir un flujo",
+    "new": "Nuevo flujo",
+    "more": "Más"
+  },
+  "menu": {
+    "import": "Importar (JSON / macro)",
+    "export": "Exportar este flujo",
+    "exportAll": "Exportar todos los flujos",
+    "duplicate": "Duplicar este flujo",
+    "openTab": "Abrir el editor en una pestaña",
+    "devapi": "API para desarrolladores y configuración de MCP",
+    "examples": "Restaurar flujos de demostración",
+    "delete": "Eliminar este flujo",
+    "organize": "Encadenar / organizar flujos…"
+  },
+  "tb": {
+    "runTitle": "Ejecutar (Ctrl/⌘+Enter)",
+    "run": "Ejecutar",
+    "pauseTitle": "Pausar / continuar",
+    "stepTitle": "Avanzar un paso",
+    "stopTitle": "Detener",
+    "recTitle": "Grabar acciones en la página",
+    "pickTitle": "Seleccionar el localizador de un elemento de la página",
+    "engineTitle": "Inteligente (predeterminado): principalmente eventos DOM; no se conecta a la página ni muestra la barra de aviso de depuración. Solo los pasos que requieren CDP (subida de archivos, arrastre, etc.) se conectan temporalmente; si detecta que Chrome se inició con el parámetro silencioso, usa entrada real en todo\nEntrada real (CDP): chrome.debugger integrado en la extensión, los eventos son isTrusted=true; inicia Chrome con el parámetro silencioso para ocultar la barra de aviso de depuración\nCDP remoto: a través del puente local y --remote-debugging-port, sin barra de aviso\nDOM: eventos sintéticos, sin barra de aviso, isTrusted=false Entrada del sistema: eventos reales de ratón y teclado del sistema operativo, sin tomar el control de la página ni mostrar avisos. No muevas el ratón durante la ejecución."
+  },
+  "engine": {
+    "auto": "Inteligente (predeterminado)",
+    "cdp": "Entrada real (CDP)",
+    "remote": "CDP remoto (sin barra de aviso)",
+    "native": "Entrada del sistema",
+    "dom": "Eventos DOM"
+  },
+  "warn": {
+    "copyCmd": "Copiar comando"
+  },
+  "tabs": {
+    "steps": "Pasos",
+    "chart": "Diagrama",
+    "log": "Registro / Datos",
+    "settings": "Configuración"
+  },
+  "tags": {
+    "you": "Tú (panel)",
+    "sched": "Programado: {name}",
+    "busy": "La pestaña {tab} «{title}» la está manejando {owner} (última acción hace {ago}): puedes mirarla (snapshot, lectura), pero no operar en ella. Abre tu propia pestaña con browser_open_tab o busca una libre en browser_tabs; se libera sola tras {idle} min de inactividad",
+    "busyUser": "El usuario tomó el control de la pestaña {tab} «{title}» desde el panel: puedes mirarla (snapshot, lectura), pero no operar en ella. Abre tu propia pestaña con browser_open_tab",
+    "notYours": "Esta pestaña la está manejando {owner}; no puedes liberarla",
+    "notYourRun": "Este flujo lo inició {owner}: solo puedes detener o pausar los flujos que iniciaste tú",
+    "secs": "{n} s",
+    "mins": "{n} min",
+    "shotBusy": "La pestaña {tab} la está manejando {owner} y no está en primer plano: una captura la traería al frente y molestaría. Usa browser_snapshot para ver su contenido",
+    "title": "Varias IA a la vez",
+    "hint": "Cuando una IA opera una pestaña, la pestaña queda etiquetada: las demás IA pueden mirarla, pero no operar en ella, hasta que se libere, pase demasiado tiempo inactiva o se cierre. Las pestañas que abre una IA van en una ventana aparte, agrupadas por IA.",
+    "idle": "Liberar tras inactividad de (minutos)",
+    "none": "Ahora no hay pestañas ocupadas",
+    "release": "Liberar",
+    "idleFor": "inactiva {ago}",
+    "running": "en ejecución",
+    "takeOverConfirm": "Esta pestaña la está manejando {owner} (última acción hace {ago}). Si tomas el control, no podrá operar en ella hasta que la liberes en Configuración → Varias IA a la vez. ¿Tomar el control y ejecutar?",
+    "takeOver": "Tomar el control y ejecutar",
+    "released": "Liberada"
+  },
+  "steps": {
+    "flowNamePh": "Nombre del flujo",
+    "add": "Añadir paso"
+  },
+  "vars": {
+    "title": "Variables del flujo",
+    "ph": "Una por línea: keyword = teléfono\npages = 3",
+    "hint": "Úsalas en los pasos como <code>${variable}</code>; los números, true/false y JSON se detectan automáticamente. Un CSV importado se convierte en un array de objetos que forEach puede procesar fila por fila (basado en datos).",
+    "csv": "Importar CSV como variable"
+  },
+  "sched": {
+    "title": "Ejecución programada",
+    "on": "Activada",
+    "every": "Cada",
+    "daily": "A diario a las",
+    "minutes": "min",
+    "closeTab": "Cerrar la pestaña al terminar",
+    "hint": "Se ejecuta en una pestaña nueva a la hora prevista. Mantén el navegador abierto y la ventana sin minimizar (la entrada real necesita una página visible)."
+  },
+  "code": {
+    "apply": "Aplicar cambios",
+    "format": "Formatear",
+    "copy": "Copiar",
+    "locHelp": "Referencia rápida de la sintaxis de localizadores"
+  },
+  "aiUi": {
+    "notice": "Aún no hay ningún servicio de modelos configurado. ",
+    "gotoSettings": "Abrir Configuración",
+    "intro": "Describe lo que quieres en lenguaje natural. <b>Generar flujo</b>: la IA escribe un flujo reutilizable a partir de la estructura de la página actual y, tras revisarlo, lo cargas en el editor. <b>Ejecutar directamente</b>: la IA actúa mientras observa la página; los pasos ejecutados se pueden guardar como flujo y repetirse más tarde sin IA.",
+    "inputPh": "p. ej.: busca \"auriculares bluetooth\" en esta página, extrae el título, el precio y el enlace de los productos de las 3 primeras páginas y exporta un CSV",
+    "withSnapshot": "Incluir la estructura de la página actual",
+    "modify": "Modificar el flujo actual",
+    "agentTitle": "La IA observa la página y actúa paso a paso",
+    "agent": "Ejecutar directamente",
+    "planTitle": "Requisitos largos: divídelos en segmentos guardados por separado y encadénalos con un flujo de trabajo",
+    "plan": "Desglosar en un flujo de trabajo",
+    "gen": "Generar flujo",
+    "organize": "Organizar flujos guardados",
+    "organizeTitle": "Encadena los flujos guardados en un flujo de trabajo en orden, o deja que la IA los divida, combine y parametrice de nuevo"
+  },
+  "log": {
+    "clear": "Borrar registro",
+    "runData": "Datos de la ejecución",
+    "dataHint": "Tras una ejecución, aquí aparecen las variables generadas por extract / scrape y otros pasos.",
+    "shotAlt": "Última captura de pantalla",
+    "datasets": "Conjuntos de datos persistentes",
+    "dsClear": "Vaciar",
+    "dsHint": "Los registros escritos con appendData (como el historial de monitorización) se conservan aquí entre ejecuciones."
+  },
+  "dev": {
+    "quickHint": "Con el Puente local marcado, la extensión inicia el <b>servicio local</b> (la primera vez hay que instalarlo una vez) y las herramientas de programación se conectan a <code>http://127.0.0.1:17310/mcp</code>, igual en todos los sistemas. Pega el comando de configuración y el prompt de referencia en una herramienta de programación como Claude Code, Cursor o Codex, y podrá controlar este navegador directamente y entender el JSON de los flujos, los comandos y la sintaxis de localizadores. Si el navegador está cerrado, la primera llamada lo abre automáticamente. La configuración de otras herramientas está en la página <b>API para desarrolladores</b>.",
+    "copyPrompt": "Copiar prompt de referencia",
+    "copyMcpCmd": "Copiar comando de configuración de Claude Code",
+    "openPage": "Página de la API para desarrolladores",
+    "previewPrompt": "Vista previa del prompt de referencia",
+    "promptMcp": "Puedes controlar el Chrome que estoy usando en mi equipo a través del servidor MCP \"browserbot\" (la extensión BrowserBot). Todas las acciones se ejecutan en el navegador real, con mis cuentas y sesiones iniciadas, así que haz solo lo que te pida.\n\n## Herramientas\n- browser_tabs: lista las pestañas y obtiene un tabId\n- browser_snapshot: lee la estructura de la página: elementos interactivos (con números ref y localizadores estables loc) más el texto de la página. Llámala antes de actuar\n- browser_run_steps: ejecuta una lista de pasos (array JSON); devuelve ok / error / vars\n- browser_screenshot: toma una captura de pantalla; úsala solo cuando la instantánea de texto no sea suficiente\n- browser_list_flows / browser_get_flow / browser_save_flow / browser_run_flow: gestionan y ejecutan los flujos guardados en la extensión\n\n## Cómo trabajar\n1. Observa primero con browser_snapshot y luego actúa en pequeños lotes con browser_run_steps; decide el siguiente paso según el error y las vars devueltos.\n2. Usa preferentemente los localizadores loc de la instantánea (son estables); ref:N solo es válido dentro de esa instantánea.\n3. Cuando funcione, guárdalo con browser_save_flow (name, params, steps) para poder repetirlo más tarde con browser_run_flow sin IA.\n4. Cuando algo requiera mi intervención (inicio de sesión, CAPTCHA, etc.), añade un paso waitUser para pausar; haré clic en \"Continuar\" en la extensión cuando termine.\n5. Para datos de una API: primero listen (fragmento de URL), luego provoca la solicitud de la página y después usa waitPacket para obtener el JSON ya analizado.\n\n## Formato de los pasos\n{\"cmd\": \"comando\", \"target\": \"localizador o URL\", \"value\": \"valor\", \"opts\": {}}\nEjemplo (keyword se pasa en vars):\n[\n  {\"cmd\": \"open\", \"target\": \"https://www.bing.com/search?q=${encode(keyword)}\"},\n  {\"cmd\": \"scrape\", \"target\": \"css:#b_results > li.b_algo\", \"value\": \"rows\", \"opts\": {\"fields\": {\"title\": \"css:h2 | text\", \"link\": \"css:h2 a | href\"}}},\n  {\"cmd\": \"export\", \"target\": \"rows\", \"value\": \"rows.csv\"}\n]\n\n## Comandos habituales\n{commands}\n\n## Sintaxis de localizadores\n{locators}\n\n## Variables y expresiones\n{exprs}\n\nLa referencia completa de comandos está en la descripción de la herramienta browser_run_steps.",
+    "promptHttp": "BrowserBot (una extensión de Chrome más un puente local) se ejecuta en mi equipo y ofrece una API HTTP que controla el Chrome que estoy usando (con mis cuentas y sesiones iniciadas). Úsala para escribir scripts que realicen la tarea y haz solo lo que te pida.\n\n## Cómo llamarla\n- POST http://127.0.0.1:{port}/api/<MÉTODO> con un cuerpo JSON; devuelve {\"result\": ...} o {\"error\": \"...\"}\n- Encabezado Authorization: Bearer <token>; el token se guarda en ~/.browserbot/token, no lo subas nunca a un repositorio\n- Solo se aceptan solicitudes locales; las solicitudes con el Origin de una página web se rechazan\n\n## Métodos habituales\n- runSteps {steps, tabId?, vars?}: ejecuta una lista de pasos; devuelve {ok, error, vars}\n- snapshot {tabId?}: estructura de la página (elementos interactivos + localizadores estables loc + texto de la página)\n- tabs {}: lista las pestañas\n- screenshot {tabId?, full?}: captura de pantalla (data URL)\n- listFlows {} / getFlow {id} / saveFlow {flow} / run {flowId, vars?, wait: true}: gestionan y ejecutan los flujos guardados\n- getDataset {name}: lee un conjunto de datos persistente (historial de monitorización, etc.)\n\n## Python (solo biblioteca estándar: browserbot.py)\nfrom browserbot import BrowserBot\npage = BrowserBot().page()\npage.get('https://www.bing.com')\nrows = page.scrape('css:#b_results > li.b_algo', {'title': 'css:h2', 'link': 'css:h2 a | href'})\n\n## Formato de los pasos\n{\"cmd\": \"comando\", \"target\": \"localizador o URL\", \"value\": \"valor\", \"opts\": {}}\n\n## Comandos habituales\n{commands}\n\n## Sintaxis de localizadores\n{locators}\n\n## Variables y expresiones\n{exprs}",
+    "downloaded": "Guardado: {path}",
+    "downloadFailed": "Error en la descarga: {err}",
+    "mcpAddress": "Dirección MCP: ",
+    "check": "Comprobar",
+    "enableBridge": "Activar el Puente local",
+    "installHint": "La primera vez hay que instalar el <b>servicio local</b> (una sola vez): descarga un programa de unos 7 MB y ejecuta un comando en un terminal. No necesita Node ni Python y se configura para iniciarse al iniciar sesión; después, al marcar el Puente local se inicia automáticamente, y las herramientas de programación pueden activarlo aunque el navegador esté cerrado. Chrome solo permite que las extensiones inicien programas locales registrados, así que este paso te corresponde a ti.",
+    "downloadService": "Descargar el servicio local ({platform}, unos 7 MB)",
+    "installRunUnix": "Descargado. Abre Terminal, pega y ejecuta el comando de abajo (solo una vez); esta página se conectará automáticamente cuando esté instalado:",
+    "installRunWin": "Descargado. Abre PowerShell, pega y ejecuta el comando de abajo (solo una vez); esta página se conectará automáticamente cuando esté instalado:",
+    "copyInstall": "Copiar comando de instalación",
+    "updateHint": "El servicio local es una versión anterior (v{version}): vuelve a descargarlo y ejecuta el comando de instalación para actualizarlo.",
+    "keepDanger": "Chrome avisa de que este programa puede ser peligroso (lo hace con cualquier programa sin firma digital). Elige Conservar en el aviso o en la lista de descargas; cuando termine la descarga, aquí aparecerá el comando de instalación.",
+    "downloading": "Descargando…",
+    "openDownloads": "Abrir descargas",
+    "needService": "Todavía no hay token: marca primero el Puente local e instala el servicio local cuando se indique",
+    "installRunMac": "Descargado. Abre Terminal, pega y ejecuta el comando de abajo (solo una vez); esta página se conectará automáticamente cuando esté instalado. La primera vez, macOS pregunta si Terminal puede acceder a la carpeta Descargas: permítelo (si el comando parece detenido, busca ese aviso detrás de otras ventanas). Si no lo permitiste, activa la carpeta Descargas para Terminal en Ajustes del Sistema → Privacidad y seguridad → Archivos y carpetas y vuelve a ejecutar el comando.",
+    "macAccessEcho": "BrowserBot: instalando. Si macOS pide acceso a la carpeta Descargas, permítelo."
+  },
+  "footer": {
+    "tabTitle": "Pestaña de destino"
+  },
+  "params": {
+    "title": "Parámetros de ejecución",
+    "hint": "Confirma o cambia las entradas antes de ejecutar, como una palabra clave, el ASIN de un producto o el ID de una cuenta.",
+    "remember": "Guardar como valores predeterminados de este flujo",
+    "secretPh": "Se introduce en cada ejecución; no se guarda"
+  },
+  "devapi": {
+    "exprHelp": "Variables: ${name}, ${item.title}, ${rows[0].price}; los números, true/false y JSON se detectan automáticamente\nExpresiones: + - * / %, comparaciones, && || !, a ? b : c, ??; no se permite JS arbitrario\nCuando el value de set / if / while, etc. empieza por =, se evalúa como expresión, p. ej. =page + 1\nFunciones habituales:\n  len(x)                         longitud (array / objeto / cadena)\n  count(\"92.4M\")                 cifras de redes sociales / comercio electrónico → 92400000 (admite K, M, B, 万, 亿 y comas)\n  int(x)  float(x)  num(x)  str(x)  round(x, 2)  min(a, b)  max(a, b)  abs(x)\n  trim(s)  lower(s)  upper(s)  split(s, \",\")  join(a, \",\")  replace(s, /regex/, \"reemplazo\")\n  contains(a, b)  test(s, /regex/)  match(s, /(\\d+)/, 1)\n  encode(s)  decode(s)           codificar / decodificar URL\n  json(o)  parseJson(s)  csv(text)  keys(o)  pluck(rows, \"title\")  unique(a)  concat(a, b)  slice(a, 0, 10)  first(a)  last(a)\n  now()  date(\"YYYY-MM-DD HH:mm:ss\")  random(a, b)  randInt(a, b)  isEmpty(x)\nVariables integradas: $url (URL actual), $index (índice del bucle, desde 0), $ai (resultado de la IA), $download (resultado de la descarga)",
+    "title": "API para desarrolladores",
+    "lead": "Llama a BrowserBot mediante <b>MCP</b>, <b>HTTP</b> o <b>Python</b> para automatizar el Chrome que estás usando (con tus sesiones iniciadas). Copia el <b>prompt de referencia</b> en una herramienta de programación como Claude Code, Cursor o Codex y podrá llamar a BrowserBot directamente y entender el JSON de los flujos, los comandos y la sintaxis de localizadores.",
+    "navQuick": "Inicio rápido",
+    "navMcp": "Conectar una herramienta de programación (MCP)",
+    "navPrompts": "Prompts de referencia",
+    "navTools": "Herramientas MCP",
+    "navHttp": "API HTTP y Python",
+    "navFlow": "JSON de los flujos",
+    "navCommands": "Referencia de comandos",
+    "navLocators": "Sintaxis de localizadores",
+    "navExprs": "Variables y expresiones",
+    "status": "Puente local: ",
+    "openSettings": "Abrir Configuración",
+    "copyFailed": "No se pudo copiar; selecciónalo y cópialo manualmente",
+    "step1": "<b>Activa el Puente local</b>: haz clic en el botón de arriba o márcalo en Configuración → Puente local de la extensión. La extensión inicia el servicio local y obtiene el token automáticamente.",
+    "step2": "<b>Instala el servicio local la primera vez</b>: cuando el estado indique que no está instalado, haz clic en Descargar el servicio local y ejecuta una vez el comando que aparece en un terminal (Terminal en macOS / Linux, PowerShell en Windows). El programa ocupa unos 7 MB y no necesita Node ni Python.",
+    "step3": "Pega el comando de configuración de la sección siguiente en tu herramienta de programación: la dirección siempre es <code>http://127.0.0.1:17310/mcp</code>, igual en todos los sistemas.",
+    "step4": "Pega el prompt de referencia y describe tu tarea. Si el navegador está cerrado, en cuanto la herramienta de programación lo llama, el servicio local abre Chrome, activa la extensión y ejecuta la tarea.",
+    "security": "Seguridad: el puente solo escucha en 127.0.0.1, todas las solicitudes necesitan el token y se rechazan las solicitudes entre sitios procedentes de páginas web. Cualquier programa que tenga el token puede controlar por completo este navegador, así que mantenlo en privado; las claves de API se ocultan cuando la configuración se lee a través del puente.",
+    "mcpHint": "Las herramientas de programación se conectan directamente a la dirección del servicio local (Streamable HTTP), igual en todos los sistemas y sin rutas de archivo; el token ya está incluido (oculto en la página, se copia completo). Si el servicio no está en ejecución, activa primero el Puente local o instala el servicio local arriba.",
+    "mcpClaude": "Claude Code (ejecutar en un terminal)",
+    "mcpCodex": "Codex CLI (añadir a ~/.codex/config.toml)",
+    "mcpVscode": "VS Code (.vscode/mcp.json)",
+    "promptsHint": "Pégalo al principio de la conversación en tu herramienta de programación (o en un archivo de instrucciones del proyecto como CLAUDE.md / AGENTS.md) y después describe la tarea. Sigue el idioma de la interfaz.",
+    "promptMcpTab": "MCP (recomendado)",
+    "promptHttpTab": "Scripts HTTP / Python",
+    "toolsHint": "Las herramientas de programación controlan el navegador con estas herramientas; la descripción de browser_run_steps ya incluye la tabla completa de comandos y la sintaxis de localizadores.",
+    "httpHint": "<code>POST http://127.0.0.1:PUERTO/api/&lt;método&gt;</code> con un cuerpo JSON y el encabezado <code>Authorization: Bearer &lt;token&gt;</code>; devuelve <code>{\"result\": …}</code> o <code>{\"error\": \"…\"}</code>. También están <code>GET /status</code> (estado de la conexión) y <code>GET /events</code> (eventos recientes).",
+    "agentHint": "Cuando varias IA o scripts comparten el navegador, da un nombre a cada uno: la cabecera <code>X-BrowserBot-Agent: nombre</code> (o un campo <code>agent</code> en el cuerpo). Quien tiene nombre ocupa las pestañas que opera; los demás pueden mirarlas, pero no operarlas, hasta que se liberen o pasen demasiado tiempo inactivas. Las llamadas anónimas no ocupan nada y no pueden operar pestañas ocupadas. Cliente de Python: <code>BrowserBot(agent='nombre')</code>.",
+    "pythonTitle": "Cliente de Python (solo biblioteca estándar)",
+    "methodsTitle": "Métodos",
+    "flowHint": "Un flujo es un objeto JSON con <code>name</code> y <code>steps</code>, y de forma opcional <code>vars</code> (variables predeterminadas), <code>kind</code> (<code>segment</code> / <code>workflow</code>), <code>params</code> / <code>outputs</code> (el contrato de entrada / salida de un segmento), <code>goal</code> y <code>startUrl</code>. Tras guardarlo con <code>browser_save_flow</code> o <code>saveFlow</code>, puedes verlo, editarlo y repetirlo en la extensión.",
+    "search": "Buscar comandos o descripciones…",
+    "colName": "Nombre",
+    "colParams": "Parámetros",
+    "colDesc": "Descripción",
+    "colMethod": "Método",
+    "colCommand": "Comando",
+    "tool": {
+      "browser_tabs": "Lista las pestañas con páginas web del navegador.",
+      "browser_snapshot": "Instantánea estructurada de la pestaña actual (o de la indicada): elementos interactivos (números ref y localizadores estables loc) y el texto de la página. Llámala antes de actuar sobre una página.",
+      "browser_run_steps": "Ejecuta una lista de pasos en el navegador real (espera a los elementos automáticamente); devuelve ok / error / vars. Pon listen y waitPacket en la misma llamada.",
+      "browser_screenshot": "Toma una captura de pantalla de la pestaña (PNG); full captura la página entera.",
+      "browser_list_flows": "Lista los flujos guardados en la extensión (id, nombre, número de pasos).",
+      "browser_get_flow": "Lee el JSON completo de un flujo (por id o nombre).",
+      "browser_save_flow": "Crea o sobrescribe un flujo; después puedes verlo, editarlo y repetirlo en el editor de la extensión. Puede incluir ámbito (scope), parámetros y programación.",
+      "browser_run_flow": "Ejecuta un flujo guardado, espera a que termine y devuelve las variables de resultado. scope elige una pestaña, las pestañas de ciertos sitios o todo el navegador.",
+      "browser_open_tab": "Abre una pestaña nueva marcada como tuya (en tu propia ventana por defecto); las llamadas sin tabId la usan después.",
+      "browser_release_tab": "Libera la pestaña cuando termines para que otras IA puedan operarla; también se libera tras 5 minutos de inactividad."
+    },
+    "group": {
+      "page": "Página",
+      "run": "Ejecución",
+      "flows": "Flujos",
+      "data": "Datos",
+      "ai": "IA (configura primero un modelo en la extensión)",
+      "tags": "Varias IA a la vez"
+    },
+    "api": {
+      "tabs": "Lista de pestañas con páginas web.",
+      "snapshot": "Instantánea estructurada de la página (elementos interactivos + localizadores estables + texto).",
+      "screenshot": "Captura de pantalla; devuelve {url} (una data URL).",
+      "read": "Lee el texto / los atributos de un elemento (prop: text, html, value, href, @atributo…).",
+      "locate": "Prueba un localizador: devuelve el número de coincidencias y de elementos visibles y los resalta en la página.",
+      "runSteps": "Ejecuta una lista de pasos y espera a que terminen; devuelve {ok, status, error, vars}.",
+      "run": "Ejecuta un flujo guardado; con wait: true espera y devuelve el resultado, y con resume: true continúa desde el punto de control.",
+      "stop": "Detiene una ejecución (all: true detiene todas).",
+      "pause": "Pausa una ejecución.",
+      "resume": "Continúa una ejecución (también tras waitUser).",
+      "state": "Estado de la extensión: flujos en ejecución, grabación y estado del puente.",
+      "listFlows": "Lista los flujos.",
+      "getFlow": "Lee un flujo como JSON.",
+      "saveFlow": "Crea o sobrescribe un flujo.",
+      "deleteFlow": "Elimina un flujo.",
+      "importFlows": "Importa flujos (JSON o archivos de macro).",
+      "exportFlows": "Exporta flujos.",
+      "listDatasets": "Lista los conjuntos de datos persistentes.",
+      "getDataset": "Lee todas las filas de un conjunto de datos.",
+      "clearDataset": "Vacía un conjunto de datos.",
+      "listVars": "Lista las variables persistentes (valores guardados con saveVar).",
+      "deleteVar": "Elimina una variable persistente.",
+      "history": "Historial de ejecuciones recientes.",
+      "aiGenerate": "Genera un flujo con IA a partir de una tarea (y de la estructura de la página actual) y autocomprueba en la página los pasos scrape.",
+      "aiAgent": "Un agente de IA cumple el objetivo directamente en la página; devuelve el resultado y pasos que se pueden repetir.",
+      "aiPlan": "Desglosa un requisito largo en segmentos y un flujo de trabajo (solo devuelve el plan).",
+      "createFromPlan": "Crea los segmentos y el flujo de trabajo a partir de un plan.",
+      "aiCompileSegment": "La IA ejecuta una vez el contrato de un segmento en la página actual y lo compila en pasos concretos.",
+      "aiExtract": "Extrae con IA datos estructurados del texto de la página según una instrucción.",
+      "chainFlows": "Encadena flujos en un flujo de trabajo en orden (sin IA): cada salida se pasa por nombre al parámetro del siguiente.",
+      "aiReorganize": "La IA reorganiza flujos guardados en segmentos más un flujo de trabajo; solo devuelve el plan (orígenes, notas, resultados de la comprobación); créalo con createFromPlan.",
+      "openTab": "Abre una pestaña nueva marcada como operada por ti (una IA usa su propia ventana por defecto); devuelve tabId",
+      "releaseTab": "Libera una pestaña que ocupas (sin tabId libera todas) para que otros puedan operarla",
+      "tabTags": "Lista las pestañas ocupadas: quién las opera, cuánto llevan inactivas y si están en ejecución"
+    },
+    "downloadPy": "Descargar el cliente de Python (browserbot.py)",
+    "mcpCursor": "Cursor (~/.cursor/mcp.json)",
+    "mcpStdio": "Clientes que solo pueden iniciar un comando (como Claude Desktop): ejecutan el subcomando mcp del programa del servicio local"
+  },
+  "cmd": {
+    "open": {
+      "desc": "Abre una URL en la pestaña actual",
+      "target": "URL",
+      "opts": {
+        "newTab": "abrir en una pestaña nueva"
+      }
+    },
+    "back": {
+      "desc": "Vuelve atrás"
+    },
+    "forward": {
+      "desc": "Avanza"
+    },
+    "reload": {
+      "desc": "Recarga la página"
+    },
+    "newTab": {
+      "desc": "Abre una pestaña nueva y cambia a ella",
+      "target": "URL (opcional)"
+    },
+    "switchTab": {
+      "desc": "Cambia a una pestaña",
+      "target": "índice (desde 1) / fragmento de URL / fragmento del título"
+    },
+    "closeTab": {
+      "desc": "Cierra la pestaña actual y vuelve a la anterior"
+    },
+    "waitUrl": {
+      "desc": "Espera a que la barra de direcciones coincida",
+      "value": "fragmento de URL o /regex/"
+    },
+    "click": {
+      "desc": "Hace clic",
+      "target": "localizador",
+      "opts": {
+        "button": "left|right|middle",
+        "offset": "[x,y] relativo a la esquina superior izquierda del elemento",
+        "force": "hace clic aunque esté tapado",
+        "waitNav": "espera la navegación tras el clic"
+      }
+    },
+    "dblclick": {
+      "desc": "Hace doble clic",
+      "target": "localizador"
+    },
+    "rightClick": {
+      "desc": "Hace clic con el botón derecho",
+      "target": "localizador"
+    },
+    "hover": {
+      "desc": "Pasa el ratón por encima",
+      "target": "localizador"
+    },
+    "type": {
+      "desc": "Escribe texto (por defecto vacía antes el campo)",
+      "target": "localizador",
+      "value": "texto",
+      "opts": {
+        "clear": "true por defecto",
+        "enter": "pulsa Enter después de escribir",
+        "delay": "ms entre caracteres"
+      }
+    },
+    "press": {
+      "desc": "Pulsa una tecla o una combinación de teclas",
+      "target": "localizador (opcional, se enfoca antes)",
+      "value": "tecla, p. ej. Enter / Tab / Escape / Mod+A / Shift+Tab"
+    },
+    "select": {
+      "desc": "Elige una opción de una lista desplegable",
+      "target": "localizador del <select>",
+      "value": "texto o value de la opción"
+    },
+    "check": {
+      "desc": "Marca una casilla de verificación / botón de opción (se omite si ya está marcado)",
+      "target": "localizador"
+    },
+    "uncheck": {
+      "desc": "Desmarca",
+      "target": "localizador"
+    },
+    "scroll": {
+      "desc": "Desplaza la página o desplaza un elemento hasta que sea visible",
+      "target": "localizador (opcional)",
+      "value": "top / bottom / píxeles (+abajo -arriba)"
+    },
+    "drag": {
+      "desc": "Arrastra y suelta (requiere el motor cdp)",
+      "target": "localizador de origen",
+      "value": "localizador de destino"
+    },
+    "upload": {
+      "desc": "Sube archivos (requiere el motor cdp)",
+      "target": "localizador del <input type=file>",
+      "value": "rutas absolutas de archivos locales, separadas por ;"
+    },
+    "wait": {
+      "desc": "Espera un tiempo fijo",
+      "value": "milisegundos"
+    },
+    "waitFor": {
+      "desc": "Espera a que un elemento alcance un estado",
+      "target": "localizador",
+      "value": "visible|hidden|attached|detached|enabled"
+    },
+    "assert": {
+      "desc": "Aserción; el paso falla si es falsa",
+      "target": "localizador (opcional)",
+      "value": "texto contenido o =expresión"
+    },
+    "waitUser": {
+      "desc": "Pausa y espera a una persona (CAPTCHA, inicio de sesión con QR, etc.); continúa al hacer clic en \"Continuar\" en el panel",
+      "value": "texto del aviso"
+    },
+    "extract": {
+      "desc": "Extrae datos de un elemento a una variable",
+      "target": "localizador",
+      "value": "nombre de variable",
+      "opts": {
+        "prop": "text|html|value|href|src|@atributo|count|table",
+        "all": "extrae todas las coincidencias como array"
+      }
+    },
+    "scrape": {
+      "desc": "Extrae una lista como array de objetos",
+      "target": "localizador de los elementos de la lista",
+      "value": "nombre de variable",
+      "opts": {
+        "fields": "{campo: \"sublocalizador | atributo\"}; \"| @data-id\" lee un atributo del propio elemento; también vale {loc, prop, match: regex}",
+        "limit": "máximo de filas",
+        "append": "añade al array existente (para paginación)"
+      }
+    },
+    "set": {
+      "desc": "Asigna una variable",
+      "target": "nombre de variable",
+      "value": "valor; si empieza por = es una expresión, p. ej. =count+1"
+    },
+    "eval": {
+      "desc": "Ejecuta JS en la página",
+      "target": "nombre de variable (opcional)",
+      "value": "código JS (se ejecuta en el mundo principal de la página; puede usar return)"
+    },
+    "log": {
+      "desc": "Escribe una línea en el registro",
+      "value": "texto; puede contener ${variable}"
+    },
+    "screenshot": {
+      "desc": "Toma una captura de pantalla",
+      "target": "localizador (opcional, captura el elemento)",
+      "value": "nombre de variable o nombre de archivo.png"
+    },
+    "export": {
+      "desc": "Exporta datos y los descarga",
+      "target": "nombre de variable",
+      "value": "nombre de archivo.csv / .json"
+    },
+    "request": {
+      "desc": "Envía una solicitud y guarda el resultado en una variable; por defecto se envía desde la página (con las cookies de la sesión actual)",
+      "target": "URL",
+      "value": "nombre de variable",
+      "opts": {
+        "method": "GET|POST…",
+        "headers": "{}",
+        "body": "cadena u objeto (se envía como JSON)",
+        "type": "json|text, automático por defecto",
+        "via": "page (predeterminado) | extension: se envía desde el segundo plano de la extensión, sin las restricciones de CORS de la página; para webhooks como DingTalk / Feishu"
+      }
+    },
+    "saveVar": {
+      "desc": "Guarda un valor de forma persistente entre ejecuciones (p. ej., el número de seguidores de la última vez)",
+      "target": "nombre",
+      "value": "valor; si empieza por = es una expresión"
+    },
+    "loadVar": {
+      "desc": "Lee un valor guardado de forma persistente; null si no existe",
+      "target": "nombre",
+      "value": "variable en la que leerlo (por defecto, el mismo nombre)"
+    },
+    "appendData": {
+      "desc": "Añade una fila a un conjunto de datos persistente (se añade automáticamente una columna time); consúltalo y expórtalo en la pestaña Registro / Datos",
+      "target": "nombre del conjunto de datos",
+      "value": "una fila, p. ej. ={followers: n}",
+      "opts": {
+        "max": "máximo de filas conservadas, 10000 por defecto"
+      }
+    },
+    "notify": {
+      "desc": "Envía una notificación del sistema (p. ej., cuando la monitorización detecta un cambio)",
+      "target": "título",
+      "value": "mensaje"
+    },
+    "cookies": {
+      "desc": "Lee las cookies del sitio actual (array)",
+      "value": "nombre de variable",
+      "opts": {
+        "url": "una URL concreta; por defecto, la página actual"
+      }
+    },
+    "download": {
+      "desc": "Descarga un archivo y espera a que termine; el resultado queda en $download",
+      "target": "URL o localizador de un elemento (usa href/src)",
+      "value": "nombre de archivo con el que guardarlo (opcional)"
+    },
+    "waitDownload": {
+      "desc": "Espera a que termine la siguiente descarga iniciada en esta ejecución (p. ej., por un clic)",
+      "value": "nombre de variable (por defecto $download)",
+      "opts": {
+        "timeout": "60000 por defecto"
+      }
+    },
+    "listen": {
+      "desc": "Empieza a escuchar la red (primero escucha y luego realiza la acción que dispara las solicitudes)",
+      "target": "fragmento de URL o /regex/ (vacío = todas)",
+      "opts": {
+        "method": "GET|POST",
+        "types": "por defecto: respuestas completas de XHR,Fetch; EventSource: mensajes SSE uno a uno (incluidos los flujos text/event-stream leídos con fetch / XHR); WebSocket: tramas enviadas y recibidas una a una; Document y otros tipos necesitan CDP"
+      }
+    },
+    "waitPacket": {
+      "desc": "Espera paquetes que coincidan. Respuestas completas: url / method / status / headers / reqHeaders / postData / body (JSON se analiza automáticamente, SSE como un array de eventos y NDJSON como un array); mensajes SSE y tramas WebSocket: type / event / dir / data",
+      "target": "fragmento de URL (opcional)",
+      "value": "nombre de variable",
+      "opts": {
+        "count": "espera N paquetes; el resultado es un array",
+        "all": "toma de inmediato todos los paquetes coincidentes recibidos hasta ahora (array, puede estar vacío)",
+        "fitCount": "false: al agotarse el tiempo, devuelve lo recibido en lugar de fallar",
+        "pick": "conserva solo una ruta del contenido (body / data), p. ej. data.items; los arrays obtenidos de varios paquetes se combinan en uno",
+        "types": "solo paquetes de un tipo, p. ej. EventSource",
+        "timeout": "por defecto 15000"
+      }
+    },
+    "stopListen": {
+      "desc": "Deja de escuchar (con el motor Inteligente la página recupera fetch / XHR nativos, etc.)"
+    },
+    "dialog": {
+      "desc": "Define cómo se gestionan los cuadros alert / confirm / prompt",
+      "value": "accept|dismiss",
+      "opts": {
+        "text": "texto que se introduce en un prompt"
+      }
+    },
+    "initJs": {
+      "desc": "Inyecta y ejecuta código en cada carga de página a partir de ahora, antes de los scripts de la propia página (requiere cdp)",
+      "value": "código JS"
+    },
+    "if": {
+      "desc": "Inicia una condición",
+      "value": "expresión"
+    },
+    "elseIf": {
+      "desc": "Si no, si",
+      "value": "expresión"
+    },
+    "else": {
+      "desc": "Si no"
+    },
+    "while": {
+      "desc": "Repite mientras la condición sea verdadera",
+      "value": "expresión",
+      "opts": {
+        "max": "máximo de iteraciones, 1000 por defecto"
+      }
+    },
+    "forEach": {
+      "desc": "Recorre un array",
+      "target": "variable de array o =expresión",
+      "value": "nombre de variable para cada elemento (por defecto item)"
+    },
+    "repeat": {
+      "desc": "Repite N veces ($index empieza en 0)",
+      "value": "número de veces"
+    },
+    "end": {
+      "desc": "Cierra un bloque if / while / forEach / repeat"
+    },
+    "break": {
+      "desc": "Sale del bucle"
+    },
+    "continue": {
+      "desc": "Pasa a la siguiente iteración del bucle"
+    },
+    "call": {
+      "desc": "Llama a otro flujo o segmento; un segmento que declara params / outputs se ejecuta en su propio ámbito",
+      "target": "nombre del flujo / segmento",
+      "value": "variable que recibe la salida (opcional)",
+      "opts": {
+        "args": "{parámetro: valor o ${variable}}"
+      }
+    },
+    "comment": {
+      "desc": "Línea de comentario; no se ejecuta",
+      "value": "nota"
+    },
+    "ai": {
+      "desc": "La IA observa la página y completa la instrucción por sí sola",
+      "value": "instrucción en lenguaje natural",
+      "opts": {
+        "maxSteps": "máximo de acciones, 10 por defecto"
+      }
+    },
+    "aiExtract": {
+      "desc": "La IA extrae datos estructurados de la página según la descripción",
+      "target": "localizador del ámbito (opcional)",
+      "value": "nombre de variable",
+      "opts": {
+        "instruction": "qué extraer",
+        "schema": "un ejemplo de la estructura JSON esperada"
+      }
+    },
+    "aiClick": {
+      "desc": "La IA encuentra el elemento descrito y hace clic en él (con la visión activada puede encontrar botones de canvas / imagen)",
+      "value": "descripción del elemento, p. ej. \"el icono del carrito arriba a la derecha\""
+    }
+  },
+  "cat": {
+    "nav": "Navegación",
+    "act": "Interacción",
+    "wait": "Espera / aserción",
+    "data": "Datos",
+    "net": "Red",
+    "flow": "Control de flujo",
+    "ai": "IA"
+  },
+  "locatorHelp": "Sintaxis de localizadores (atraviesa automáticamente shadow roots e iframes del mismo origen):\n  #id            el id es igual a (#:x contiene, #^x empieza por, #$x termina en)\n  .cls           tiene la clase\n  @attr=v        el atributo es igual a; @attr:v contiene; @attr^v empieza por; @attr$v termina en; @attr existe\n  @@a=1@@b=2     todas las condiciones (Y); @|a=1@|b=2 cualquiera (O); @!a=1 no\n  text=Login     el texto es igual a; text:Login contiene; text^ empieza por; text$ termina en\n  Login          sin prefijo = el texto contiene (igual que text:); el CSS evidente (como div.item > a) se prueba primero como CSS y luego como texto\n  tag:button@@text():Submit@@class:primary   etiqueta + condiciones\n  role:button@name=Submit                    rol ARIA + nombre accesible\n  css:div.list > a   selector CSS (también vale c:)\n  xpath://a[1]       XPath (también vale x:; se detecta automáticamente si empieza por /)\n  A >> B             cadena: busca B dentro de A; si A es un iframe, entra en su documento\n  A >> nth=2         toma la 2.ª coincidencia (-1 = la última)\n  A >> parent / parent=2 / next / prev / child=1 / children   relativo: padre, hermano siguiente / anterior, hijos\n  ref:12             número de elemento de la instantánea de la IA (solo válido en esa sesión)",
+  "org": {
+    "title": "Encadenar y organizar flujos",
+    "hint": "Marca los flujos y usa ↑↓ para ordenarlos. \"Encadenar en orden\" crea un flujo de trabajo al instante (sin IA; cada salida se pasa por nombre al parámetro del siguiente flujo). \"Organizar con IA\" elimina duplicados, divide en segmentos reutilizables y los parametriza; primero muestra un plan y no crea nada hasta que lo confirmes. Los flujos originales no se modifican.",
+    "goal": "Qué quieres (opcional; lo usa Organizar con IA)",
+    "goalPh": "p. ej.: inicia sesión, extrae la lista de una palabra clave, entra en cada elemento para obtener el precio y exporta un CSV",
+    "chain": "Encadenar en orden",
+    "ai": "Organizar con IA",
+    "selected": "Seleccionados: {n}",
+    "needTwo": "Selecciona al menos 2 flujos para encadenar",
+    "noneSelected": "Primero selecciona algún flujo",
+    "tooLarge": "Los flujos seleccionados son demasiados o demasiado largos; selecciona menos y vuelve a intentarlo",
+    "chainName": "Flujo de trabajo que encadena {n} flujos",
+    "chainDesc": "Llama en orden a: {names}",
+    "chained": "Flujo de trabajo \"{name}\" creado: {n} pasos",
+    "chainedParams": "; al ejecutarlo pedirá estos parámetros: {names}",
+    "aiAsk": "🧩 Organizar {n} flujos: {names}",
+    "thinking": "Organizando los flujos…",
+    "summary": "Qué cambió: ",
+    "notes": "Revisa esto:",
+    "issues": "Problemas encontrados en el plan:",
+    "callMissing": "El flujo de trabajo llama a un segmento o flujo que no existe: {name}",
+    "stepIssue": "\"{name}\", paso {n}: {msg}",
+    "from": "Origen: "
+  },
+  "connect": {
+    "connecting": "Conectando con el servicio local…",
+    "done": "Conectado al servicio local; la tarea empezará en breve.",
+    "failed": "No se pudo conectar con el servicio local: {err}"
+  },
+  "silent": {
+    "warn": "Durante la última ejecución, {browser} mostró la barra «depurando este navegador». Reinicia el navegador en modo silencioso y no volverá a aparecer.",
+    "restart": "Reiniciar en modo silencioso",
+    "later": "Más tarde",
+    "never": "No volver a mostrar",
+    "manual": "Hacerlo a mano",
+    "manualMac": "Cierra {browser} por completo con Cmd+Q y ejecuta en Terminal:",
+    "manualWin": "Cierra todas las ventanas de {browser}, finaliza sus procesos en segundo plano en el Administrador de tareas y, con Win+R, ejecuta:",
+    "manualLinux": "Cierra {browser} por completo y ejecuta en un terminal:",
+    "needService": "El reinicio con un clic necesita el servicio local. Instálalo una vez.",
+    "needUpdate": "El servicio local es demasiado antiguo para el reinicio con un clic: descárgalo de nuevo y ejecuta el comando de instalación una vez.",
+    "install": "Instalar el servicio local",
+    "on": "{browser} está en modo silencioso: no aparecerá la barra de depuración.",
+    "off": "{browser} se inició normalmente: la barra de depuración aparece al usar entrada real.",
+    "confirm": "{browser} se cerrará y volverá a abrirse. Se restaurarán las ventanas y pestañas.\nSe pierden los formularios sin enviar y las ventanas privadas, los flujos en marcha se detienen y las descargas activas se interrumpen.\nEl modo silencioso dura hasta que cierres el navegador.",
+    "restarting": "Reiniciando {browser}…",
+    "failed": "El navegador no se cerró. Quizá una página pregunta si quieres salir. Respóndela e inténtalo de nuevo, o usa el comando de «Hacerlo a mano».",
+    "done": "{browser} se reinició en modo silencioso. Haz clic en el icono de la barra para reabrir el panel.",
+    "doneNoFlag": "{browser} se reabrió, pero el modo silencioso no está activo. Ciérralo por completo y usa el comando de «Hacerlo a mano».",
+    "userOnly": "Reiniciar cierra todas las ventanas, así que solo el usuario puede hacerlo desde el panel"
+  },
+  "scope": {
+    "browser": "Todo el navegador (todas las pestañas web)",
+    "sites": "Pestañas de ciertos sitios…",
+    "sitesOf": "Sitios: {sites}",
+    "sitesPrompt": "¿En las pestañas de qué sitios? Sepáralos con comas, por ejemplo example.com, shop.com/orders*",
+    "edit": "Editar sitios",
+    "confirm": "«{name}» se ejecutará en {n} pestañas, una tras otra:",
+    "skipped": "Otras {n} están en uso y se omitirán.",
+    "progress": "Pestaña {n} de {total}: {title}",
+    "done": "{ok} de {total} pestañas correctas",
+    "stopped": "Detenido: {ok} de {total} pestañas terminadas",
+    "noTabs": "No hay pestañas web utilizables en este ámbito. ",
+    "busyBy": "en uso por {owner}",
+    "refTarget": "un número ref solo vale para una captura; usa el loc de la captura en los flujos guardados",
+    "noSites": "el ámbito es «sites», pero no hay ningún sitio"
+  },
+  "recx": {
+    "paused": "Grabación en pausa",
+    "pause": "Pausa",
+    "resume": "Reanudar",
+    "undo": "Deshacer paso",
+    "undoTitle": "Quitar el último paso grabado",
+    "extract": "Extraer texto",
+    "extractTitle": "Haz clic en un elemento; su texto se guardará en una variable al ejecutar",
+    "waitFor": "Esperar elemento",
+    "waitForTitle": "Haz clic en un elemento; la ejecución esperará a que aparezca",
+    "doneTitle": "Grabación terminada: {n} pasos",
+    "valuesHint": "Marca los valores que cambian en cada ejecución. Se te pedirán antes de ejecutar:",
+    "try": "Probar",
+    "done": "Listo",
+    "nameTaken": "Ya existe un parámetro llamado {name}. Usa otro nombre",
+    "fileParam": "Ruta completa del archivo que se subirá"
+  },
+  "quick": {
+    "title": "Añadir rápido",
+    "open": "Abrir página",
+    "openTitle": "Se rellena con la dirección de la pestaña actual",
+    "click": "Clic",
+    "type": "Escribir texto",
+    "pickTitle": "Haz clic aquí y luego elige el elemento en la página",
+    "wait": "Esperar unos segundos",
+    "repeat": "Repetir"
+  }
+}

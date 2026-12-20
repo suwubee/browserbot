@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>列表测试</title>
+<style>body{font-family:sans-serif;padding:20px} .item{padding:6px 0;border-bottom:1px solid #eee} .tpl{display:none}</style></head>
+<body>
+  <h1>商品列表</h1>
+  <ul id="list"><li class="item tpl"><a class="title">模板</a></li></ul>
+  <button id="next">下一页</button> <span id="pageinfo"></span>
+  <table id="tbl"><thead><tr><th>名称</th><th>数量</th></tr></thead><tbody><tr><td>苹果</td><td>3</td></tr><tr><td>香蕉</td><td>5</td></tr></tbody></table>
+<script>
+  let page = 0, total = 3;
+  async function load() {
+    page++;
+    const r = await fetch('/api/items?page=' + page);
+    const j = await r.json();
+    total = j.total;
+    const ul = document.getElementById('list');
+    for (const it of j.items) {
+      const li = document.createElement('li');
+      li.className = 'item';
+      li.innerHTML = `<a class="title" href="/detail/${it.id}">${it.title}</a> <span class="price">¥${it.price.toFixed(2)}</span>`;
+      ul.appendChild(li);
+    }
+    document.getElementById('pageinfo').textContent = `第 ${page}/${total} 页`;
+    if (page >= total) document.getElementById('next').disabled = true;
+  }
+  document.getElementById('next').onclick = load;
+  load();
+</script>
+</body></html>

@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>Shadow 与 iframe</title></head>
+<body>
+  <h1>组件页</h1>
+  <div id="host-open"></div>
+  <div id="host-closed"></div>
+  <iframe id="f1" src="frame.html" style="width:400px;height:120px;margin-top:20px"></iframe>
+  <div id="res"></div>
+<script>
+  const o = document.getElementById('host-open').attachShadow({ mode: 'open' });
+  o.innerHTML = '<button class="sbtn">开放影子按钮</button>';
+  o.querySelector('button').onclick = (e) => { window.__shadow = 'open:' + e.isTrusted; document.getElementById('res').textContent = window.__shadow; };
+  const c = document.getElementById('host-closed').attachShadow({ mode: 'closed' });
+  c.innerHTML = '<input placeholder="封闭影子输入"><button>封闭影子按钮</button>';
+  c.querySelector('button').onclick = (e) => { window.__shadow = 'closed:' + c.querySelector('input').value + ':' + e.isTrusted; document.getElementById('res').textContent = window.__shadow; };
+</script>
+</body></html>

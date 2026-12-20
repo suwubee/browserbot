@@ -1,0 +1,11 @@
+{
+  "appName": {
+    "message": "BrowserBot : automatisation du navigateur"
+  },
+  "appDesc": {
+    "message": "Automatisation légère du navigateur à usage interne : enregistrement et édition visuels, flux générés par IA et exécution par agent, saisie réelle. Les données restent sur votre machine."
+  },
+  "openPanel": {
+    "message": "Ouvrir le panneau BrowserBot"
+  }
+}
