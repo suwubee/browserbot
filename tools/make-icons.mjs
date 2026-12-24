@@ -34,7 +34,7 @@ function shade(x, y) {
   if (rbox(x, y, 0.5, 0.68, 0.1, 0.022, 0.02) <= 0) over([45, 55, 140], 1);
   return col;
 }
-for (const size of [16, 32, 48, 128]) {
+for (const size of [16, 32, 48, 128, 256]) {
   const buf = Buffer.alloc(size * size * 4);
   const S = 4;
   for (let py = 0; py < size; py++) for (let px = 0; px < size; px++) {
@@ -46,6 +46,7 @@ for (const size of [16, 32, 48, 128]) {
     const a = acc[3] / (S * S), i = (py * size + px) * 4;
     buf[i] = a ? acc[0] / acc[3] : 0; buf[i + 1] = a ? acc[1] / acc[3] : 0; buf[i + 2] = a ? acc[2] / acc[3] : 0; buf[i + 3] = Math.round(a * 255);
   }
-  writeFileSync(out + size + '.png', png(size, size, buf));
+  // 256 的给桌面图标用，编进本机服务
+  writeFileSync(size === 256 ? fileURLToPath(new URL('../bridge/icon.png', import.meta.url)) : out + size + '.png', png(size, size, buf));
 }
 console.log('icons written to', out);

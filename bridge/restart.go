@@ -125,19 +125,38 @@ func runRelaunch(c cli) int {
 		logf("重启浏览器：进程 %d 已经不是 %s", plan.PID, plan.Path)
 		return 1
 	}
-	time.Sleep(400 * time.Millisecond) // 让插件先收到答复、存好标签页列表
-	logf("重启浏览器：请 %s（进程 %d）退出", plan.Path, plan.PID)
-	if err := quitBrowser(plan.PID, envDuration("BROWSERBOT_QUIT_WAIT", 60*time.Second)); err != nil {
+	if err := relaunch(plan); err != nil {
 		logf("重启浏览器：%v", err)
 		return 1
 	}
+	return 0
+}
+
+// 让浏览器正常退出，再按计划打开
+func relaunch(plan relaunchPlan) error {
+	logf("重启浏览器：请 %s（进程 %d）退出", plan.Path, plan.PID)
+	rememberSilent(plan.Path, plan.Args)
+	// Chrome 隔两三秒才把标签页的变化写到磁盘，收到退出信号时不补写：刚打开的页面要等一等才能恢复。
+	// 也让插件先收到答复、存好标签页列表
+	time.Sleep(3 * time.Second)
+	if err := quitBrowser(plan.PID, envDuration("BROWSERBOT_QUIT_WAIT", 60*time.Second)); err != nil {
+		return err
+	}
 	time.Sleep(500 * time.Millisecond) // 配置目录的锁、子进程收尾
 	if err := openBrowser(plan.Path, plan.Args); err != nil {
-		logf("重启浏览器：重新打开失败：%v", err)
-		return 1
+		return fmt.Errorf("重新打开失败：%w", err)
 	}
 	logf("重启浏览器：已用静默参数重新打开")
-	return 0
+	return nil
+}
+
+// 浏览器刚退出时别的 AI 正好有任务，服务会自己去打开浏览器：先记下静默参数，那样打开的也是静默的
+func rememberSilent(path string, args []string) {
+	cfg := loadConfig()
+	cfg.Chrome = (&hostBrowser{Path: path, Args: append(without(args, silentFlag), silentFlag)}).launchCfg()
+	if err := saveConfig(cfg); err != nil {
+		logf("记不下浏览器的启动方式：%v", err)
+	}
 }
 
 func waitExit(pid int, d time.Duration) bool {
@@ -151,14 +170,24 @@ func waitExit(pid int, d time.Duration) bool {
 
 // macOS 经 open 打开：由系统启动应用，权限（麦克风、屏幕录制等）算在浏览器自己头上；-n 避免只是激活另一个正在运行的同名浏览器
 func openBrowser(exe string, args []string) error {
-	if i := strings.Index(exe, ".app/Contents/MacOS/"); runtime.GOOS == "darwin" && i > 0 {
-		a := []string{"-n", "-a", exe[:i+4]}
-		if h := os.Getenv("BROWSERBOT_HOME"); h != "" {
-			a = append(a, "--env", "BROWSERBOT_HOME="+h)
+	if app := macApp(exe); app != "" {
+		a := []string{"-n", "-a", app}
+		for _, k := range []string{"BROWSERBOT_HOME", "BROWSERBOT_DESKTOP"} {
+			if v := os.Getenv(k); v != "" {
+				a = append(a, "--env", k+"="+v)
+			}
 		}
 		return startDetached("/usr/bin/open", append(append(a, "--args"), args...), "")
 	}
 	return startDetached(exe, args, "")
+}
+
+// 程序所在的 .app；不是 macOS 应用时为空
+func macApp(exe string) string {
+	if i := strings.Index(exe, ".app/Contents/MacOS/"); runtime.GOOS == "darwin" && i > 0 {
+		return exe[:i+4]
+	}
+	return ""
 }
 
 var errStillRunning = fmt.Errorf("浏览器没有退出（可能有网页在询问是否离开），没有强制结束它")

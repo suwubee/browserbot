@@ -70,6 +70,7 @@ func runNative(origin string) {
 		Type string          `json:"type"`
 		Port int             `json:"port"`
 		Docs json.RawMessage `json:"docs"`
+		Text shortcutText    `json:"text"`
 	}
 	select {
 	case m, ok := <-msgs:
@@ -80,8 +81,8 @@ func runNative(origin string) {
 	}
 
 	browser := findHostBrowser()
-	// 插件只问是哪个浏览器，或要求重启它：不需要启动服务
-	if hello.Type == "browser" || hello.Type == "restart" {
+	// 插件只问是哪个浏览器，或要求重启它、生成桌面图标：不走连接流程
+	if hello.Type == "browser" || hello.Type == "restart" || hello.Type == "shortcut" {
 		reply := map[string]any{"type": hello.Type, "ok": browser != nil, "version": version}
 		if browser != nil {
 			reply["browser"] = browser.info()
@@ -90,6 +91,13 @@ func runNative(origin string) {
 			if err := scheduleRestart(browser); err != nil {
 				reply["ok"], reply["error"] = false, err.Error()
 				logf("重启浏览器：%v", err)
+			}
+		}
+		if hello.Type == "shortcut" {
+			file, err := requestShortcut(browser, hello.Text)
+			if reply["file"] = file; err != nil {
+				reply["ok"], reply["error"] = false, err.Error()
+				logf("生成图标：%v", err)
 			}
 		}
 		_ = writeNative(os.Stdout, reply)
@@ -189,7 +197,7 @@ func startWithLaunchd(port int) bool {
 	if _, err := os.Stat(launchAgentPath()); err != nil {
 		return false
 	}
-	return exec.Command("launchctl", "kickstart", "gui/"+strconv.Itoa(os.Getuid())+"/"+hostName).Run() == nil
+	return exec.Command("launchctl", "kickstart", serviceJob().target()).Run() == nil
 }
 
 func waitAlive(port int, token string, d time.Duration) bool {

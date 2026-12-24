@@ -32,7 +32,8 @@ func startDetached(exe string, args []string, logPath string) error {
 	if err := cmd.Start(); err != nil {
 		return err
 	}
-	return cmd.Process.Release()
+	go func() { _ = cmd.Wait() }() // 服务一直在运行：它打开的浏览器退出后要收尾，否则留下僵尸进程
+	return nil
 }
 
 func cleanupOldExe() {}

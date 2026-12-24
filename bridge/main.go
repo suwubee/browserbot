@@ -64,6 +64,8 @@ func main() {
 		os.Exit(runUninstall())
 	case "relaunch": // 内部使用：一键重启浏览器时另起的进程
 		os.Exit(runRelaunch(c))
+	case "silent": // 内部使用：双击桌面图标时运行
+		os.Exit(runSilent(c))
 	case "status":
 		os.Exit(runStatus(c))
 	case "version":
@@ -80,7 +82,7 @@ type cli struct {
 	flags map[string][]string
 }
 
-var boolFlags = map[string]bool{"mcp": true, "detach": true, "no-autostart": true, "no-start": true, "help": true}
+var boolFlags = map[string]bool{"mcp": true, "detach": true, "no-autostart": true, "no-start": true, "yes": true, "help": true}
 
 func parseArgs(args []string) cli {
 	c := cli{flags: map[string][]string{}}

@@ -1266,7 +1266,15 @@
     "failed": "The browser did not quit. A page may be asking whether to leave. Answer it and try again, or use the command under \"Do it by hand\".",
     "done": "{browser} restarted in silent mode. Click the toolbar icon to reopen the panel.",
     "doneNoFlag": "{browser} reopened, but silent mode is not on. Quit it completely and use the command under \"Do it by hand\".",
-    "userOnly": "Restarting closes every window, so only the user can do it, from the panel"
+    "userOnly": "Restarting closes every window, so only the user can do it, from the panel",
+    "icon": "Create desktop icon",
+    "iconHint": "Creates a desktop icon. Double-click it to open {browser} in silent mode. If the browser is already open, it asks first, then restarts it and restores your pages.",
+    "iconName": "{browser} (silent)",
+    "iconDone": "Created: {file}. Double-click it to open the browser from now on.",
+    "iconFailed": "{browser} did not quit. A page may be asking whether to leave. Answer it, then double-click the icon again.",
+    "iconNeedService": "The desktop icon needs the local service. Install it once.",
+    "iconNeedUpdate": "The local service is too old to create the icon: download it again and run the install command once.",
+    "iconUserOnly": "Only the user can create the desktop icon, from the panel"
   },
   "scope": {
     "browser": "Whole browser (all web tabs)",

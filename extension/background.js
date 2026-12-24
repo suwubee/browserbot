@@ -8,7 +8,7 @@ import { configureBridge, bridgeEmit, bridgeRequest, bridgeStatus, ensureBridge,
 import { exampleFlows, RETIRED_EXAMPLES, LEGACY_EXAMPLE_HASHES } from './lib/examples.js';
 import { $t, initI18n, trMsg, loadLang, inLang, LANGUAGES } from './i18n/i18n.js';
 import * as tags from './lib/tabtags.js';
-import { browserInfo, requestRestart, cancelRestart, finishRestart, captureTab } from './lib/browser.js';
+import { browserInfo, savePlan, requestRestart, cancelRestart, finishRestart, makeShortcut, captureTab } from './lib/browser.js';
 import { normalizeScope, inScope } from './lib/scope.js';
 
 const ports = new Set();
@@ -481,6 +481,24 @@ const API = {
     // 浏览器还在：多半是有网页在问「要离开吗」，被取消了
     setTimeout(() => { cancelRestart(); broadcast({ type: 'restartFailed' }); }, 65000);
     return {};
+  },
+  // 在桌面生成「静默启动」图标：会往用户的电脑上放东西，只有面板里的用户能用
+  async makeShortcut({ agent }) {
+    if (!tags.isUser(agent)) throw new Error($t('silent.iconUserOnly'));
+    const info = await browserInfo({ fresh: true });
+    if (info.service === 'missing') throw new Error($t('silent.iconNeedService'));
+    const v = { browser: info.name };
+    const r = await makeShortcut({ name: $t('silent.iconName', v), ask: $t('silent.confirm', v), ok: $t('silent.restart'), cancel: $t('common.cancel'), failed: $t('silent.iconFailed', v) });
+    if (r.old) throw new Error($t('silent.iconNeedUpdate'));
+    return r;
+  },
+  // 双击桌面图标、用户同意重启后，由本机服务调用：只存下标签页列表，重新打开后核对。连着的不是要重启的那个浏览器时不存
+  async prepareRestart({ path }) {
+    if ((await browserInfo({ fresh: true })).path !== path) return { saved: false };
+    await savePlan();
+    keepAlive(true);
+    setTimeout(cancelRestart, 65000); // 没有退出
+    return { saved: true };
   },
   // 连接页（服务打开浏览器时打开它）：没勾选就启用本机桥接，等连上服务
   async bridgeConnectNow() {

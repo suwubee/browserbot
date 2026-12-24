@@ -236,7 +236,7 @@ textarea.code { flex: 1; min-height: 300px; width: 100%; white-space: pre; }
 .toast {
   position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%); z-index: 50;
   background: var(--fg); color: var(--bg); padding: 7px 12px; border-radius: 8px; max-width: 90%;
-  box-shadow: 0 6px 20px rgba(0,0,0,.25); font-size: 12px;
+  box-shadow: 0 6px 20px rgba(0,0,0,.25); font-size: 12px; overflow-wrap: anywhere;
 }
 .toast.err { background: var(--err); color: #fff; }
 

@@ -105,7 +105,7 @@ flowchart TB
 | 网络挂钩 | `extension/content/netHook.js` | 567 | 智能 / DOM 模式的 listen：只在监听期间注册，页面环境挂钩 fetch / XHR / WebSocket / EventSource，流式响应边到边读；停止后恢复原生函数 |
 | 数据包解析 | `extension/lib/netparse.js` | 147 | 两条监听路径共用：JSON / SSE / NDJSON 解析、types 规范化、`pick` 取值 |
 | 面板 | `extension/ui/panel.*` | 1989 | 步骤编辑、JSON、流程图、AI、日志 / 数据 / 持久数据集、设置、约定编辑、断点续跑、运行参数表单、提示条警告 |
-| 本机服务 | `bridge/*.go` → `extension/bridge/bin/` | 约 1500 | Go 单文件程序（各平台约 7 MB，只用标准库）：HTTP API、MCP（HTTP 地址 + stdio）、插件连接、本机消息主机、安装 / 登录启动、按需打开浏览器、远程 CDP 代理；token + Origin 校验（见第 9 节） |
+| 本机服务 | `bridge/*.go` → `extension/bridge/bin/` | 约 1500 | Go 单文件程序（各平台约 7 MB，只用标准库）：HTTP API、MCP（HTTP 地址 + stdio）、插件连接、本机消息主机、安装 / 登录启动、按需打开浏览器、静默重启与桌面图标、远程 CDP 代理；token + Origin 校验（见第 9 节） |
 | Python 客户端 | `extension/bridge/browserbot.py` | 354 | 脚本接口（`page.ele(...).input(...)`、`page.listen`） |
 | 测试 | `tests/` | 2029 | 真实 Chrome 测试工具、测试站点、模拟模型服务、真实网站测试 |
 | 开发浏览器 | `tools/dev-browser.mjs` | | 启动装好插件的开发用 Chrome（独立配置、静默参数、调试端口），支持重新加载插件 |
@@ -157,7 +157,7 @@ flowchart TB
 
 ## 5. 调试提示条与输入驱动
 
-### 5.1 实测（Chrome 156，有界面）
+### 5.1 实测（Chrome 156，有界面；2026-12-23 在 Chrome 159 上重测前两行和最后一行，相同）
 
 | 方式 | 接管前视口高度 | 接管后 | 输入是否 isTrusted |
 |---|---:|---:|:-:|
@@ -209,6 +209,13 @@ flowchart TB
 - 后台标签页的视口不更新，不拿来判断。
 
 **一键静默重启**（`lib/browser.js`、`bridge/restart.go`）：本机消息主机沿父进程找到启动它的浏览器（所以 Edge 里重启的是 Edge），另起进程请它正常退出，再用原来的参数加 `--silent-debugger-extension-api --restore-last-session` 打开。不强制结束还有窗口的浏览器。插件事先存下标签页列表，重开后核对，缺的补上。只有面板里的用户能触发。
+- Chrome 隔两三秒才把标签页的变化写到磁盘，收到退出信号时不补写（实测：新配置里刚开完页面就退出，一个标签页都恢复不了；等到写过盘再退出就全部恢复）。所以退出前先等 3 秒。
+- 判断浏览器是否退出要排除僵尸进程：由本机服务打开的浏览器是它的子进程，退出后没收尾时 `kill(pid, 0)` 仍然成功，曾因此误报「没有退出」、不再重新打开。
+- 退出前先把静默参数记进 `config.json`：这时别的 AI 正好有任务、服务自己去打开浏览器，打开的也是静默的。
+
+**桌面图标**（`bridge/shortcut.go`）：设置页「生成桌面图标」→ 本机消息 `shortcut` → 本机服务 `POST /shortcut`（只收进程号和文字，浏览器的程序和参数由服务自己查）。macOS 是 `.app`（主程序是一行 shell 脚本，`LSArchitecturePriority` 写明芯片，否则没装 Rosetta 的电脑会要求安装），Windows 是 `.lnk`，Linux 是 `.desktop`。双击运行 `browserbot-bridge silent --shortcut <编号>`：没开就静默打开，已静默就切到前台，否则先问再重启。
+- 必须由服务来写：Chrome 声明了 `LSFileQuarantineEnabled`，它启动的程序写出的文件都带 `com.apple.quarantine`，未签名的 `.app` 带着它双击会被拦下。服务由 launchd 启动，没有这个问题。服务若是由 Chrome 启动的（安装时用了 `--no-autostart`），就报错说明，不去抹掉标记。
+- 文字按生成时的界面语言存在 `~/.browserbot/shortcuts/`；重启前请插件存标签页列表（`prepareRestart`，只存列表，不关任何东西），插件没连着就靠浏览器自己恢复。
 
 **不抢前台**：运行开始、切换和新开标签页都不激活标签页，除非用户正看着流程所在的那个。真实输入需要页面渲染，对后台标签页用 `Emulation.setFocusEmulationEnabled`。真实点击打开的新标签页会被浏览器放到前台，随即切回（来源用 `webNavigation.onCreatedNavigationTarget` 认，`openerTabId` 是用户正看着的那个）。没有静默启动时截图只能切过去截，截完切回。`waitUser` 和系统级输入仍会切到前台。
 
@@ -413,7 +420,7 @@ flowchart LR
 
 - **本机服务**（`bridge/`，Go 编译成各平台约 7 MB 的单个程序，随插件放在 `extension/bridge/bin/`）：扩展不能监听端口、也不能自己启动程序，所以由本机服务在 `127.0.0.1:17310` 提供 HTTP API、MCP 地址和插件连接（`/ext`，WebSocket）。最初用 Node 脚本实现，但用户电脑不一定有 Node，接入命令里还要写各系统不同的文件路径；改成编译好的程序 + MCP 地址后，各系统的接入方式完全相同（Node 运行时单个就有 140 MB，Go 程序约 7 MB）。
 - **怎么启动**：
-  - 一次性安装 `browserbot-bridge install <插件ID>`：复制到 `~/.browserbot/bin`，登记本机消息主机 `com.browserbot.bridge`（macOS / Linux 写各浏览器用户数据目录下的 `NativeMessagingHosts`，含开发浏览器的独立目录；Windows 写 HKCU 注册表），并设为登录后运行（LaunchAgent / 启动项 / XDG 自启动）。插件下载当前平台的程序（扩展自身网址不能直接下载，页面里先转成 blob），并按系统生成这条命令（macOS 先 `xattr -c` 去掉下载隔离标记；Windows 用 PowerShell，先 `Unblock-File`）。装好后不用重启 Chrome（实测）。macOS 上终端第一次读「下载」文件夹时系统会弹出访问询问，命令停在那里等（询问被别的窗口挡住时看起来像卡住了）：命令开头先 `echo` 一句说明，安装提示里也写明怎么允许、选了不允许后去哪里打开。
+  - 一次性安装 `browserbot-bridge install <插件ID>`：复制到 `~/.browserbot/bin`，登记本机消息主机 `com.browserbot.bridge`（macOS / Linux 写各浏览器用户数据目录下的 `NativeMessagingHosts`，含开发浏览器的独立目录；Windows 写 HKCU 注册表），并设为登录后运行（LaunchAgent / 启动项 / XDG 自启动）。macOS 上更新时先停旧服务，等 launchd 真正注销掉旧任务再登记新的：`launchctl bootout` 命令返回时旧任务往往还在收尾，紧接着登记会失败（错误 5），而 `launchctl load` 失败时退出码也是 0，所以是否成功以能不能查到任务为准（`bridge/launchd.go`）。插件下载当前平台的程序（扩展自身网址不能直接下载，页面里先转成 blob），并按系统生成这条命令（macOS 先 `xattr -c` 去掉下载隔离标记；Windows 用 PowerShell，先 `Unblock-File`）。装好后不用重启 Chrome（实测）。macOS 上终端第一次读「下载」文件夹时系统会弹出访问询问，命令停在那里等（询问被别的窗口挡住时看起来像卡住了）：命令开头先 `echo` 一句说明，安装提示里也写明怎么允许、选了不允许后去哪里打开。
   - 下载的文件名：用 `<a download>` 下载，让 `browserbot-bridge(.exe)` 成为 Chrome 的默认文件名，下载期间再用 `onDeterminingFilename` 放进 `BrowserBot/` 并覆盖旧文件。不用 `chrome.downloads.download` 的 `filename`：下载管理类扩展常按默认名重新指定文件名，后安装的扩展优先，会把它盖掉；blob 地址的默认名是随机 ID，没有 `.exe` 的文件 Windows 不会运行（用户实际遇到，测试里用一个这样的扩展复现）。文件名仍不对时，安装命令先复制成 `.exe` 再运行。
   - 安装包按系统分开（`npm run pack`）：每个 zip 只带该系统的程序，Windows 包约 3.6 MB，全部系统放一起约 15 MB；装错系统的包时，下载按钮给出提示。
   - 文件名带 `.exe` 后，Windows 上的 Chrome 会提示「可能有害」（没有数字签名的程序都会这样），下载停在等待确认：页面调用 `chrome.downloads.acceptDanger` 弹出 Chrome 的「保留 / 舍弃」确认，并在按钮下方说明、给出「打开下载列表」；按钮不变灰，再点一次重新弹出确认，不会重复下载。拦截、取消等结果按 Chrome 的错误码给出对应说明。
@@ -461,7 +468,7 @@ flowchart LR
 - `tests/lib/mock-llm.mjs`：同时模拟 Chat Completions、Responses、Claude Messages，校验请求格式和缓存参数，不消耗真实额度。
 - 多个 AI：两个身份经接口互相操作（拒绝、只读、不传 tabId 用自己的、只能停自己的、释放、空闲超时、关闭标签页）；运行中打开的新标签页、`switchTab`、两个运行同时下载；MCP 会话（HTTP 与 stdio，各自的名字、自己的窗口与标签组、结束会话就释放）、`X-BrowserBot-Agent` 请求头和 Python 客户端；真实侧边栏里的标签页列表、接管确认、设置页的释放与空闲时间。
 - `tests/unit/i18n.test.mjs` 与 `tools/i18n.mjs check`：语言映射、回退链、占位符、内容脚本错误翻译、开发者文档与 bridge 工具一致；各语言包键名、占位符、`${…}` 表达式、HTML 标签与中文源一致。
-- `tests/restart.test.mjs`（`npm run test:restart`）：真实侧边栏里点「静默重启浏览器」，隔离配置的 Chrome 真的退出并由本机服务重开，核对静默参数、两个窗口和标签页。调试接口装的插件重启后不保留，测试会再装一次并放回标签页列表，所以「正常安装的插件重启后自动恢复」这一步没有覆盖到。
+- `tests/restart.test.mjs`（`npm run test:restart`）：真实侧边栏里点「静默重启浏览器」，隔离配置的 Chrome 真的退出并由本机服务重开，核对静默参数、两个窗口和标签页。调试接口装的插件重启后不保留，测试会再装一次并放回标签页列表，所以「正常安装的插件重启后自动恢复」这一步没有覆盖到。接着测桌面图标：真实侧边栏里生成，用 `open` 双击它，覆盖没开、已静默、普通开着三种情况（最后一种用 `--yes` 跳过确认框，刚开完页面就重启也要全部恢复）。
 - 运行：`npm test`（需要 Node 22+ 和 Google Chrome）。
 
 - `tests/real-sites.mjs` / `tests/real-demos.mjs`：在真实网站上运行常见流程，并统计接管次数和视口变化（需要外网）。

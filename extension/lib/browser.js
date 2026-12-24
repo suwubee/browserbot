@@ -39,8 +39,8 @@ const here = (path) => {
   return detectBrowser({ path, brands: ua?.brands || [], platform: ua?.platform || globalThis.navigator?.platform || '' });
 };
 
-async function native(type) {
-  return chrome.runtime.sendNativeMessage(HOST, { type });
+async function native(type, extra) {
+  return chrome.runtime.sendNativeMessage(HOST, { type, ...extra });
 }
 
 // service：ready（可以一键重启）/ old（本机服务太旧，不认识这个请求）/ missing（没装）。silent：null 表示不知道
@@ -70,12 +70,16 @@ const restorable = (u) => /^(https?|file|chrome-extension|chrome|edge|brave):/i.
 const urlOf = (t) => t.url || t.pendingUrl || '';
 const same = (u) => u.replace(/[?#].*$/, '');
 
-export async function requestRestart() {
+export async function savePlan() {
   const wins = (await chrome.windows.getAll({ populate: true })).filter((w) => w.type === 'normal' && !w.incognito);
   const plan = { at: Date.now(), windows: wins.map((w) => w.tabs.filter((t) => restorable(urlOf(t))).map((t) => ({ url: urlOf(t), pinned: t.pinned }))).filter((l) => l.length) };
   // session 里的标记只活在这次浏览器运行期间：后台脚本被唤醒时据此分辨「后台刚重启」和「浏览器已经重启」
   await chrome.storage.session.set({ bbRestarting: true });
   await chrome.storage.local.set({ [PLAN]: plan });
+}
+
+export async function requestRestart() {
+  await savePlan();
   try {
     const r = await native('restart');
     if (r?.type !== 'restart' || !r.ok) throw new Error(r?.error || 'old service');
@@ -137,6 +141,15 @@ export async function finishRestart() {
   }
   const info = await browserInfo({ fresh: true });
   return { silent: info.silent, name: info.name, tabs: plan.windows.reduce((n, w) => n + w.length, 0), added };
+}
+
+// ---------- 桌面图标 ----------
+// 由本机服务在桌面生成；text 是图标名字和双击后提示框里的文字（按当前语言）。返回 { file }；服务太旧、不认识这个请求时 { old: true }
+export async function makeShortcut(text) {
+  const r = await native('shortcut', { text });
+  if (r?.type !== 'shortcut') return { old: true };
+  if (!r.ok) throw new Error(r.error);
+  return { file: r.file };
 }
 
 // ---------- 截图 ----------

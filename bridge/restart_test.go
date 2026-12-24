@@ -2,8 +2,11 @@ package main
 
 import (
 	"os"
+	"os/exec"
 	"reflect"
+	"runtime"
 	"testing"
+	"time"
 )
 
 func TestRelaunchArgs(t *testing.T) {
@@ -33,6 +36,25 @@ func TestLaunchCfg(t *testing.T) {
 	}
 	if _, has := b.info()["args"]; has {
 		t.Error("不应把完整参数告诉插件")
+	}
+}
+
+// 浏览器退出了、父进程没收尾时，不能当成「没有退出」
+func TestZombieIsNotAlive(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip()
+	}
+	cmd := exec.Command("sleep", "30")
+	if err := cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = cmd.Wait() }()
+	if !pidAlive(cmd.Process.Pid) {
+		t.Error("还在运行")
+	}
+	_ = cmd.Process.Kill()
+	if !waitExit(cmd.Process.Pid, 3*time.Second) {
+		t.Error("已经退出，应判断为不在运行")
 	}
 }
 

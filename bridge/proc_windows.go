@@ -3,6 +3,10 @@
 package main
 
 import (
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
 	"syscall"
 	"time"
 	"unsafe"
@@ -28,6 +32,9 @@ var (
 	procGetClassNameW       = winUser32.NewProc("GetClassNameW")
 	procPostMessageW        = winUser32.NewProc("PostMessageW")
 	procSendMessageTimeoutW = winUser32.NewProc("SendMessageTimeoutW")
+	procMessageBoxW         = winUser32.NewProc("MessageBoxW")
+	procSHGetKnownFolder    = syscall.NewLazyDLL("shell32.dll").NewProc("SHGetKnownFolderPath")
+	procCoTaskMemFree       = syscall.NewLazyDLL("ole32.dll").NewProc("CoTaskMemFree")
 	enumWindowsCallback     uintptr
 	enumPID                 uint32
 	enumFound               []uintptr
@@ -68,6 +75,53 @@ func procInfo(pid int) (ppid int, exe string, argv []string, ok bool) {
 	}
 	return ppid, exe, commandLine(h), true
 }
+
+// 运行着这个程序的所有进程（先按文件名筛，完整路径由调用者核对）
+func pidsOf(exe string) []int {
+	snap, err := syscall.CreateToolhelp32Snapshot(syscall.TH32CS_SNAPPROCESS, 0)
+	if err != nil {
+		return nil
+	}
+	defer syscall.CloseHandle(snap)
+	var out []int
+	var e syscall.ProcessEntry32
+	e.Size = uint32(unsafe.Sizeof(e))
+	for err = syscall.Process32First(snap, &e); err == nil; err = syscall.Process32Next(snap, &e) {
+		if strings.EqualFold(syscall.UTF16ToString(e.ExeFile[:]), filepath.Base(exe)) {
+			out = append(out, int(e.ProcessID))
+		}
+	}
+	return out
+}
+
+// 桌面可能被移到别处（例如 OneDrive）：问系统
+func desktopDir() string {
+	id := syscall.GUID{Data1: 0xB4BFCC3A, Data2: 0xDB2C, Data3: 0x424C, Data4: [8]byte{0xB0, 0x29, 0x7F, 0xE9, 0x9A, 0x87, 0xC6, 0x41}}
+	var p *uint16
+	r, _, _ := procSHGetKnownFolder.Call(uintptr(unsafe.Pointer(&id)), 0, 0, uintptr(unsafe.Pointer(&p)))
+	if p != nil {
+		defer procCoTaskMemFree.Call(uintptr(unsafe.Pointer(p)))
+	}
+	if r == 0 && p != nil {
+		return utf16PtrToString(p)
+	}
+	home, _ := os.UserHomeDir()
+	return filepath.Join(home, "Desktop")
+}
+
+func hideWindow(cmd *exec.Cmd) { cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true} }
+
+func messageBox(title, text string, flags uintptr) uintptr {
+	t, _ := syscall.UTF16PtrFromString(title)
+	m, _ := syscall.UTF16PtrFromString(text)
+	const front = 0x10000 | 0x40000 // MB_SETFOREGROUND | MB_TOPMOST
+	r, _, _ := procMessageBoxW.Call(0, uintptr(unsafe.Pointer(m)), uintptr(unsafe.Pointer(t)), flags|front)
+	return r
+}
+
+func askUser(t shortcutText) bool { return messageBox(t.Name, t.Ask, 0x1|0x30) == 1 } // 确定 / 取消
+
+func tellUser(title, msg string) { messageBox(title, msg, 0x10) }
 
 func commandLine(h syscall.Handle) []string {
 	if procNtQueryInfoProcess.Find() != nil {

@@ -18,6 +18,7 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
+	"time"
 )
 
 var winBrowserKeys = []string{
@@ -114,6 +115,11 @@ func runInstall(c cli) int {
 		return 1
 	}
 
+	// 已有旧版本服务在运行：让它退出，用新程序重新启动。要在设置自动运行之前：macOS 登记后立即启动新服务，
+	// 端口还被占着它就直接退出，launchd 要隔 10 秒才肯再启动它
+	if ok, _ := probe(port, token); ok {
+		shutdownService(port, token)
+	}
 	autostart := "否"
 	if !c.has("no-autostart") {
 		if err := installAutostart(target); err != nil {
@@ -122,17 +128,15 @@ func runInstall(c cli) int {
 			autostart = "是"
 		}
 	}
-	// 已有旧版本服务在运行：让它退出，用新程序重新启动
-	if ok, _ := probe(port, token); ok {
-		shutdownService(port, token)
-	}
 	service := "未启动（--no-start）"
-	if !c.has("no-start") {
-		if st, err := ensureService(port, token); err != nil {
-			service = "启动失败：" + err.Error()
-		} else {
-			service = fmt.Sprintf("运行中（%s）", st)
+	if c.has("no-start") {
+		if runtime.GOOS == "darwin" && autostart == "是" && waitAlive(port, token, 8*time.Second) { // 登记时已经启动了
+			shutdownService(port, token)
 		}
+	} else if st, err := startInstalled(port, token, autostart == "是"); err != nil {
+		service = "启动失败：" + err.Error()
+	} else {
+		service = fmt.Sprintf("运行中（%s）", st)
 	}
 	fmt.Printf(`已安装 BrowserBot 本机服务 v%s
   程序：%s
@@ -143,6 +147,21 @@ func runInstall(c cli) int {
 下一步：回到插件「设置 → 本机桥接」勾选启用（已勾选的会自动连上），然后复制接入命令到编程工具。
 `, version, target, len(registered), autostart, service, port, dataPath("token"))
 	return 0
+}
+
+// 启动装好的服务。macOS 上确认它是 launchd 启动的：停掉旧服务到登记新任务之间，插件可能正好让本机消息主机
+// 直接启动了一个，它占着端口，launchd 的那个就退出了
+func startInstalled(port int, token string, autostart bool) (string, error) {
+	st, err := ensureService(port, token)
+	if err != nil || runtime.GOOS != "darwin" || !autostart {
+		return st, err
+	}
+	loaded, pid := serviceJob().state()
+	if p := pingPort(port); loaded && p != nil && p.PID != pid {
+		shutdownService(port, token)
+		return ensureService(port, token)
+	}
+	return st, nil
 }
 
 // 复制本程序到固定位置。Windows 不能覆盖正在运行的程序：先把旧文件改名为 .old
@@ -262,12 +281,7 @@ func installAutostart(exe string) error {
 		if err := writeFileAtomic(launchAgentPath(), []byte(plist), 0o644); err != nil {
 			return err
 		}
-		uid := strconv.Itoa(os.Getuid())
-		_ = exec.Command("launchctl", "bootout", "gui/"+uid+"/"+hostName).Run()
-		if err := exec.Command("launchctl", "bootstrap", "gui/"+uid, launchAgentPath()).Run(); err != nil {
-			return exec.Command("launchctl", "load", "-w", launchAgentPath()).Run()
-		}
-		return nil
+		return serviceJob().register()
 	case "windows":
 		return exec.Command("reg", "add", winRunKey, "/v", "BrowserBotBridge", "/t", "REG_SZ", "/d", `"`+exe+`" serve --detach`, "/f").Run()
 	default:
@@ -283,7 +297,7 @@ func runUninstall() int {
 	}
 	switch runtime.GOOS {
 	case "darwin":
-		_ = exec.Command("launchctl", "bootout", "gui/"+strconv.Itoa(os.Getuid())+"/"+hostName).Run()
+		_ = serviceJob().remove()
 		_ = os.Remove(launchAgentPath())
 	case "windows":
 		_ = exec.Command("reg", "delete", winRunKey, "/v", "BrowserBotBridge", "/f").Run()
@@ -299,6 +313,7 @@ func runUninstall() int {
 		}
 	}
 	_ = os.Remove(dataPath("native", hostName+".json"))
+	removeShortcuts()
 	shutdownService(port, loadOrCreateToken())
 	if runtime.GOOS != "windows" {
 		_ = os.Remove(installedExe())

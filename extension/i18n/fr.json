@@ -1266,7 +1266,15 @@
     "failed": "Le navigateur ne s’est pas fermé. Une page demande peut-être s’il faut la quitter. Répondez puis réessayez, ou utilisez la commande de « Le faire à la main ».",
     "done": "{browser} a redémarré en mode silencieux. Cliquez sur l’icône de la barre d’outils pour rouvrir le panneau.",
     "doneNoFlag": "{browser} s’est rouvert, mais le mode silencieux n’est pas actif. Quittez-le complètement et utilisez la commande de « Le faire à la main ».",
-    "userOnly": "Le redémarrage ferme toutes les fenêtres : seul l’utilisateur peut le lancer, depuis le panneau"
+    "userOnly": "Le redémarrage ferme toutes les fenêtres : seul l’utilisateur peut le lancer, depuis le panneau",
+    "icon": "Créer une icône sur le bureau",
+    "iconHint": "Crée une icône sur le bureau. Double-cliquez dessus pour ouvrir {browser} en mode silencieux. S’il est déjà ouvert, une confirmation est demandée, puis il redémarre et restaure vos pages.",
+    "iconName": "{browser} (silencieux)",
+    "iconDone": "Créée : {file}. Double-cliquez dessus désormais pour ouvrir le navigateur.",
+    "iconFailed": "{browser} ne s’est pas fermé. Une page demande peut-être s’il faut la quitter. Répondez, puis double-cliquez à nouveau sur l’icône.",
+    "iconNeedService": "L’icône nécessite le service local. Installez-le une fois.",
+    "iconNeedUpdate": "Le service local est trop ancien pour créer l’icône : téléchargez-le à nouveau et exécutez la commande d’installation une fois.",
+    "iconUserOnly": "Seul l’utilisateur peut créer l’icône du bureau, depuis le panneau"
   },
   "scope": {
     "browser": "Tout le navigateur (tous les onglets web)",

@@ -1266,7 +1266,15 @@
     "failed": "O navegador não foi encerrado. Talvez uma página esteja perguntando se deseja sair. Responda e tente de novo, ou use o comando em \"Fazer manualmente\".",
     "done": "O {browser} foi reiniciado em modo silencioso. Clique no ícone da barra para reabrir o painel.",
     "doneNoFlag": "O {browser} foi reaberto, mas o modo silencioso não está ativo. Encerre-o por completo e use o comando em \"Fazer manualmente\".",
-    "userOnly": "Reiniciar fecha todas as janelas, então só o usuário pode fazer isso, pelo painel"
+    "userOnly": "Reiniciar fecha todas as janelas, então só o usuário pode fazer isso, pelo painel",
+    "icon": "Criar ícone na área de trabalho",
+    "iconHint": "Cria um ícone na área de trabalho. Clique duas vezes nele para abrir o {browser} em modo silencioso. Se ele já estiver aberto, primeiro pergunta, depois reinicia e restaura as páginas.",
+    "iconName": "{browser} (silencioso)",
+    "iconDone": "Criado: {file}. De agora em diante, clique duas vezes nele para abrir o navegador.",
+    "iconFailed": "O {browser} não foi encerrado. Talvez uma página esteja perguntando se deseja sair. Responda e clique duas vezes no ícone de novo.",
+    "iconNeedService": "O ícone precisa do serviço local. Instale-o uma vez.",
+    "iconNeedUpdate": "O serviço local é antigo demais para criar o ícone: baixe-o novamente e execute o comando de instalação uma vez.",
+    "iconUserOnly": "Só o usuário pode criar o ícone da área de trabalho, pelo painel"
   },
   "scope": {
     "browser": "Navegador inteiro (todas as abas web)",

@@ -72,6 +72,8 @@ Main tools: `browser_snapshot`, `browser_run_steps`, `browser_save_flow`, `brows
 
 Chrome shows a banner whenever an extension uses the debugger API. BrowserBot avoids that API for ordinary steps. If you do see the banner, click **Restart browser silently**. Your windows and tabs come back, and the banner stays away until you next quit the browser. Unsent form text and private windows are lost. The button needs the local service; without it, the panel shows the right command for your browser.
 
+Opening the browser the usual way later is not silent. To make it easy, click **Create desktop icon** in Settings and open the browser with that icon from then on. If the browser is already open without silent mode, the icon asks first, then restarts it and restores your pages. If it is already silent, the icon just brings it to the front.
+
 ### 5. Use the real mouse and keyboard
 
 1. Tick **Local bridge** in Settings and install the local service.

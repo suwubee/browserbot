@@ -226,6 +226,22 @@ func (s *service) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			removePid()
 			os.Exit(0)
 		}()
+	case r.Method == http.MethodPost && r.URL.Path == "/shortcut": // 本机消息主机转来的：生成桌面图标
+		var p struct {
+			PID  int          `json:"pid"`
+			Text shortcutText `json:"text"`
+		}
+		if err := json.NewDecoder(io.LimitReader(r.Body, 1<<20)).Decode(&p); err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]any{"error": err.Error()})
+			return
+		}
+		file, err := shortcutForPID(p.PID, p.Text)
+		if err != nil {
+			logf("生成图标：%v", err)
+			writeJSON(w, http.StatusBadRequest, map[string]any{"error": err.Error()})
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"file": file})
 	case r.Method == http.MethodPost && strings.HasPrefix(r.URL.Path, "/api/"):
 		s.handleAPI(w, r, strings.TrimPrefix(r.URL.Path, "/api/"))
 	default:

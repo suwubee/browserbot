@@ -1266,7 +1266,15 @@
     "failed": "Der Browser wurde nicht beendet. Vielleicht fragt eine Seite, ob Sie sie verlassen möchten. Antworten Sie und versuchen Sie es erneut, oder nutzen Sie den Befehl unter „Von Hand erledigen“.",
     "done": "{browser} wurde im stillen Modus neu gestartet. Klicken Sie auf das Symbol in der Leiste, um das Panel wieder zu öffnen.",
     "doneNoFlag": "{browser} wurde wieder geöffnet, aber der stille Modus ist nicht aktiv. Beenden Sie ihn vollständig und nutzen Sie den Befehl unter „Von Hand erledigen“.",
-    "userOnly": "Ein Neustart schließt alle Fenster, daher kann ihn nur der Benutzer im Panel auslösen"
+    "userOnly": "Ein Neustart schließt alle Fenster, daher kann ihn nur der Benutzer im Panel auslösen",
+    "icon": "Desktop-Symbol erstellen",
+    "iconHint": "Erstellt ein Symbol auf dem Desktop. Ein Doppelklick öffnet {browser} im stillen Modus. Läuft der Browser schon, wird erst gefragt, dann neu gestartet und die Seiten werden wiederhergestellt.",
+    "iconName": "{browser} (still)",
+    "iconDone": "Erstellt: {file}. Öffnen Sie den Browser künftig per Doppelklick darauf.",
+    "iconFailed": "{browser} wurde nicht beendet. Vielleicht fragt eine Seite, ob Sie sie verlassen möchten. Antworten Sie und doppelklicken Sie erneut auf das Symbol.",
+    "iconNeedService": "Für das Symbol wird der lokale Dienst benötigt. Installieren Sie ihn einmal.",
+    "iconNeedUpdate": "Der lokale Dienst ist zu alt, um das Symbol zu erstellen: Laden Sie ihn erneut herunter und führen Sie den Installationsbefehl einmal aus.",
+    "iconUserOnly": "Nur der Benutzer kann das Desktop-Symbol im Panel erstellen"
   },
   "scope": {
     "browser": "Ganzer Browser (alle Web-Tabs)",

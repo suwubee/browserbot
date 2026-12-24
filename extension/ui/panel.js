@@ -1940,20 +1940,39 @@ async function refreshSilent() {
   $('#btnRestart').textContent = need ? $t('silent.install') : $t('silent.restart');
   $('#silentState').textContent = info.silent ? $t('silent.on', vars) : info.silent === false ? $t('silent.off', vars) : need;
   $('#btnRestart2').hidden = info.silent !== false;
+  $('#iconHint').textContent = $t('silent.iconHint', vars);
   return info;
+}
+
+// 带用户去设置页的「本机桥接」安装或更新服务
+async function goInstallService(message) {
+  if (!S.settings.bridge.enabled) { // 启用后设置页会显示下载和安装步骤
+    S.settings = await call('saveSettings', { settings: { bridge: { enabled: true } } });
+    await syncBridgeFields();
+  }
+  switchTab('settings');
+  $('#bridgeEnabled').scrollIntoView({ block: 'center' });
+  toast(message, false, 6000);
+}
+
+// 桌面图标：双击就静默打开浏览器，或确认后静默重启
+async function makeIcon() {
+  const info = await call('browserInfo', { fresh: true }).catch(() => null);
+  if (!info || info.service === 'missing') return goInstallService($t('silent.iconNeedService'));
+  $('#btnIcon').disabled = true;
+  try {
+    const { file } = await call('makeShortcut');
+    toast($t('silent.iconDone', { file }), false, 10000);
+  } catch (e) {
+    toast(e.message, true, 8000);
+  } finally {
+    $('#btnIcon').disabled = false;
+  }
 }
 
 async function restartBrowser() {
   const info = await call('browserInfo', { fresh: true }).catch(() => null);
-  if (info?.service !== 'ready') {
-    if (!S.settings.bridge.enabled) { // 启用后设置页会显示下载和安装步骤
-      S.settings = await call('saveSettings', { settings: { bridge: { enabled: true } } });
-      await syncBridgeFields();
-    }
-    switchTab('settings');
-    $('#bridgeEnabled').scrollIntoView({ block: 'center' });
-    return toast($t(info?.service === 'old' ? 'silent.needUpdate' : 'silent.needService'), false, 6000);
-  }
+  if (info?.service !== 'ready') return goInstallService($t(info?.service === 'old' ? 'silent.needUpdate' : 'silent.needService'));
   if (!(await confirmAsk($t('silent.confirm', { browser: info.name }), $t('silent.restart')))) return;
   $('#btnRestart').disabled = $('#btnRestart2').disabled = true;
   try {
@@ -1986,6 +2005,7 @@ function setupMonitorUi() {
   $$('[data-copy-cmd]').forEach((b) => b.addEventListener('click', () => copyText(S.browser?.command || '', $t('panel.cmdCopied'))));
   $('#btnRestart').addEventListener('click', restartBrowser);
   $('#btnRestart2').addEventListener('click', restartBrowser);
+  $('#btnIcon').addEventListener('click', makeIcon);
   $('#btnCloseWarn').addEventListener('click', () => { $('#infobarWarn').hidden = true; });
   $('#btnHideWarn').addEventListener('click', () => {
     $('#infobarWarn').hidden = true;

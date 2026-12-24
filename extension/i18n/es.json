@@ -1266,7 +1266,15 @@
     "failed": "El navegador no se cerró. Quizá una página pregunta si quieres salir. Respóndela e inténtalo de nuevo, o usa el comando de «Hacerlo a mano».",
     "done": "{browser} se reinició en modo silencioso. Haz clic en el icono de la barra para reabrir el panel.",
     "doneNoFlag": "{browser} se reabrió, pero el modo silencioso no está activo. Ciérralo por completo y usa el comando de «Hacerlo a mano».",
-    "userOnly": "Reiniciar cierra todas las ventanas, así que solo el usuario puede hacerlo desde el panel"
+    "userOnly": "Reiniciar cierra todas las ventanas, así que solo el usuario puede hacerlo desde el panel",
+    "icon": "Crear icono en el escritorio",
+    "iconHint": "Crea un icono en el escritorio. Haz doble clic para abrir {browser} en modo silencioso. Si ya está abierto, primero pregunta y luego lo reinicia y restaura las páginas.",
+    "iconName": "{browser} (silencioso)",
+    "iconDone": "Creado: {file}. A partir de ahora, haz doble clic en él para abrir el navegador.",
+    "iconFailed": "{browser} no se cerró. Quizá una página pregunta si quieres salir. Respóndela y vuelve a hacer doble clic en el icono.",
+    "iconNeedService": "El icono necesita el servicio local. Instálalo una vez.",
+    "iconNeedUpdate": "El servicio local es demasiado antiguo para crear el icono: descárgalo de nuevo y ejecuta el comando de instalación una vez.",
+    "iconUserOnly": "Solo el usuario puede crear el icono del escritorio, desde el panel"
   },
   "scope": {
     "browser": "Todo el navegador (todas las pestañas web)",
