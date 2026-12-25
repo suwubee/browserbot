@@ -156,6 +156,8 @@
     "nativeBusy": "Otro flujo está usando la entrada del sistema: el ratón y el teclado reales solo pueden servir a un flujo a la vez",
     "nativeBusyBy": "La entrada del sistema la está usando un flujo de {name}: el ratón y el teclado reales solo pueden servir a un flujo a la vez",
     "nativeStart": "Entrada del sistema: no toques el ratón ni el teclado durante la ejecución; mover el ratón detiene el flujo",
+    "nativeBlocked": "Se canceló el clic porque el destino está cubierto, cambió o se deshabilitó.",
+    "nativeUnconfirmed": "La página no confirmó el clic. Comprueba el resultado antes de volver a intentarlo.",
     "nativeNoPointer": "La página no recibe eventos reales del ratón, así que no se hizo clic: puede que otra ventana cubra el navegador",
     "native_unsupported": "La entrada del sistema aún no está disponible en este sistema (solo macOS, Windows y Linux con X11)",
     "native_denied": "El sistema no ha autorizado el envío de eventos de ratón y teclado: activa el permiso de Accesibilidad como se indica en Ajustes",

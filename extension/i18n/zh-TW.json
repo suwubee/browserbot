@@ -156,6 +156,8 @@
     "nativeBusy": "另一個流程正在使用系統級輸入：真實的滑鼠鍵盤同一時間只能給一個流程用",
     "nativeBusyBy": "系統級輸入正由 {name} 的流程使用：真實的滑鼠鍵盤同一時間只能給一個流程用",
     "nativeStart": "系統級輸入：執行期間請不要動滑鼠和鍵盤，移動滑鼠會讓流程停止",
+    "nativeBlocked": "點擊目標被遮擋、已變更或無法使用，已停止點擊",
+    "nativeUnconfirmed": "頁面未確認點擊。請先檢查結果再操作",
     "nativeNoPointer": "頁面收不到真實滑鼠事件，沒有點擊：瀏覽器視窗可能被別的視窗擋住了",
     "native_unsupported": "這個系統暫不支援系統級輸入（支援 macOS、Windows，以及 Linux 的 X11 桌面）",
     "native_denied": "系統沒有授權傳送滑鼠鍵盤事件：請在設定頁依提示打開「輔助使用」權限",

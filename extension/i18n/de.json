@@ -156,6 +156,8 @@
     "nativeBusy": "Ein anderer Ablauf nutzt bereits die Eingabe auf Systemebene: Maus und Tastatur können nur einem Ablauf gleichzeitig dienen",
     "nativeBusyBy": "Die Eingabe auf Systemebene wird von einem Ablauf von {name} genutzt: Maus und Tastatur können nur einem Ablauf gleichzeitig dienen",
     "nativeStart": "Eingabe auf Systemebene: Maus und Tastatur während des Ablaufs nicht berühren; Bewegen der Maus stoppt den Ablauf",
+    "nativeBlocked": "Klick abgebrochen. Das Ziel ist verdeckt, geändert oder deaktiviert.",
+    "nativeUnconfirmed": "Die Seite hat den Klick nicht bestätigt. Prüfe das Ergebnis vor einem erneuten Versuch.",
     "nativeNoPointer": "Die Seite empfängt keine echten Mausereignisse, daher wurde nichts geklickt: Möglicherweise verdeckt ein anderes Fenster den Browser",
     "native_unsupported": "Eingabe auf Systemebene ist auf diesem System noch nicht verfügbar (nur macOS, Windows und Linux mit X11)",
     "native_denied": "Das System erlaubt das Senden von Maus- und Tastaturereignissen nicht: Aktiviere die Berechtigung für Bedienungshilfen wie in den Einstellungen beschrieben",

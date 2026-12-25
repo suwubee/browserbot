@@ -1,6 +1,6 @@
 {
   "name": "browserbot",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "private": true,
   "license": "MIT",
   "description": "Browser automation extension for Chrome and Edge: recorder, AI agent, MCP server, HTTP API",
@@ -8,7 +8,7 @@
   "type": "module",
   "scripts": {
     "test": "npm run test:unit && node tests/e2e.test.mjs",
-    "test:unit": "node tests/unit/expr.test.mjs && node tests/unit/netparse.test.mjs && node tests/unit/human.test.mjs && node tests/unit/scope.test.mjs && node tests/unit/i18n.test.mjs && node tools/i18n.mjs check",
+    "test:unit": "node tests/unit/expr.test.mjs && node tests/unit/netparse.test.mjs && node tests/unit/human.test.mjs && node tests/unit/scope.test.mjs && node tests/unit/bridge.test.mjs && node tests/unit/i18n.test.mjs && node tools/i18n.mjs check",
     "test:e2e": "node tests/e2e.test.mjs",
     "test:restart": "node tests/restart.test.mjs",
     "test:bridge": "cd bridge && ${GO:-go} test -count=1 ./...",

@@ -2324,6 +2324,47 @@ test('系统级输入的保护：确认不了不点、不在前台不动、动�
   }
 });
 
+test('系统级输入：遮挡或失效时不按下，回执丢失时不重试', async ({ b }) => {
+  const t = await b.open(`${SITE}/observe.html`);
+  nativeEnv(t);
+  await nativeOn(b);
+  try {
+    for (const mode of ['covered', 'hover', 'disabled', 'lost']) {
+      ok(await steps(b, t.tabId, [{ cmd: 'hover', target: '#a' }], { human: false }));
+      await t.eval(`(() => {
+        document.querySelector('#test')?.remove();
+        document.querySelector('#mask')?.remove();
+        const el = document.createElement('button');
+        el.id = 'test';
+        el.style.cssText = 'position:fixed;left:370px;top:275px;width:120px;height:56px;z-index:100';
+        document.body.append(el);
+        function cover() {
+          const overlay = el.cloneNode();
+          overlay.id = 'mask';
+          overlay.style.zIndex = '200';
+          document.body.append(overlay);
+        }
+        switch (${JSON.stringify(mode)}) {
+          case 'covered': cover(); break;
+          case 'hover': el.addEventListener('mouseenter', cover, { once: true }); break;
+          case 'disabled': el.addEventListener('mouseenter', () => { el.disabled = true; }, { once: true }); break;
+          case 'lost': window.addEventListener('click', e => e.stopImmediatePropagation(), true); break;
+        }
+        window.__log.length = 0;
+      })()`);
+      writeFileSync(INPUT_LOG, '');
+      const r = await steps(b, t.tabId, [{ cmd: 'click', target: '#test', opts: { retry: mode === 'lost' ? 1 : 0 } }], { human: false });
+      assert.equal(r.ok, false, mode);
+      assert.match(r.error, mode === 'lost' ? /未确认点击/ : /已停止点击/);
+      assert.equal(inputOps().filter(op => op.op === 'button' && op.down).length, mode === 'lost' ? 1 : 0, mode);
+      assert.deepEqual(await t.eval("window.__log.filter(e => e.type === 'click').map(e => [e.target, e.trusted])"), mode === 'lost' ? [['test', true]] : [], mode);
+    }
+  } finally {
+    await nativeOff(b);
+    await b.cdp.send('Target.closeTarget', { targetId: t.targetId }).catch(() => {});
+  }
+});
+
 test('系统级输入的文字：中文用粘贴、长文本、输入法接走按键、密码框只敲键', async ({ b }) => {
   await nativeOn(b);
   const t = await b.open(`${SITE}/observe.html`);

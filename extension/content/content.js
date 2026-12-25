@@ -54,10 +54,7 @@
     return { x, y };
   }
 
-  function hitTest(el) {
-    const r = el.getBoundingClientRect();
-    const doc = el.ownerDocument;
-    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  function topElement(doc, cx, cy) {
     let hit = doc.elementFromPoint(cx, cy);
     for (let i = 0; hit && i < 20; i++) {
       const sr = L.shadowOf(hit);
@@ -65,10 +62,31 @@
       if (!inner || inner === hit) break;
       hit = inner;
     }
-    if (!hit || hit === el || el.contains(hit) || composedContains(hit, el)) return null;
-    // label 关联的控件也算命中
-    if (hit.tagName === 'LABEL' && hit.control === el) return null;
     return hit;
+  }
+
+  function hitsElement(el, hit) {
+    return !!hit && (hit === el || el.contains(hit) || composedContains(hit, el) ||
+      (hit.tagName === 'LABEL' && hit.control === el));
+  }
+
+  function hitTest(el) {
+    const r = el.getBoundingClientRect();
+    const hit = topElement(el.ownerDocument, r.left + r.width / 2, r.top + r.height / 2);
+    return hitsElement(el, hit) ? null : hit;
+  }
+
+  // 轨迹结束后页面可能已经变化。检查最后一次真实坐标处的原元素及其同源父框架。
+  function canPress(el) {
+    if (!realPointer || !el?.isConnected || el.matches(':disabled') || el.getAttribute('aria-disabled') === 'true') return false;
+    for (let node = el; node;) {
+      const off = frameOffset(node);
+      const doc = node.ownerDocument;
+      if (!hitsElement(node, topElement(doc, realPointer.x - off.x, realPointer.y - off.y))) return false;
+      if (doc === document) return true;
+      node = doc.defaultView?.frameElement;
+    }
+    return false;
   }
 
   function composedContains(a, b) {
@@ -834,12 +852,14 @@
     },
     fieldState: () => ({ composing, pageFocus: document.hasFocus() }),
     inputArm: (a) => {
+      // 不按原选择器另找替代元素，以免误点刚刚出现的新控件。
+      if (a.verify && !canPress(handles.get(a.handle)?.deref())) return { ready: false };
       sawClicks = 0;
       sawKeyups = 0;
       watchInput(window);
       const el = a.handle || a.target ? pick(a).el : null;
       if (el && el.ownerDocument !== document) watchInput(el.ownerDocument.defaultView);
-      return {};
+      return { ready: true };
     },
     inputSettled: async ({ clicks = 0, keys = 0, wait = 800 }) => {
       const t0 = performance.now();

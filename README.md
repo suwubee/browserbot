@@ -9,7 +9,7 @@ English · [简体中文](README.zh-CN.md) · [Download](../../releases/latest) 
 - **Record and replay.** Click through a task once. Pause, undo a step, pick text to extract, turn typed values into parameters.
 - **MCP server for AI coding tools.** Works with Claude Code, Codex, Cursor, VS Code and Claude Desktop. The AI can save what it did as a flow you can run later without AI.
 - **Runs where you want.** One tab, every tab of chosen sites, or the whole browser. Runs stay in the background and leave the tab you are reading alone.
-- **Hardware-level mouse and keyboard.** System-level input sends real operating system events (CGEvent on macOS, SendInput on Windows, XTEST on Linux), so pages see `isTrusted=true`, just like your own hands.
+- **System-level mouse and keyboard.** BrowserBot moves the desktop pointer and sends operating system events through CGEvent on macOS, SendInput on Windows and XTEST on Linux. The browser reports `isTrusted=true`. Windows can identify these events as software input.
 - **No debugging banner by default.** Ordinary steps use DOM events. For real input (`isTrusted=true`), restart the browser silently with one click or use system-level input.
 - **Web scraping.** Lists to CSV or JSON, network responses, SSE and WebSocket messages.
 - **AI flows.** Describe a task and get editable steps. Claude, OpenAI and compatible gateways, with your own API key.
@@ -80,7 +80,9 @@ Opening the browser the usual way later is not silent. To make it easy, click **
 2. Set the engine to **System-level input**. On macOS, allow BrowserBot under **Privacy & Security → Accessibility**. Windows needs no permission. Linux needs X11, or a browser started with `--ozone-platform=x11` on Wayland.
 3. Run the flow and leave the mouse alone. The browser window must stay in front; moving the mouse stops the run.
 
-BrowserBot checks that the browser is in front before every action, and that the page really sees the pointer on the target before it clicks. Only you can turn this engine on; flows and AI tools cannot.
+Only you can enable system-level input in Settings. Before pressing a mouse button, BrowserBot checks the foreground window and uses the pointer position reported by the page. For element clicks it also checks that the original element is still enabled and under the pointer. A blocked click fails without falling back to a scripted click.
+
+If the page cannot confirm a click, check the result before trying again. The step skips automatic retries when the page reports too few click events. For important actions, add a step that checks the expected result, such as a confirmation number.
 
 ### 6. Call it from a script
 
@@ -100,7 +102,8 @@ rows = page.scrape('css:#b_results > li.b_algo', {'title': 'css:h2', 'link': 'cs
 ## Tested and not tested
 
 - Tested on macOS with Chrome: an end-to-end suite that clicks through the real side panel, and a test that restarts an isolated browser. System-level input was also measured with the real mouse and keyboard on one Mac; the automated tests use a simulated driver.
-- The Windows and Linux services compile, and parts are tested with simulated systems. They have **not** been run on real Windows or Linux desktops, or in Edge. Reports are very welcome.
+- Tested on Windows 11 with Chrome 159 and Edge 159 using local pages. Tests covered system-level clicks at 80%, 100%, 125% and 150% page zoom, dragging, wheel input and typing. Both browsers stopped clicks when a target was covered or disabled on hover.
+- The Linux driver has been tested with a simulated X server. Tests on a real Linux desktop are still needed.
 - The local service is not code-signed, so Windows and Chrome may warn about the download.
 
 ## Privacy and security

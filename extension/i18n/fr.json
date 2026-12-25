@@ -156,6 +156,8 @@
     "nativeBusy": "Un autre flux utilise déjà la saisie système : la vraie souris et le vrai clavier ne servent qu’un flux à la fois",
     "nativeBusyBy": "La saisie système est utilisée par un flux de {name} : la vraie souris et le vrai clavier ne servent qu’un flux à la fois",
     "nativeStart": "Saisie système : ne touchez ni la souris ni le clavier pendant l’exécution ; bouger la souris arrête le flux",
+    "nativeBlocked": "Clic annulé car la cible est masquée, modifiée ou désactivée.",
+    "nativeUnconfirmed": "La page n’a pas confirmé le clic. Vérifiez le résultat avant de réessayer.",
     "nativeNoPointer": "La page ne reçoit pas de vrais événements de souris, donc aucun clic n’a été fait : une autre fenêtre recouvre peut-être le navigateur",
     "native_unsupported": "La saisie système n’est pas encore disponible sur ce système (macOS, Windows et Linux avec X11 uniquement)",
     "native_denied": "Le système n’a pas autorisé l’envoi d’événements de souris et de clavier : activez l’autorisation Accessibilité comme indiqué dans les paramètres",

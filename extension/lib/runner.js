@@ -364,7 +364,7 @@ export class Run {
         return out;
       } catch (e) {
         if (e.stopped) throw e;
-        if (attempt++ < retry) {
+        if (!e.noRetry && attempt++ < retry) {
           this.log('warn', $t('run.retry', { n: i + 1, attempt, retry, err: e.message }));
           await this.sleep(800);
           continue;
@@ -747,9 +747,14 @@ export class Run {
   async nativeClick(a, p, off, { button = 'left', count = 1, el } = {}) {
     await this.nativePoint(a, p, off, { el });
     if (this.human) await this.sleep(H.dwell(this.pace));
-    await this.content('inputArm', { handle: el?.handle, target: el?.target }, a.opts.frame);
+    await this.nativeFront();
+    const arm = await this.content('inputArm', { handle: el?.handle, target: el?.target, verify: !!el }, a.opts.frame);
+    if (el && !arm.ready) throw new Error($t('run.nativeBlocked'));
+    this.guard();
     await this.input('click', { button, count, hold: this.human ? H.pressMs() : 15, gap: this.human ? H.dblGap() : 40 });
-    await this.content('inputSettled', { clicks: count }, a.opts.frame).catch(() => {}); // 点击可能让页面跳转，等不到回复也没关系
+    // 若导航销毁了内容脚本，保留原来的导航处理。仍在原文档但没有回执时禁止自动补点。
+    const settled = await this.content('inputSettled', { clicks: count }, a.opts.frame).catch(() => null);
+    if (settled && settled.clicks < count) throw Object.assign(new Error($t('run.nativeUnconfirmed')), { noRetry: true });
   }
 
   keyPlan(fields, next, cur) {
@@ -1008,6 +1013,7 @@ export class Run {
         if (!g.found) throw new Error($t('run.elGone'));
       }
       if (g.obscuredBy && !a.opts.force) {
+        if (native) throw new Error($t('run.nativeBlocked'));
         // 被遮挡时退回 JS 点击，保证流程不中断
         this.log('warn', $t('run.obscured', { by: g.obscuredBy }));
         const opened = this.watchNewTab(el.link);

@@ -156,6 +156,8 @@
     "nativeBusy": "Another flow is using OS-level input: the real mouse and keyboard can only serve one flow at a time",
     "nativeBusyBy": "OS-level input is in use by a flow of {name}: the real mouse and keyboard can only serve one flow at a time",
     "nativeStart": "OS-level input: do not touch the mouse or keyboard while this runs; moving the mouse stops the flow",
+    "nativeBlocked": "The click was cancelled because the target was covered, changed or disabled.",
+    "nativeUnconfirmed": "The page did not confirm the click. Check the result before trying again.",
     "nativeNoPointer": "The page is not receiving real mouse events, so nothing was clicked: another window may be covering the browser",
     "native_unsupported": "OS-level input is not available on this system yet (macOS, Windows, and Linux with X11 only)",
     "native_denied": "The system has not authorized sending mouse and keyboard events: turn on the Accessibility permission as shown in Settings",

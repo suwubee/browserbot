@@ -156,6 +156,8 @@
     "nativeBusy": "Outro fluxo está usando a entrada do sistema: o mouse e o teclado reais só atendem um fluxo por vez",
     "nativeBusyBy": "A entrada do sistema está em uso por um fluxo de {name}: o mouse e o teclado reais só atendem um fluxo por vez",
     "nativeStart": "Entrada do sistema: não toque no mouse nem no teclado durante a execução; mexer no mouse interrompe o fluxo",
+    "nativeBlocked": "Clique cancelado porque o alvo está coberto, foi alterado ou desativado.",
+    "nativeUnconfirmed": "A página não confirmou o clique. Verifique o resultado antes de tentar novamente.",
     "nativeNoPointer": "A página não está recebendo eventos reais do mouse, então nada foi clicado: outra janela pode estar cobrindo o navegador",
     "native_unsupported": "A entrada do sistema ainda não está disponível neste sistema (somente macOS, Windows e Linux com X11)",
     "native_denied": "O sistema não autorizou o envio de eventos de mouse e teclado: ative a permissão de Acessibilidade como indicado nas Configurações",

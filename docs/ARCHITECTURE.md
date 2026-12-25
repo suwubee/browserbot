@@ -128,7 +128,7 @@ flowchart TB
 | 同源 / 跨域 iframe | ✅ | 跨域 iframe 用 `opts.frame` |
 | 真实输入（isTrusted） | ✅ | 三种驱动，见第 5 节 |
 | 默认不出现调试提示条 | ✅ | 智能引擎 |
-| 遮挡时退回 JS 点击、自动等待 | ✅ |  |
+| 遮挡时自动等待 | ✅ | 系统级输入会在目标仍被遮挡时停止点击。CDP 可退回 JS 点击 |
 | 备选定位 / 定位自愈 | ✅ | 录制自动生成备选；可选 AI 自愈 |
 | 网络监听 listen / waitPacket | ✅ | JSON 自动解析；智能模式用页面挂钩，不接管页面；`count` / `fitCount` / `all` 控制取几个包 |
 | 数据流：SSE / WebSocket 逐条、NDJSON | ✅ | `types: EventSource / WebSocket`；fetch 的 SSE 流也能逐条拿到；见 5.6 |
@@ -262,6 +262,7 @@ flowchart TB
 - 占用真实鼠标键盘，所以只有用户在设置里把引擎选成它才生效：`nativeAllowed` 由后台按保存的设置算出，流程的 `settings`、步骤的 `opts.engine`、API 传的参数都改不了。同一时间只给一个运行用（`Run.nativeOwner`）。
 - `nativePoint`：`goal = o + (p + off) * k`。初值是估算（`screenX`、`screenY + outerHeight - innerHeight * 缩放`）；移动后内容脚本只认 `isTrusted` 的 `mousemove`（`pointerWatch` / `pointerSeen`），没到位就按实际位置算出 `o`，两次观察能算出 `k`（高分屏下屏幕坐标和页面坐标的比例可能不是缩放值）。估算的位置落在页面外（比如侧边栏开在左边）时先到页面中间校正。确认到位才按下，确认不了就报错，绝不盲点。窗口几何不变时复用校正结果。
 - 轨迹由 `H.path` 算好成批发给服务，服务按 `dt` 回放（比从后台逐点发精确，定时器也不受节流）。
+- 系统级点击在停顿结束后再次检查浏览器焦点。按元素点击时，`inputArm` 以原始句柄、最后一次可信鼠标位置和逐层命中检查确认目标可用。页面返回的点击次数不足时，步骤报告未确认并禁止自动重试。页面导航可能销毁内容脚本，关键流程仍应验证业务结果。
 - 只有开始时才把窗口带到前台；中途用户切走了就停下，不和用户抢。
 - 键盘分块发送（第一块只有一个键，用来发现输入法），每块之后确认页面还有键盘焦点。
 
@@ -276,7 +277,7 @@ macOS 的授权认的是程序的签名身份和「责任进程」，真机上�
 
 真机实测（`tests/measure-native.mjs`，会真的移动鼠标、敲键盘，手动运行；2026-11-05，macOS 27.2，Chrome 156，只在本地测试页上）：点击、输入大小写和符号、勾选、悬停、按键、双击、中文粘贴、滚轮、页面缩放 125% 全部正确；页面看到 `isTrusted`、`:hover`、`sourceCapabilities` 都是 100%，`pressure` 0.5，按下到抬起 117 ± 30ms，按键间隔 122 ± 86ms，0 次 `chrome.debugger.attach`，视口高度不变，粘贴后剪贴板的文本放回去了，滚轮 +500 得到 `scrollY` 500。
 
-还没有在真机上验证：中文输入法开着时的处理、切走程序和动鼠标时的停止（这些只用假驱动测过）、改用辅助功能接口判断前台之后的完整流程（只确认过能取到前台程序）、Windows 版（只编译通过）、Linux 版（只用模拟的 X 服务测过）。
+Windows 11 实测使用 Chrome 159 和 Edge 159，单屏 125% 显示缩放。两个浏览器的 4 档网页缩放测试共命中 48 次，系统记录到 48 对鼠标按下和抬起事件。另行验证了目标预先被遮挡、悬停出现遮罩、悬停后禁用三种情况，修正后均在按下前停止。混合 DPI 多屏、不同输入法和真实 Linux 桌面仍需验证。
 
 测试用 `BROWSERBOT_INPUT_HELPER` 换成假驱动（`tests/fixtures/fake-input-helper.mjs`，协议是每行一个 JSON，经 CDP 发事件），能模拟窗口被挡住、前台不是浏览器、用户动鼠标、没有授权、输入法接走按键、屏幕坐标偏差和比例，端到端测试不碰真实的鼠标键盘。
 
@@ -427,6 +428,7 @@ flowchart LR
   - 服务有自己的版本号（`bridge/VERSION`，只在服务程序改动时升；`tools/build-bridge.mjs` 同时写入 `extension/bridge/version.json`）。已连接的服务比插件包里带的旧时才提示重新下载安装，插件升级不必每次重装服务。
   - 连接状态、服务状态与版本变化时后台广播 `bridge` 事件，设置在别处改了时广播 `settings`：已打开的侧边栏与开发者 API 页立即刷新（之前要等重新打开）。
   - 勾选「本机桥接」：`chrome.runtime.connectNative` 启动主机，主机确保后台服务在运行（没有就以新会话 / 脱离作业对象的方式启动，关浏览器也不会被结束），回告端口、token、版本，并记下插件 ID 与启动它的 Chrome 的程序路径和 `--user-data-dir` / `--profile-directory`。插件把端口与 token 写回设置，不用手动填；未安装、为别的插件 ID 安装（`forbidden`）、服务启动失败都会显示对应提示，等待安装时页面每 5 秒检测一次。
+  - 插件等本机消息主机确认服务就绪后再连接 WebSocket，避免服务尚未监听端口时出现 `ERR_CONNECTION_REFUSED`。手动启动服务或断线重连时，插件已有 token 才会探测本机的 `/ping`。探测请求不带凭据，确认返回的服务名为 `browserbot-bridge` 后才建立连接。
   - 浏览器没开：工具调用到达而插件没连上时，服务先等几秒重连，仍没有就用记下的方式执行 Chrome 程序并打开 `chrome-extension://<ID>/ui/connect.html?port=…`（Chrome 已在运行时由同一用户数据目录的实例接收网址），连接页启用本机桥接、连上服务后继续执行任务；最长等 60 秒。
   - token 只有一份：`~/.browserbot/token`（服务、插件、Python 客户端共用）。只有使用这个文件的服务写 pid 文件；token 变化后旧服务会被识别（`/ping` 报告的 pid 与 pid 文件一致才结束），手动用 `--token` 运行的服务不会被结束。
   - 端口被占用：主机启动服务前先看端口上有没有程序在监听。是另一个 BrowserBot 服务（token 不同，例如用别的 `BROWSERBOT_HOME` 或 `--token` 运行、测试留下的）时，不替用户结束它，回告它的版本、进程号、程序位置（`/ping`）和结束命令（`kill <pid>` / `taskkill /PID <pid> /F`），插件按界面语言显示，结束后点「检测」或等闹钟重试就会连上；是其它程序时提示换端口。不再启动注定失败的服务、干等 8 秒。
@@ -476,7 +478,7 @@ flowchart LR
 - 数据流在真实网站上验证过（隔离的无头 Chrome，默认引擎）：quotes.toscrape.com 滚动加载接口（含页面加载时的请求），Wikimedia EventStreams 公开 SSE（页面分别用 EventSource 与 fetch 流式读取，均逐条拿到消息，页面自己的读取不受影响）；监听本身 0 次接管。
 - 用真实模型验证过（OpenAI 兼容网关，Chat Completions）：连接、缓存命中（第二次 2524 输入中 2304 命中）、在亚马逊页面生成流程并自检修正后运行（22 条商品字段完整）、多轮代理登录并提取后固化，固化步骤不调用 AI 重放结果一致。
 
-**尚未验证的部分**：Claude 与 OpenAI Responses 两种协议只用模拟服务验证了请求格式，没有用真实 Key 调用；Python 客户端只在 macOS 自带的 Python 3.9 上跑过（多个 AI 的测试）；Windows 启动脚本与 Windows 版本机服务没有在 Windows 上运行过（Chrome 对 .exe 的「可能有害」提示只能模拟）；TikTok 关键词搜索需要登录，只验证了未登录时的暂停提示。
+**尚未验证的部分**。Claude 与 OpenAI Responses 两种协议只用模拟服务验证了请求格式。Windows 的启动脚本、桌面快捷方式以及真实的下载安全提示还需要单独验证。TikTok 关键词搜索需要登录，只验证了未登录时的暂停提示。
 
 ---
 
