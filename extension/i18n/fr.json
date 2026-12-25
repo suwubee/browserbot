@@ -694,14 +694,17 @@
     "sched": "Planifié : {name}",
     "busy": "L’onglet {tab} « {title} » est utilisé par {owner} (dernière action il y a {ago}) : vous pouvez le consulter (snapshot, lecture) mais pas agir dessus. Ouvrez votre propre onglet avec browser_open_tab ou trouvez-en un libre dans browser_tabs ; il est libéré automatiquement après {idle} min d’inactivité",
     "busyUser": "L’utilisateur a pris la main sur l’onglet {tab} « {title} » depuis le panneau : vous pouvez le consulter (snapshot, lecture) mais pas agir dessus. Ouvrez votre propre onglet avec browser_open_tab",
+    "closedIdle": "Votre onglet {tab} est resté inactif trop longtemps et a été fermé automatiquement (il affichait {url}). Rouvrez-le avec browser_open_tab",
+    "openNote": "Cet onglet est à vous. Appelez browser_release_tab quand vous avez fini ; cela le ferme aussi",
     "notYours": "Cet onglet est utilisé par {owner} ; vous ne pouvez pas le libérer",
     "notYourRun": "Ce flux a été lancé par {owner} : vous ne pouvez arrêter ou mettre en pause que les flux que vous avez lancés",
     "secs": "{n} s",
     "mins": "{n} min",
     "shotBusy": "L’onglet {tab} est utilisé par {owner} et n’est pas au premier plan : une capture le ferait passer devant et dérangerait. Utilisez browser_snapshot pour voir son contenu",
     "title": "Plusieurs IA à la fois",
-    "hint": "Quand une IA agit sur un onglet, celui-ci est étiqueté : les autres IA peuvent le consulter mais pas agir dessus jusqu’à ce qu’il soit libéré, reste inactif trop longtemps ou soit fermé. Les onglets qu’une IA ouvre elle-même vont dans une fenêtre à part, groupés par IA.",
+    "hint": "Quand une IA agit sur un onglet, celui-ci est étiqueté : les autres IA peuvent le consulter mais pas agir dessus jusqu’à ce qu’il soit libéré, reste inactif trop longtemps ou soit fermé. Les onglets qu’une IA ouvre elle-même s’ouvrent en arrière-plan dans une fenêtre que vous avez déjà, groupés par IA ; ils se ferment quand l’IA les libère ou s’ils restent inactifs trop longtemps. Les onglets que vous avez ouverts ne sont jamais fermés.",
     "idle": "Libérer après une inactivité de (minutes)",
+    "closeIdle": "Fermer les onglets ouverts par une IA après une inactivité de (minutes)",
     "none": "Aucun onglet n’est occupé pour l’instant",
     "release": "Libérer",
     "idleFor": "inactif depuis {ago}",
@@ -835,7 +838,7 @@
     "colMethod": "Méthode",
     "colCommand": "Commande",
     "tool": {
-      "browser_tabs": "Liste les onglets de pages web du navigateur.",
+      "browser_tabs": "Liste les onglets de pages web du navigateur : qui les utilise, quelle IA les a ouverts et depuis combien de temps ils sont inactifs.",
       "browser_snapshot": "Instantané structuré de l'onglet actuel (ou indiqué) : éléments interactifs (numéros ref et localisateurs stables loc) et texte de la page. À appeler avant d'agir sur une page.",
       "browser_run_steps": "Exécute une liste d'étapes dans le vrai navigateur (attend automatiquement les éléments) ; renvoie ok / error / vars. Placez listen et waitPacket dans le même appel.",
       "browser_screenshot": "Prend une capture d'écran de l'onglet (PNG) ; full capture la page entière.",
@@ -843,8 +846,8 @@
       "browser_get_flow": "Lit le JSON complet d'un flux (par id ou par nom).",
       "browser_save_flow": "Crée ou remplace un flux ; vous pouvez ensuite le consulter, le modifier et le rejouer dans l'éditeur de l'extension. Il peut inclure une portée (scope), des paramètres et une planification.",
       "browser_run_flow": "Exécute un flux sauvegardé, attend la fin et renvoie les variables de résultat. scope choisit un onglet, les onglets de certains sites ou tout le navigateur.",
-      "browser_open_tab": "Ouvre un nouvel onglet marqué comme le vôtre (dans votre propre fenêtre par défaut) ; les appels sans tabId l’utilisent ensuite.",
-      "browser_release_tab": "Libère l’onglet quand vous avez fini pour que d’autres IA puissent l’utiliser ; il est aussi libéré après 5 minutes d’inactivité."
+      "browser_open_tab": "Ouvre votre propre onglet, marqué comme le vôtre ; les appels sans tabId l’utilisent ensuite. Par défaut, il s’ouvre en arrière-plan dans une fenêtre existante. Si vous en avez déjà ouvert un, il est réutilisé avec la nouvelle adresse ; passez newTab: true pour en ouvrir un autre.",
+      "browser_release_tab": "Libère l’onglet quand vous avez fini ; ceux que vous avez ouverts sont aussi fermés (passez keep: true pour laisser la page à l’utilisateur). Les onglets sont libérés après 5 minutes d’inactivité, et ceux que vous avez ouverts se ferment après 30."
     },
     "group": {
       "page": "Page",
@@ -855,7 +858,7 @@
       "tags": "Plusieurs IA à la fois"
     },
     "api": {
-      "tabs": "Liste des onglets de pages web.",
+      "tabs": "Liste des onglets de pages web : qui les utilise, quelle IA les a ouverts, secondes d’inactivité.",
       "snapshot": "Instantané structuré de la page (éléments interactifs + localisateurs stables + texte).",
       "screenshot": "Capture d'écran ; renvoie {url} (une data URL).",
       "read": "Lit le texte / les attributs d'un élément (prop: text, html, value, href, @attribut…).",
@@ -886,8 +889,8 @@
       "aiExtract": "Extrait par IA des données structurées du texte de la page selon une instruction.",
       "chainFlows": "Enchaîne des flux dans un workflow, dans l’ordre (sans IA) : chaque sortie est transmise par nom au paramètre du suivant.",
       "aiReorganize": "L’IA réorganise des flux sauvegardés en segments et un workflow ; renvoie seulement le plan (sources, remarques, résultats de vérification) ; créez-le avec createFromPlan.",
-      "openTab": "Ouvre un nouvel onglet marqué comme utilisé par vous (une IA a sa propre fenêtre par défaut) ; renvoie tabId",
-      "releaseTab": "Libère un onglet que vous occupez (sans tabId, les libère tous) pour que d’autres puissent l’utiliser",
+      "openTab": "Ouvre votre propre onglet (par défaut en arrière-plan dans une fenêtre existante ; réutilisé avec la nouvelle adresse si vous en avez déjà un, newTab pour un autre) ; renvoie tabId",
+      "releaseTab": "Libère un onglet que vous occupez (sans tabId, les libère tous) ; ceux que vous avez ouverts sont aussi fermés, sauf avec keep",
       "tabTags": "Liste les onglets occupés : qui les utilise, depuis combien de temps ils sont inactifs, s’ils sont en cours d’exécution"
     },
     "downloadPy": "Télécharger le client Python (browserbot.py)",

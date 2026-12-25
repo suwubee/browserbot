@@ -166,6 +166,27 @@ export async function captureTab(tabId, { stay = false } = {}) {
   }
 }
 
+// ---------- 关闭和换网址 ----------
+// 页面可以在离开前问「要离开吗」：对话框会把标签页带到用户面前，并一直卡住关闭和跳转。
+// 要关掉或换掉 AI 自己开的标签页时，先让页面的这个确认不起作用（后注册的监听器拦不住先注册的，所以改事件本身）
+const within = (p, ms) => Promise.race([Promise.resolve(p).catch(() => {}), new Promise((r) => setTimeout(r, ms))]);
+export const allowLeave = (tabId) => within(chrome.scripting.executeScript({
+  target: { tabId, allFrames: true }, world: 'MAIN', injectImmediately: true,
+  func: () => {
+    window.onbeforeunload = null;
+    const p = BeforeUnloadEvent.prototype;
+    Object.defineProperty(p, 'preventDefault', { value() {}, configurable: true });
+    Object.defineProperty(p, 'returnValue', { get: () => '', set() {}, configurable: true });
+  },
+}), 2000);
+
+// 返回是否真的关掉了
+export async function closeQuietly(tabId) {
+  await allowLeave(tabId);
+  await within(chrome.tabs.remove(tabId), 3000);
+  return !(await chrome.tabs.get(tabId).catch(() => null));
+}
+
 // ---------- 调试提示条 ----------
 // 窗口大小、页面宽度和缩放都没变
 export const sameWindow = (a, b) => a.outerW === b.outerW && a.outerH === b.outerH && a.innerW === b.innerW && a.dpr === b.dpr;

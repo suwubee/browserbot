@@ -132,14 +132,15 @@ class BrowserBot:
     def page(self, tab_id=None):
         return Page(self, tab_id)
 
-    def open_tab(self, url=None, new_window=True):
-        """新开一个标签页并标记为自己在操作（默认放在自己的窗口里），返回它的 Page。"""
-        r = self.call('openTab', url=url, newWindow=new_window)
+    def open_tab(self, url=None, new_window=None, new_tab=None):
+        """打开自己的标签页并标记为自己在操作，返回它的 Page。默认在已有窗口的后台打开；
+        已经开过一个时换成新网址接着用，new_tab=True 再开一个；new_window=True 放在自己的窗口里。"""
+        r = self.call('openTab', url=url, newWindow=new_window, newTab=new_tab)
         return Page(self, r['tabId'])
 
-    def release_tab(self, tab_id=None):
-        """不再操作时释放标签页，让别人可以操作；省略 tab_id 则释放自己占用的全部标签页。"""
-        return self.call('releaseTab', tabId=tab_id)
+    def release_tab(self, tab_id=None, keep=None):
+        """用完时释放标签页，自己开的会一并关闭（keep=True 只释放、不关闭）；省略 tab_id 则释放自己占用的全部标签页。"""
+        return self.call('releaseTab', tabId=tab_id, keep=keep)
 
     def release(self, tab_id=None):
         """停止网络监听并断开调试连接（浏览器顶部提示条消失）。"""

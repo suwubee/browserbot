@@ -694,14 +694,17 @@
     "sched": "排程任務：{name}",
     "busy": "分頁 {tab}「{title}」正由 {owner} 操作（{ago}前最後一次操作）：你只能看（快照、讀取），不能操作。請用 browser_open_tab 開啟你自己的分頁，或在 browser_tabs 裡找一個沒人佔用的；對方閒置 {idle} 分鐘後會自動釋放",
     "busyUser": "分頁 {tab}「{title}」已被使用者在面板裡接管：你只能看（快照、讀取），不能操作。請用 browser_open_tab 開啟你自己的分頁",
+    "closedIdle": "你的分頁 {tab} 閒置太久，已自動關閉（當時開啟的是 {url}）。請用 browser_open_tab 重新開啟",
+    "openNote": "這是你自己的分頁。用完呼叫 browser_release_tab，會一併關閉它",
     "notYours": "這個分頁正由 {owner} 操作，你不能釋放它",
     "notYourRun": "這個流程是 {owner} 啟動的：你只能停止、暫停自己啟動的流程",
     "secs": "{n} 秒",
     "mins": "{n} 分鐘",
     "shotBusy": "分頁 {tab} 正由 {owner} 操作，而且不在前景：截圖要把它切到前景，會打擾對方。請用 browser_snapshot 看它的內容",
     "title": "多個 AI 同時操作",
-    "hint": "AI 操作一個分頁時會為它加上標籤：其他 AI 只能看、不能操作，直到它釋放、閒置逾時或分頁關閉。AI 自己開的分頁放在獨立的視窗裡，依 AI 分組。",
+    "hint": "AI 操作一個分頁時會為它加上標籤：其他 AI 只能看、不能操作，直到它釋放、閒置逾時或分頁關閉。AI 自己開的分頁在背景開啟，和你共用一個視窗，依 AI 分組；它釋放時關閉，閒置太久也會關閉。你自己開的分頁不會被關。",
     "idle": "閒置多久自動釋放（分鐘）",
+    "closeIdle": "AI 自己開的分頁閒置多久關閉（分鐘）",
     "none": "目前沒有被佔用的分頁",
     "release": "釋放",
     "idleFor": "閒置 {ago}",
@@ -835,7 +838,7 @@
     "colMethod": "方法",
     "colCommand": "指令",
     "tool": {
-      "browser_tabs": "列出瀏覽器中的網頁分頁。",
+      "browser_tabs": "列出瀏覽器中的網頁分頁：誰在操作、哪個 AI 開的、閒置了多久。",
       "browser_snapshot": "目前（或指定）分頁的結構化快照：可互動的元素（ref 編號與穩定定位器 loc）和頁面文字。操作頁面前先呼叫。",
       "browser_run_steps": "在真實瀏覽器中執行一組步驟（自動等待元素），傳回 ok / error / vars。listen 與 waitPacket 要放在同一次呼叫中。",
       "browser_screenshot": "擷取分頁截圖（PNG）；full 為整頁截圖。",
@@ -843,8 +846,8 @@
       "browser_get_flow": "讀取一個流程的完整 JSON（依 id 或名稱）。",
       "browser_save_flow": "新增或覆寫一個流程，之後可在擴充功能編輯器中查看、修改、重播。可帶執行範圍 scope、參數和排程。",
       "browser_run_flow": "執行已儲存的流程並等待結束，傳回結果變數。scope 可選一個分頁、符合網站的分頁或整個瀏覽器。",
-      "browser_open_tab": "開一個新分頁並標記為你在操作（預設在你自己的視窗裡），之後不傳 tabId 就用它。",
-      "browser_release_tab": "不再操作時釋放分頁，讓其他 AI 可以操作；閒置 5 分鐘也會自動釋放。"
+      "browser_open_tab": "開啟你自己的分頁並標記為你在操作，之後不傳 tabId 就用它。預設在現有視窗的背景開啟；你已經開過一個時換成新網址接著用，要再開一個傳 newTab: true。",
+      "browser_release_tab": "用完時釋放分頁，你自己開的會一併關閉；要把頁面留給使用者看，傳 keep: true。閒置 5 分鐘自動釋放，你自己開的閒置 30 分鐘後關閉。"
     },
     "group": {
       "page": "頁面",
@@ -855,7 +858,7 @@
       "tags": "多個 AI 同時操作"
     },
     "api": {
-      "tabs": "網頁分頁清單。",
+      "tabs": "網頁分頁清單：誰在操作、哪個 AI 開的、閒置秒數。",
       "snapshot": "頁面結構化快照（可互動元素 + 穩定定位器 + 文字）。",
       "screenshot": "截圖，傳回 {url}（data URL）。",
       "read": "讀取元素的文字 / 屬性（prop: text、html、value、href、@屬性名稱…）。",
@@ -886,8 +889,8 @@
       "aiExtract": "AI 依說明從頁面文字中擷取結構化資料。",
       "chainFlows": "依序把流程串成工作流程（不用 AI）：前一個的輸出依名稱傳給後一個的參數。",
       "aiReorganize": "AI 把已儲存的流程重新整理成片段 + 工作流程，只傳回方案（含來源、注意事項、檢查結果），用 createFromPlan 建立。",
-      "openTab": "開新分頁並標記為你在操作（AI 預設放在它自己的視窗裡），回傳 tabId",
-      "releaseTab": "釋放你佔用的分頁（省略 tabId 釋放全部），讓別人可以操作",
+      "openTab": "開啟你自己的分頁（預設在現有視窗的背景；已經開過就換網址重複使用，newTab 再開一個），回傳 tabId",
+      "releaseTab": "釋放你佔用的分頁（省略 tabId 釋放全部），你自己開的一併關閉；keep 只釋放不關閉",
       "tabTags": "列出正被佔用的分頁：誰在操作、閒置多久、是否在執行"
     },
     "downloadPy": "下載 Python 用戶端（browserbot.py）",

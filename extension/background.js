@@ -8,7 +8,7 @@ import { configureBridge, bridgeEmit, bridgeRequest, bridgeStatus, ensureBridge,
 import { exampleFlows, RETIRED_EXAMPLES, LEGACY_EXAMPLE_HASHES } from './lib/examples.js';
 import { $t, initI18n, trMsg, loadLang, inLang, LANGUAGES } from './i18n/i18n.js';
 import * as tags from './lib/tabtags.js';
-import { browserInfo, savePlan, requestRestart, cancelRestart, finishRestart, makeShortcut, captureTab } from './lib/browser.js';
+import { browserInfo, savePlan, requestRestart, cancelRestart, finishRestart, makeShortcut, captureTab, allowLeave, closeQuietly } from './lib/browser.js';
 import { normalizeScope, inScope } from './lib/scope.js';
 
 const ports = new Set();
@@ -50,13 +50,24 @@ chrome.tabs.onActivated.addListener(async ({ tabId }) => {
 
 // 没指定标签页时：外部 AI / 脚本用它自己正在操作的标签页；还没有时用活动标签页，尽量避开别人占着的。
 // 面板里的用户照旧用活动标签页（被 AI 占着时由面板问要不要接管）
+// AI 看自己的标签页也算在用（不会看着看着被当成空闲关掉）；它的标签页因空闲被关掉时说明原因，不悄悄换成用户正在看的页面
 async function resolveTab(tabId, agent) {
-  if (tabId) return chrome.tabs.get(Number(tabId));
+  const gone = (id) => {
+    const c = agent && tags.closedTab(agent.id, id);
+    return c && new Error($t('tags.closedIdle', { tab: c.tabId, url: c.url }));
+  };
+  if (tabId) {
+    const t = await chrome.tabs.get(Number(tabId)).catch((e) => { throw gone(Number(tabId)) || e; });
+    tags.touch(t.id, agent);
+    return t;
+  }
   const ext = !tags.isUser(agent);
   if (agent && ext) {
     const own = tags.ownTab(agent.id);
     const t = own != null ? await chrome.tabs.get(own).catch(() => null) : null;
-    if (t) return t;
+    if (t) { tags.touch(t.id, agent); return t; }
+    const e = gone();
+    if (e) throw e;
   }
   const free = (t) => !ext || tags.usableBy(t.id, agent);
   const [active] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
@@ -81,6 +92,14 @@ async function tabLoaded(tabId, ms = 30000) {
     if (!t || t.status === 'complete' || Date.now() > end) return t;
     await new Promise((r) => setTimeout(r, 100));
   }
+}
+
+// 共用的窗口：最近用过的普通窗口（弹出窗口、无痕窗口不算）；一个都没有时返回 null
+async function sharedWindow() {
+  const fit = (w) => w && w.type === 'normal' && !w.incognito;
+  const last = await chrome.windows.getLastFocused({ windowTypes: ['normal'] }).catch(() => null);
+  if (fit(last)) return last.id;
+  return (await chrome.windows.getAll({ windowTypes: ['normal'] })).find(fit)?.id ?? null;
 }
 
 async function toAllFrames(tabId, msg) {
@@ -137,7 +156,11 @@ async function startRun({ flow, tabId, vars, startAt, only, initLoops, settings:
       datasets: { append: store.datasetAppend },
       checkpoint: { save: (c) => store.saveCheckpoint(c).then(() => broadcast({ type: 'checkpoint', flowId: c.flowId, pc: c.pc })), clear: (id) => store.clearCheckpoint(id) },
       // 运行中换标签页（switchTab、closeTab 退回）不能落到别人占着的标签页上
-      tabs: { usable: (id) => tags.usableBy(id, agent), claim: (id) => tags.claim(id, agent), adopt: (id, opener) => tags.adopt(id, opener) },
+      tabs: {
+        usable: (id) => tags.usableBy(id, agent), claim: (id) => tags.claim(id, agent), adopt: (id, opener) => tags.adopt(id, opener, true),
+        // AI 运行时有这一项：是不是它自己在用的。共用一个窗口时旁边多半是用户的标签页，closeTab 退回、switchTab 按序号都只在自己的里面选
+        mine: agent && !tags.isUser(agent) ? (id) => tags.tagOf(id)?.owner.id === agent.id : null,
+      },
       downloadOwner: (item) => downloadOwner(item, run),
       browserInfo: () => browserInfo(),
     },
@@ -452,7 +475,7 @@ const API = {
     settingsCache = s;
     if (s.lang !== prevLang) await applyLang(s.lang);
     configureBridge(s.bridge, api, bridgeOpts);
-    tags.configureTags({ idleMs: tagIdleMs(s) });
+    tags.configureTags({ idleMs: tagIdleMs(s), closeMs: closeIdleMs(s) });
     keepAlive(runs.size > 0 || s.bridge.enabled);
     await syncSchedules();
     broadcast({ type: 'settings' }); // 其他已打开的页面（侧边栏、开发者 API 页）同步本机桥接的开关
@@ -516,14 +539,19 @@ const API = {
     return files;
   },
 
-  // 网页标签页；被占用的带 owner（谁在操作）、mine（是不是调用者自己）、idleSec（多久没操作了）
+  // 网页标签页。被占用的带 owner（谁在操作）、mine（是不是调用者自己）；AI 开的带 openedBy（谁开的）、openedByMe，没有的是用户自己的；
+  // idleSec：多久没用了（AI 用过的从最后一次操作算，其它的从用户最后一次看它算）
   async tabs({ agent } = {}) {
     const tabs = await chrome.tabs.query({});
-    return tabs.filter((t) => isWeb(t.url) || tags.tagOf(t.id)).map((t) => {
+    return tabs.filter((t) => isWeb(t.url) || tags.tagOf(t.id) || tags.openedInfo(t.id)).map((t) => {
       const g = tags.tagOf(t.id);
+      const o = tags.openedInfo(t.id);
+      const last = g?.last ?? o?.last ?? (t.active ? Date.now() : t.lastAccessed);
       return {
         id: t.id, title: t.title, url: t.url, active: t.active, windowId: t.windowId,
-        ...(g ? { owner: g.owner.name, mine: g.owner.id === agent?.id, idleSec: Math.round((Date.now() - g.last) / 1000), ...(g.owner.id === tags.USER_ID ? { user: true } : {}) } : {}),
+        ...(g ? { owner: g.owner.name, mine: g.owner.id === agent?.id, ...(g.owner.id === tags.USER_ID ? { user: true } : {}) } : {}),
+        ...(o ? { openedBy: o.name, openedByMe: o.id === agent?.id } : {}),
+        ...(last ? { idleSec: Math.max(0, Math.round((Date.now() - last) / 1000)) } : {}),
       };
     });
   },
@@ -533,12 +561,25 @@ const API = {
   },
 
   // ---------- 多个 AI 同时操作：标签页的「操作标签」 ----------
-  // 新开标签页并标记为调用者在操作。AI 默认放在它自己的窗口里（共用一个窗口时会互相把对方的标签页切到后台），放进以它命名的标签组
-  async openTab({ url, newWindow = true, agent }) {
+  // 给 AI 一个自己的标签页，标记为它在操作，放进以它命名的标签组。
+  // 多个 AI 共用一个窗口、各用各的后台标签页，用户正在看的页面不动；只有系统级输入要点看得见的页面，默认才放在 AI 自己的窗口里。
+  // 它已经有一个自己开的标签页时换成新网址接着用；newTab：确实要再开一个（同时用两个页面）
+  async openTab({ url, newWindow, newTab = false, agent }) {
     if (url && !/^[a-z][\w+.-]*:/i.test(url)) url = 'https://' + url;
     const ai = !!agent && !tags.isUser(agent);
-    let tab;
-    if (ai && newWindow !== false) {
+    const set = await store.getSettings();
+    const front = set.engine === 'native' || !!set.foreground;
+    const ownWindow = ai && (newWindow ?? set.engine === 'native');
+    let tab = ai && !newTab ? await reusableTab(agent, ownWindow) : null;
+    const reused = !!tab;
+    if (reused) {
+      opening.add(tab.id);
+      try {
+        await allowLeave(tab.id);
+        await chrome.tabs.update(tab.id, { url: url || 'about:blank', ...(front ? { active: true } : {}) });
+        await new Promise((r) => setTimeout(r, 150)); // 等跳转开始，不把旧页面当成加载完了
+      } catch (e) { opening.delete(tab.id); throw e; }
+    } else if (ownWindow) {
       const wid = await tags.agentWindow(agent.id);
       if (wid != null) tab = await chrome.tabs.create({ windowId: wid, url: url || 'about:blank', active: true });
       else {
@@ -550,21 +591,38 @@ const API = {
         tab = w.tabs[0];
         tags.setAgentWindow(agent.id, w.id);
       }
-    } else tab = await chrome.tabs.create({ url: url || 'about:blank', active: true });
-    if (ai) {
-      await tags.claim(tab.id, agent);
-      await tags.groupTab(tab.id, agent).catch(() => {});
-    }
-    const t = (url ? await tabLoaded(tab.id) : null) || (await chrome.tabs.get(tab.id));
-    return { tabId: t.id, windowId: t.windowId, url: t.url || t.pendingUrl || 'about:blank', title: t.title || '' };
+    } else if (ai) {
+      const wid = await sharedWindow();
+      tab = wid != null ? await chrome.tabs.create({ windowId: wid, url: url || 'about:blank', active: front })
+        : (await chrome.windows.create({ url: url || 'about:blank', focused: false, type: 'normal' })).tabs[0];
+    } else tab = await chrome.tabs.create({ url: url || 'about:blank', active: true }); // 没有身份的调用之后按「当前标签页」找它，要在前台
+    try {
+      if (ai) {
+        opening.add(tab.id);
+        if (!reused) tags.markOpened(tab.id, agent);
+        await tags.claim(tab.id, agent);
+        await tags.groupTab(tab.id, agent).catch(() => {});
+      }
+      const t = (url ? await tabLoaded(tab.id) : null) || (await chrome.tabs.get(tab.id));
+      return { tabId: t.id, windowId: t.windowId, url: t.url || t.pendingUrl || 'about:blank', title: t.title || '', ...(reused ? { reused } : {}), ...(ai ? { note: $t('tags.openNote') } : {}) };
+    } finally { opening.delete(tab.id); }
   },
-  // 释放标签页；不传 tabId 释放调用者占用的全部。面板里的用户可以释放任何人的
-  async releaseTab({ tabId, agent }) {
+  // 释放标签页；不传 tabId 释放调用者占用的全部。AI 自己开的一并关闭（keep：只释放，页面留给用户看），正在运行的不关。
+  // 面板里的用户可以释放任何人的，只释放、不关闭
+  async releaseTab({ tabId, keep = false, agent }) {
     if (!agent) return { released: [] };
-    if (tabId != null) return { released: (await tags.release(Number(tabId), agent, { any: tags.isUser(agent) })) ? [Number(tabId)] : [] };
-    return { released: await tags.releaseAgent(agent.id) };
+    const user = tags.isUser(agent);
+    if (tabId != null) tabId = Number(tabId);
+    const own = user ? [] : tags.openedTabs(agent.id).filter((id) => tabId == null || id === tabId);
+    const released = tabId == null ? await tags.releaseAgent(agent.id) : (await tags.release(tabId, agent, { any: user })) ? [tabId] : [];
+    const closed = [];
+    for (const id of own) {
+      if (keep) tags.keep(id);
+      else if (!runOnTab(id) && !opening.has(id) && await closeQuietly(id)) closed.push(id);
+    }
+    return { released, ...(user ? {} : { closed }) };
   },
-  // 本机服务通知：AI 的会话结束了（stdio 客户端退出、HTTP 客户端结束会话）
+  // 本机服务通知：AI 的会话结束了（stdio 客户端退出、HTTP 客户端结束会话）。只释放：客户端断线重连会换会话号，它开的标签页由空闲检查关掉
   async releaseAgent({ agent }) {
     return { released: agent && !tags.isUser(agent) ? await tags.releaseAgent(agent.id) : [] };
   },
@@ -812,6 +870,19 @@ const API = {
   },
 };
 
+// 正在打开、还没加载完的标签页：同一个 AI 同时要两个标签页时不抢它，另开一个
+const opening = new Set();
+
+// 这个 AI 可以接着用的标签页：它自己开的、没在运行。要放在自己的窗口里时，只认那个窗口里的
+async function reusableTab(agent, ownWindow) {
+  const wid = ownWindow ? await tags.agentWindow(agent.id) : null;
+  for (const id of tags.openedTabs(agent.id)) {
+    const t = await chrome.tabs.get(id).catch(() => null);
+    if (t && (!ownWindow || t.windowId === wid) && !runOnTab(id) && !opening.has(id)) return t;
+  }
+  return null;
+}
+
 // 保存后给出的提醒（不阻止保存）：结构问题、只在那一次快照里有效的 ref 定位、没写网站的范围
 function flowIssues(f) {
   const out = validateFlow(f).errors.map((e) => $t('run.stepError', { n: e.i + 1, msg: e.msg }));
@@ -966,7 +1037,7 @@ async function api(method, params = {}, ctx = {}) {
 }
 
 // 供调试 / 端到端测试直接调用
-self.BB = { api, API, store, cdp, Run, events: recentEvents, runScheduled, syncSchedules };
+self.BB = { api, API, store, cdp, tags, Run, events: recentEvents, runScheduled, syncSchedules };
 
 // ---------- 面板连接 ----------
 chrome.runtime.onConnect.addListener((port) => {
@@ -1064,13 +1135,18 @@ chrome.alarms.onAlarm.addListener((a) => {
 
 // 标签页空闲多久自动释放（设置里按分钟）
 const tagIdleMs = (s) => Math.max(0.05, Number(s?.tagIdleMin) || 5) * 60000;
+const closeIdleMs = (s) => Math.max(0.05, Number(s?.closeIdleMin) || 30) * 60000;
 
 // 启动：先加载界面语言；API 调用都会等它完成
 const boot = (async () => {
   chrome.sidePanel?.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
   settingsCache = await store.getSettings();
   await initI18n(settingsCache.lang).catch(() => {});
-  tags.configureTags({ idleMs: tagIdleMs(settingsCache), running: (id) => [...runs.values()].some((r) => r.tabId === id || r.tabStack.includes(id)), onChange: () => broadcast({ type: 'tags' }) });
+  tags.configureTags({
+    idleMs: tagIdleMs(settingsCache), closeMs: closeIdleMs(settingsCache), close: closeQuietly, onChange: () => broadcast({ type: 'tags' }),
+    running: (id) => [...runs.values()].some((r) => r.tabId === id || r.tabStack.includes(id)),
+    acting: (id) => { const r = runOnTab(id); return !!r && r.status === 'running' && !r.paused; }, // 等用户处理时 paused 为 true
+  });
   await tags.loadTags();
   tags.sweep().catch(() => {});
   configureBridge(settingsCache.bridge, api, bridgeOpts);

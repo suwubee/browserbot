@@ -1388,7 +1388,7 @@ test('多个 AI（接口）：别人占着的标签页只能看不能动；不�
     assert.equal((await longA).ok, false);
 
     // 释放：A 放开 t1 后 B 能操作；A 放不掉 B 的
-    assert.deepEqual(await b.api('releaseTab', { agent: A, tabId: t1.tabId }), { released: [t1.tabId] });
+    assert.deepEqual(await b.api('releaseTab', { agent: A, tabId: t1.tabId }), { released: [t1.tabId], closed: [] }); // 不是它开的：只释放
     ok(await b.api('runSteps', { agent: B, tabId: t1.tabId, settings: { engine: 'dom' }, steps: [{ cmd: 'type', target: '#username', value: 'b' }] }));
     assert.match(await failMsg(b.api('releaseTab', { agent: A, tabId: t1.tabId })), /正由 AI-乙 操作，你不能释放它/);
 
@@ -1481,9 +1481,10 @@ test('多个 AI（运行中）：从自己的标签页打开的新标签页也�
     assert.equal(y?.owner, A, 'newTab 开的标签页归运行者');
     await b.evalSW(`BB.api('releaseTab', { tabId: ${x.tabId} }, { panel: true })`); // 用户在面板里释放 x，B 拿走它
     ok(await b.api('runSteps', { agent: B, tabId: x.tabId, steps: [] }));
+    ok(await b.api('runSteps', { agent: A, tabId: da.tabId, steps: [] })); // A 另外在用的一个
     const back = ok(await runA);
-    assert.notEqual(back.vars.$tabId, x.tabId, '不应退回到 B 拿走的标签页');
-    assert.equal((await ownerOf(b, back.vars.$tabId)).owner, A, '退回的标签页归运行者');
+    assert.equal(back.vars.$tabId, da.tabId, '退回 A 自己在用的，不是 B 拿走的 x，也不是没人占着的（多半是用户的）');
+    assert.equal((await ownerOf(b, da.tabId)).owner, A);
   } finally {
     await b.api('saveSettings', { settings: { tagIdleMin: 5 } });
     await b.api('releaseTab', { agent: A });
@@ -1515,7 +1516,7 @@ async function ensureBridge(b) {
   assert.equal((await http('/status', { method: 'GET' })).json.connected, true, '扩展未连上 bridge');
 }
 
-test('多个 AI（MCP 与脚本）：每个会话一个名字；browser_open_tab 开在自己的窗口和标签组里；别的会话只能看；结束会话就放开（HTTP、stdio、Python）', async ({ b }) => {
+test('多个 AI（MCP 与脚本）：每个会话一个名字；browser_open_tab 开在自己的标签组里；别的会话只能看；结束会话就放开（HTTP、stdio、Python）', async ({ b }) => {
   await ensureBridge(b);
   const A = await mcpSession('claude-code');
   const B = await mcpSession('claude-code');
@@ -1523,16 +1524,15 @@ test('多个 AI（MCP 与脚本）：每个会话一个名字；browser_open_tab
   let stdio;
   try {
     assert.ok(A.sid && B.sid && A.sid !== B.sid, '每个会话一个会话号（Mcp-Session-Id）');
-    // A 开自己的标签页：单独的窗口、以它命名的标签组
+    // A 开自己的标签页：以它命名的标签组
     const a = (await A.tool('browser_open_tab', { url: `${SITE}/form.html?mcp=a` })).json();
     ids.push(a.tabId);
     const nameA = (await ownerOf(b, a.tabId)).owner;
     assert.match(nameA, /^Claude Code #\d+$/);
-    const win = await b.evalSW(`chrome.windows.get(${a.windowId}, { populate: true }).then((w) => ({ type: w.type, n: w.tabs.length }))`);
-    assert.deepEqual(win, { type: 'normal', n: 1 }, 'AI 的标签页在它自己的窗口里');
     assert.equal(await b.evalSW(`chrome.tabs.get(${a.tabId}).then((t) => t.groupId === -1 ? null : chrome.tabGroups.get(t.groupId)).then((g) => g && g.title)`), '🤖 ' + nameA);
     // 再开一个：放进同一个窗口
-    const a2 = (await A.tool('browser_open_tab', { url: `${SITE}/list.html?mcp=a2` })).json();
+    const a2 = (await A.tool('browser_open_tab', { url: `${SITE}/list.html?mcp=a2`, newTab: true })).json();
+    assert.notEqual(a2.tabId, a.tabId);
     ids.push(a2.tabId);
     assert.equal(a2.windowId, a.windowId);
     // 不传 tabId：落在 A 最近操作的标签页上
@@ -1560,7 +1560,9 @@ test('多个 AI（MCP 与脚本）：每个会话一个名字；browser_open_tab
     assert.ok(await untilTrue(async () => !(await ownerOf(b, a.tabId)).owner && !(await ownerOf(b, a2.tabId)).owner), '结束会话应释放标签');
     assert.ok(await untilTrue(async () => (await b.evalSW(`chrome.tabs.get(${a.tabId}).then((t) => t.groupId)`)) === -1), '标签组应解散');
     assert.equal((await B.tool('browser_run_steps', { tabId: a.tabId, steps: [] })).isError, false);
-    assert.deepEqual((await B.tool('browser_release_tab')).json().released.sort(), [a.tabId, bt.tabId].sort());
+    const rel = (await B.tool('browser_release_tab')).json();
+    assert.deepEqual(rel.released.sort(), [a.tabId, bt.tabId].sort());
+    assert.deepEqual(rel.closed, [bt.tabId], '只关自己开的，A 开的只释放');
 
     // 脚本：X-BrowserBot-Agent 请求头
     const name = encodeURIComponent('日报脚本');
@@ -1603,6 +1605,253 @@ test('多个 AI（MCP 与脚本）：每个会话一个名字；browser_open_tab
     await A.end().catch(() => {});
     await B.end().catch(() => {});
     await closeTabs(b, ids);
+  }
+});
+
+// 用户自己的标签页（在前台）和窗口数：AI 开、关标签页时都不应变
+const windowCount = (b) => b.evalSW("chrome.windows.getAll({ windowTypes: ['normal'] }).then((w) => w.length)");
+const tabInfo = (b, id) => b.evalSW(`chrome.tabs.get(${id}).then((t) => ({ url: t.url, active: t.active, windowId: t.windowId }), () => null)`);
+// 连到已经打开的标签页，在上面用真实鼠标点击
+const attachTab = async (b, tabId) => {
+  const targetId = await b.evalSW(`chrome.debugger.getTargets().then((ts) => ts.find((t) => t.tabId === ${tabId})?.id)`);
+  const { sessionId } = await b.cdp.send('Target.attachToTarget', { targetId, flatten: true });
+  return { session: sessionId, eval: (e) => b.evalIn(sessionId, e) };
+};
+// 页面离开前要问「要离开吗」，并且用真实输入操作过（浏览器这时才会真的弹框）
+const askOnLeave = async (b, tabId, agent) => {
+  await b.evalSW(`chrome.scripting.executeScript({ target: { tabId: ${tabId} }, world: 'MAIN', func: () => { window.addEventListener('beforeunload', (e) => { e.preventDefault(); e.returnValue = 'x'; }); } })`);
+  ok(await b.api('runSteps', { agent, tabId, settings: { engine: 'cdp' }, steps: [{ cmd: 'type', target: '#username', value: 'draft' }] }));
+};
+
+test('多个 AI（共用窗口）：两个会话各开一个后台标签页，只有一个窗口，用户的页面留在前台；释放时关掉自己开的，用户的标签页不受影响', async ({ b }) => {
+  await ensureBridge(b);
+  const user = await b.open(`${SITE}/list.html?mine=1`);
+  const before = await windowCount(b);
+  const A = await mcpSession('claude-code');
+  const B = await mcpSession('codex-mcp-client');
+  const ids = [];
+  try {
+    const a = (await A.tool('browser_open_tab', { url: `${SITE}/form.html?shared=a` })).json();
+    const c = (await B.tool('browser_open_tab', { url: `${SITE}/form.html?shared=b` })).json();
+    ids.push(a.tabId, c.tabId);
+    const mine = await tabInfo(b, user.tabId);
+    assert.equal(await windowCount(b), before, '不新开窗口');
+    assert.deepEqual([a.windowId, c.windowId], [mine.windowId, mine.windowId]);
+    assert.notEqual(a.tabId, c.tabId);
+    assert.equal(mine.active, true, '用户正在看的标签页还在前台');
+    assert.match(a.note, /browser_release_tab/);
+    // 在后台照常操作，不切标签页
+    for (const [S, t] of [[A, a], [B, c]]) {
+      const r = await S.tool('browser_run_steps', { steps: [{ cmd: 'type', target: '#username', value: 'bg' }, { cmd: 'extract', target: '#username', value: 'v', opts: { prop: 'value' } }] });
+      assert.equal(r.isError, false, r.text);
+      assert.equal(await b.api('read', { tabId: t.tabId, target: '#username', prop: 'value' }), 'bg');
+    }
+    assert.equal((await tabInfo(b, user.tabId)).active, true);
+
+    // browser_tabs：谁开的、谁在操作、空闲多久；用户的标签页没有 openedBy
+    const rows = (await A.tool('browser_tabs')).json();
+    const row = (id) => rows.find((t) => t.id === id);
+    assert.match(row(a.tabId).openedBy, /^Claude Code #\d+$/);
+    assert.deepEqual([row(a.tabId).openedByMe, row(a.tabId).mine], [true, true]);
+    assert.match(row(c.tabId).openedBy, /^Codex #\d+$/);
+    assert.equal(row(c.tabId).openedByMe, false);
+    assert.equal('openedBy' in row(user.tabId), false);
+    for (const id of [a.tabId, c.tabId, user.tabId]) assert.ok(row(id).idleSec >= 0 && row(id).idleSec < 60, `idleSec：${row(id).idleSec}`);
+
+    // A 又操作了用户的标签页：释放时 A 开的关掉，用户的只释放。页面离开前要确认，也不弹框、不卡住
+    assert.equal((await A.tool('browser_run_steps', { tabId: user.tabId, steps: [] })).isError, false);
+    await askOnLeave(b, c.tabId, { id: 'mcp:' + B.sid });
+    const ra = (await A.tool('browser_release_tab')).json();
+    assert.deepEqual([ra.released.sort(), ra.closed], [[a.tabId, user.tabId].sort(), [a.tabId]]);
+    assert.equal(await tabInfo(b, a.tabId), null);
+    assert.ok(await tabInfo(b, c.tabId), 'B 的标签页不受 A 释放影响');
+    assert.deepEqual((await B.tool('browser_release_tab', { tabId: c.tabId })).json().closed, [c.tabId]);
+    assert.equal(await tabInfo(b, c.tabId), null);
+    assert.deepEqual(await tabInfo(b, user.tabId), { ...mine }, '用户的标签页原样留着，仍在前台');
+    assert.equal(await windowCount(b), before);
+
+    // keep：只释放，页面留给用户；以后也不会因空闲关掉
+    const k = (await A.tool('browser_open_tab', { url: `${SITE}/form.html?shared=keep` })).json();
+    ids.push(k.tabId);
+    assert.deepEqual((await A.tool('browser_release_tab', { keep: true })).json(), { released: [k.tabId], closed: [] });
+    assert.ok(await tabInfo(b, k.tabId));
+  } finally {
+    await A.end().catch(() => {});
+    await B.end().catch(() => {});
+    await closeTabs(b, [...ids, user.tabId]);
+  }
+});
+
+test('多个 AI（复用标签页）：再次 openTab 换网址接着用；不动它操作过的用户标签页；newTab、同时要两个、正在运行时另开；系统级输入才新开窗口', async ({ b }) => {
+  const A = 'AI-甲';
+  const user = await b.open(`${SITE}/form.html?mine=2`);
+  const before = await windowCount(b);
+  const ids = [];
+  const open = async (o = {}) => { const t = await b.api('openTab', { agent: A, ...o }); ids.push(t.tabId); return t; };
+  try {
+    // 只占着用户的标签页：不能拿它来换网址
+    ok(await b.api('runSteps', { agent: A, tabId: user.tabId, steps: [] }));
+    const t1 = await open({ url: `${SITE}/form.html?r=1` });
+    assert.notEqual(t1.tabId, user.tabId);
+    assert.match((await tabInfo(b, user.tabId)).url, /mine=2/);
+    // 再开：同一个标签页换成新网址，等它加载完；页面离开前要确认也照样换
+    await askOnLeave(b, t1.tabId, A);
+    const t2 = await open({ url: `${SITE}/list.html?r=2` });
+    assert.deepEqual([t2.tabId, t2.reused], [t1.tabId, true]);
+    assert.match(t2.url, /list\.html\?r=2$/);
+    assert.equal(await b.api('read', { agent: A, target: 'tag:h1' }), '商品列表');
+    // 占用过期后回来，仍是它自己的那个；没传 tabId 也不会落到用户的页面上
+    await b.api('saveSettings', { settings: { tagIdleMin: 0.05 } });
+    await sleep(3400);
+    assert.equal((await ownerOf(b, t1.tabId)).owner, undefined, '占用照旧按空闲时间放开');
+    assert.equal((await b.api('targetTab', { agent: A })).id, t1.tabId);
+    await b.api('saveSettings', { settings: { tagIdleMin: 5 } });
+    assert.equal((await open({ url: `${SITE}/form.html?r=3` })).tabId, t1.tabId);
+    // 明确要再开一个
+    const t3 = await open({ url: `${SITE}/form.html?r=4`, newTab: true });
+    assert.notEqual(t3.tabId, t1.tabId);
+    // 同时要两个：各得一个
+    const [p1, p2] = await Promise.all([open({ url: `${SITE}/form.html?r=5` }), open({ url: `${SITE}/form.html?r=6` })]);
+    assert.notEqual(p1.tabId, p2.tabId);
+    // 正在运行的不拿来换网址；释放时也不关正在运行的
+    await b.api('releaseTab', { agent: A });
+    const r1 = await open({ url: `${SITE}/form.html?r=7` });
+    const long = b.api('runSteps', { agent: A, tabId: r1.tabId, settings: { engine: 'dom' }, steps: [{ cmd: 'wait', value: '2500' }, { cmd: 'extract', target: 'tag:h1', value: 'h' }] });
+    assert.ok(await untilTrue(async () => (await b.api('state')).runs.some((r) => r.tabId === r1.tabId)));
+    const r2 = await open({ url: `${SITE}/list.html?r=8` });
+    assert.notEqual(r2.tabId, r1.tabId);
+    assert.deepEqual((await b.api('releaseTab', { agent: A })).closed, [r2.tabId]);
+    assert.equal(ok(await long).vars.h, '登录');
+    assert.equal(await windowCount(b), before, '到这里都没有新开窗口');
+
+    // 系统级输入：默认放在自己的窗口里；释放后窗口随之消失
+    await b.api('saveSettings', { settings: { engine: 'native' } });
+    const n1 = await open({ url: `${SITE}/form.html?r=9` });
+    assert.notEqual(n1.windowId, r1.windowId);
+    assert.equal(await windowCount(b), before + 1);
+    assert.equal((await open({ url: `${SITE}/form.html?r=10` })).tabId, n1.tabId, '自己窗口里的也复用');
+    await b.api('releaseTab', { agent: A });
+    assert.ok(await untilTrue(async () => (await windowCount(b)) === before));
+  } finally {
+    await b.api('saveSettings', { settings: { tagIdleMin: 5, engine: 'auto' } });
+    await b.api('releaseTab', { agent: A });
+    await closeTabs(b, [...ids, user.tabId]);
+  }
+});
+
+test('多个 AI（空闲关闭）：AI 自己开的空闲太久才关，看着也算在用，用户正在看的、用户的、留下的都不关；它再来时说明原因', async ({ b }) => {
+  const A = 'AI-甲', B = 'AI-乙';
+  const user = await b.open(`${SITE}/list.html?mine=3`);
+  const ids = [];
+  const sweep = () => b.evalSW('BB.tags.sweep()');
+  const open = async (agent, o) => { const t = await b.api('openTab', { agent, newTab: true, ...o }); ids.push(t.tabId); return t; };
+  try {
+    // 占用 3 秒放开，6 秒关闭
+    await b.api('saveSettings', { settings: { tagIdleMin: 0.05, closeIdleMin: 0.1 } });
+    ok(await b.api('runSteps', { agent: A, tabId: user.tabId, steps: [] }));
+    const seen = await open(B, { url: `${SITE}/form.html?i=seen` });
+    const kept = await open(B, { url: `${SITE}/form.html?i=kept` });
+    await b.api('releaseTab', { agent: B, tabId: kept.tabId, keep: true });
+    const t = await open(A, { url: `${SITE}/form.html?i=t` });
+    await b.evalSW(`chrome.tabs.update(${seen.tabId}, { active: true })`); // 用户点过去看 B 的标签页
+    // 一直在看（快照）：不算空闲
+    for (let i = 0; i < 4; i++) { await sleep(2000); await b.api('snapshot', { agent: A, tabId: t.tabId }); await sweep(); }
+    assert.ok(await tabInfo(b, t.tabId), '主人还在看，不关');
+    // 占用放开了，但还没到关闭的时间
+    await sleep(3500);
+    await sweep();
+    assert.equal((await ownerOf(b, t.tabId)).owner, undefined);
+    assert.equal((await ownerOf(b, t.tabId)).openedBy, A, '放开后仍标出是谁开的');
+    assert.ok(await tabInfo(b, t.tabId));
+    await sleep(3000);
+    await sweep();
+    assert.equal(await tabInfo(b, t.tabId), null, '空闲太久：关掉');
+    for (const [id, why] of [[seen.tabId, '用户正在看的'], [kept.tabId, '留给用户的'], [user.tabId, '用户自己的']]) assert.ok(await tabInfo(b, id), `${why}不关`);
+    // A 再来：说明原因，不落到用户的页面上；重新打开后照常
+    for (const p of [{ tabId: t.tabId }, {}]) assert.match(await failMsg(b.api('runSteps', { agent: A, ...p, steps: [] })), /空闲太久，已自动关闭（当时打开的是 http[^）]*i=t）。请用 browser_open_tab 重新打开/);
+    await b.api('saveSettings', { settings: { tagIdleMin: 5, closeIdleMin: 30 } });
+    const again = await open(A, { url: `${SITE}/form.html?i=again` });
+    assert.equal((await b.api('targetTab', { agent: A })).id, again.tabId);
+    // 用户离开后，B 的那个从用户最后一次看它算起
+    await b.evalSW(`chrome.tabs.update(${user.tabId}, { active: true })`);
+    await b.api('saveSettings', { settings: { tagIdleMin: 0.05, closeIdleMin: 0.1 } });
+    await sweep();
+    assert.ok(await tabInfo(b, seen.tabId), '刚看过，不马上关');
+    await sleep(6500);
+    await sweep();
+    assert.equal(await tabInfo(b, seen.tabId), null);
+    assert.ok(await tabInfo(b, user.tabId));
+  } finally {
+    await b.api('saveSettings', { settings: { tagIdleMin: 5, closeIdleMin: 30 } });
+    await b.api('releaseTab', { agent: A });
+    await b.api('releaseTab', { agent: B });
+    await closeTabs(b, [...ids, user.tabId]);
+  }
+});
+
+test('多个 AI（谁开的）：AI 运行中从自己的标签页打开的随它关闭；用户点开的、从用户标签页打开的、用户接管的都不关；closeTab 不占用户的标签页', async ({ b }) => {
+  const A = 'AI-甲';
+  const user = await b.open(`${SITE}/list.html?mine=4`);
+  const ids = [];
+  const find = async (re) => { let t; await untilTrue(async () => (t = (await b.api('tabs', { agent: A })).find((x) => re.test(x.url) && !ids.includes(x.id)))); assert.ok(t, String(re)); ids.push(t.id); return t; };
+  const blank = (tabId) => b.evalSW(`chrome.scripting.executeScript({ target: { tabId: ${tabId} }, func: () => document.querySelectorAll('#list a.title').forEach((a) => { a.target = '_blank'; }) })`);
+  try {
+    const own = await b.api('openTab', { agent: A, url: `${SITE}/list.html?o=1` });
+    ids.push(own.tabId);
+    // 运行中：点链接和 newTab 命令打开的都算 A 开的
+    await blank(own.tabId);
+    ok(await b.api('runSteps', { agent: A, tabId: own.tabId, steps: [{ cmd: 'click', target: 'text=商品 1-2' }, { cmd: 'wait', value: '300' }] }));
+    const linked = await find(/\/detail\/101/);
+    assert.equal(linked.openedBy, A);
+    await sleep(800);
+    assert.equal((await b.api('tabs', { agent: A })).filter((t) => /\/detail\/101/.test(t.url)).length, 1, '后台标签页里点新窗口链接：只开一个');
+    assert.equal((await tabInfo(b, user.tabId)).active, true, '用户正在看的还在前台');
+    ok(await b.api('runSteps', { agent: A, tabId: own.tabId, steps: [{ cmd: 'newTab', target: `${SITE}/form.html?o=2` }] }));
+    const made = await find(/o=2/);
+    assert.equal(made.openedBy, A);
+    // switchTab 按序号、last、网址：只在自己的里面数，不落到用户的标签页上（窗口最后一个是用户的，网址也一样）
+    const tail = await b.open(`${SITE}/form.html?mine=tail`);
+    ids.push(tail.tabId);
+    await b.evalSW(`chrome.tabs.update(${user.tabId}, { active: true })`);
+    for (const [key, want] of [['last', made.id], ['-1', made.id], ['1', own.tabId], ['2', linked.id], ['form.html', made.id]]) {
+      const from = want === own.tabId ? made.id : own.tabId;
+      const r = ok(await b.api('runSteps', { agent: A, tabId: from, steps: [{ cmd: 'switchTab', target: key }, { cmd: 'wait', value: '1' }] }));
+      assert.equal(r.vars.$tabId, want, `switchTab ${key}`);
+    }
+    assert.equal((await ownerOf(b, tail.tabId)).owner, undefined);
+    // 没有运行时在 A 的页面上打开的（用户过来自己点的）：归 A 操作，但不算它开的
+    await b.evalSW(`chrome.tabs.update(${own.tabId}, { active: true })`);
+    const page = await attachTab(b, own.tabId);
+    await page.eval(`(() => { const a = document.createElement('a'); a.id = 'mine'; a.textContent = 'open'; a.href = '/form.html?o=byuser'; a.target = '_blank'; document.body.prepend(a); })()`);
+    await realClick(b, page, '#mine');
+    const byUser = await find(/o=byuser/);
+    assert.equal(byUser.openedBy, undefined);
+    await b.evalSW(`chrome.tabs.update(${user.tabId}, { active: true })`);
+    // 从用户的标签页打开的：也不算
+    ok(await b.api('runSteps', { agent: A, tabId: user.tabId, steps: [{ cmd: 'newTab', target: `${SITE}/form.html?o=3` }] }));
+    const fromUser = await find(/o=3/);
+    assert.equal(fromUser.openedBy, undefined);
+    // A 开的，用户在面板里释放过：留给用户
+    const given = await b.api('openTab', { agent: A, url: `${SITE}/form.html?o=4`, newTab: true });
+    ids.push(given.tabId);
+    await b.evalSW(`BB.api('releaseTab', { tabId: ${given.tabId} }, { panel: true })`);
+    const r = await b.api('releaseTab', { agent: A });
+    assert.deepEqual(r.closed.sort(), [own.tabId, linked.id, made.id].sort());
+    for (const id of [byUser.id, fromUser.id, given.tabId, user.tabId]) assert.ok(await tabInfo(b, id));
+
+    // closeTab 关掉自己最后一个标签页：算完成，不去占旁边用户的标签页；后面还有步骤才报错
+    const last = await b.api('openTab', { agent: A, url: `${SITE}/form.html?o=5` });
+    ids.push(last.tabId);
+    ok(await b.api('runSteps', { agent: A, tabId: last.tabId, steps: [{ cmd: 'closeTab' }] }));
+    assert.equal(await tabInfo(b, last.tabId), null);
+    assert.deepEqual((await b.api('tabTags')).filter((g) => g.owner === A), []);
+    const more = await b.api('openTab', { agent: A, url: `${SITE}/form.html?o=6` });
+    ids.push(more.tabId);
+    const bad = await b.api('runSteps', { agent: A, tabId: more.tabId, steps: [{ cmd: 'closeTab' }, { cmd: 'extract', target: 'tag:h1', value: 'h' }] });
+    assert.deepEqual([bad.ok, bad.error], [false, '没有可返回的标签页']);
+  } finally {
+    await b.api('releaseTab', { agent: A });
+    await closeTabs(b, [...ids, user.tabId]);
   }
 });
 

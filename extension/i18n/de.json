@@ -694,14 +694,17 @@
     "sched": "Geplant: {name}",
     "busy": "Tab {tab} „{title}“ wird gerade von {owner} bedient (letzte Aktion vor {ago}): Sie können ihn ansehen (Snapshot, Lesen), aber nicht bedienen. Öffnen Sie mit browser_open_tab einen eigenen Tab oder suchen Sie in browser_tabs einen freien; er wird nach {idle} Min. Leerlauf automatisch freigegeben",
     "busyUser": "Der Benutzer hat Tab {tab} „{title}“ im Panel übernommen: Sie können ihn ansehen (Snapshot, Lesen), aber nicht bedienen. Öffnen Sie mit browser_open_tab einen eigenen Tab",
+    "closedIdle": "Ihr Tab {tab} war zu lange im Leerlauf und wurde automatisch geschlossen (er zeigte {url}). Öffnen Sie ihn mit browser_open_tab erneut",
+    "openNote": "Dieser Tab gehört Ihnen. Rufen Sie browser_release_tab auf, wenn Sie fertig sind; dabei wird er auch geschlossen",
     "notYours": "Dieser Tab wird von {owner} bedient; Sie können ihn nicht freigeben",
     "notYourRun": "Dieser Ablauf wurde von {owner} gestartet: Sie können nur Abläufe stoppen oder pausieren, die Sie selbst gestartet haben",
     "secs": "{n} s",
     "mins": "{n} Min.",
     "shotBusy": "Tab {tab} wird von {owner} bedient und ist nicht im Vordergrund: Ein Screenshot würde ihn nach vorne holen und stören. Nutzen Sie browser_snapshot, um den Inhalt zu sehen",
     "title": "Mehrere KIs gleichzeitig",
-    "hint": "Wenn eine KI einen Tab bedient, wird er markiert: Andere KIs können ihn ansehen, aber nicht bedienen, bis er freigegeben wird, zu lange im Leerlauf ist oder geschlossen wird. Tabs, die eine KI selbst öffnet, kommen in ein eigenes Fenster, gruppiert nach KI.",
+    "hint": "Wenn eine KI einen Tab bedient, wird er markiert: Andere KIs können ihn ansehen, aber nicht bedienen, bis er freigegeben wird, zu lange im Leerlauf ist oder geschlossen wird. Tabs, die eine KI selbst öffnet, kommen in den Hintergrund eines vorhandenen Fensters, gruppiert nach KI; sie werden geschlossen, wenn die KI sie freigibt oder zu lange nicht nutzt. Ihre eigenen Tabs werden nie geschlossen.",
     "idle": "Freigeben nach Leerlauf von (Minuten)",
+    "closeIdle": "Von einer KI geöffnete Tabs schließen nach Leerlauf von (Minuten)",
     "none": "Derzeit ist kein Tab belegt",
     "release": "Freigeben",
     "idleFor": "{ago} im Leerlauf",
@@ -835,7 +838,7 @@
     "colMethod": "Methode",
     "colCommand": "Befehl",
     "tool": {
-      "browser_tabs": "Listet die Webseiten-Tabs im Browser auf.",
+      "browser_tabs": "Listet die Webseiten-Tabs im Browser auf: wer sie bedient, welche KI sie geöffnet hat und wie lange sie im Leerlauf sind.",
       "browser_snapshot": "Strukturierter Snapshot des aktuellen (oder angegebenen) Tabs: interaktive Elemente (ref-Nummern und stabile Locators loc) und Seitentext. Vor dem Handeln auf einer Seite aufrufen.",
       "browser_run_steps": "Führt eine Liste von Schritten im echten Browser aus (wartet automatisch auf Elemente); liefert ok / error / vars. listen und waitPacket gehören in denselben Aufruf.",
       "browser_screenshot": "Nimmt einen Screenshot des Tabs auf (PNG); full erfasst die ganze Seite.",
@@ -843,8 +846,8 @@
       "browser_get_flow": "Liest das vollständige JSON eines Ablaufs (per id oder Name).",
       "browser_save_flow": "Erstellt oder überschreibt einen Ablauf; anschließend können Sie ihn im Editor der Erweiterung ansehen, bearbeiten und erneut abspielen. Er kann Bereich (scope), Parameter und Zeitplan enthalten.",
       "browser_run_flow": "Führt einen gespeicherten Ablauf aus, wartet auf das Ende und liefert die Ergebnisvariablen. scope wählt einen Tab, die Tabs bestimmter Websites oder den ganzen Browser.",
-      "browser_open_tab": "Öffnet einen neuen Tab, der als Ihrer markiert ist (standardmäßig in Ihrem eigenen Fenster); spätere Aufrufe ohne tabId nutzen ihn.",
-      "browser_release_tab": "Gibt den Tab frei, wenn Sie fertig sind, damit andere KIs ihn bedienen können; nach 5 Minuten Leerlauf geschieht das automatisch."
+      "browser_open_tab": "Öffnet Ihren eigenen Tab, als Ihrer markiert; spätere Aufrufe ohne tabId nutzen ihn. Standardmäßig öffnet er im Hintergrund eines vorhandenen Fensters. Haben Sie schon einen geöffnet, wird er mit der neuen Adresse weiterverwendet; newTab: true öffnet einen weiteren.",
+      "browser_release_tab": "Gibt den Tab frei, wenn Sie fertig sind; selbst geöffnete Tabs werden auch geschlossen (keep: true lässt die Seite für den Benutzer offen). Tabs werden nach 5 Minuten Leerlauf freigegeben, selbst geöffnete nach 30 Minuten geschlossen."
     },
     "group": {
       "page": "Seite",
@@ -855,7 +858,7 @@
       "tags": "Mehrere KIs gleichzeitig"
     },
     "api": {
-      "tabs": "Liste der Webseiten-Tabs.",
+      "tabs": "Liste der Webseiten-Tabs: wer sie bedient, welche KI sie geöffnet hat, Leerlauf in Sekunden.",
       "snapshot": "Strukturierter Seiten-Snapshot (interaktive Elemente + stabile Locators + Text).",
       "screenshot": "Screenshot; liefert {url} (eine Data-URL).",
       "read": "Liest Text / Attribute eines Elements (prop: text, html, value, href, @Attribut…).",
@@ -886,8 +889,8 @@
       "aiExtract": "Extrahiert mit KI strukturierte Daten aus dem Seitentext gemäß einer Anweisung.",
       "chainFlows": "Verkettet Abläufe der Reihe nach zu einem Workflow (ohne KI): jede Ausgabe wird per Name an den Parameter des nächsten übergeben.",
       "aiReorganize": "Die KI ordnet gespeicherte Abläufe neu in Segmente und einen Workflow; liefert nur den Plan (Quellen, Hinweise, Prüfergebnisse); mit createFromPlan anlegen.",
-      "openTab": "Öffnet einen neuen Tab, der als von Ihnen bedient markiert ist (eine KI bekommt standardmäßig ein eigenes Fenster); gibt tabId zurück",
-      "releaseTab": "Gibt einen von Ihnen belegten Tab frei (ohne tabId alle), damit andere ihn bedienen können",
+      "openTab": "Öffnet Ihren eigenen Tab (standardmäßig im Hintergrund eines vorhandenen Fensters; ein schon geöffneter wird mit der neuen Adresse weiterverwendet, newTab für einen weiteren); gibt tabId zurück",
+      "releaseTab": "Gibt einen von Ihnen belegten Tab frei (ohne tabId alle); selbst geöffnete werden auch geschlossen, außer mit keep",
       "tabTags": "Listet belegte Tabs: wer sie bedient, wie lange sie im Leerlauf sind, ob gerade etwas läuft"
     },
     "downloadPy": "Python-Client herunterladen (browserbot.py)",

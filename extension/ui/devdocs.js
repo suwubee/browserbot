@@ -231,8 +231,8 @@ export const MCP_TOOLS = [
   { name: 'browser_get_flow', params: 'id' },
   { name: 'browser_save_flow', params: 'flow' },
   { name: 'browser_run_flow', params: 'id, vars?, tabId?, scope?, sites?' },
-  { name: 'browser_open_tab', params: 'url?, newWindow?' },
-  { name: 'browser_release_tab', params: 'tabId?' },
+  { name: 'browser_open_tab', params: 'url?, newTab?, newWindow?' },
+  { name: 'browser_release_tab', params: 'tabId?, keep?' },
 ];
 
 // HTTP API（POST /api/<方法>）中对外说明的方法；其余方法供面板内部使用
@@ -241,7 +241,7 @@ export const HTTP_METHODS = [
   { group: 'run', items: [['runSteps', 'steps, tabId?, vars?, settings?'], ['run', 'flowId | flow, vars?, tabId?, scope?, sites?, wait?, resume?'], ['stop', 'runId?, all?'], ['pause', 'runId?'], ['resume', 'runId?'], ['state', '']] },
   { group: 'flows', items: [['listFlows', ''], ['getFlow', 'id'], ['saveFlow', 'flow'], ['deleteFlow', 'id'], ['chainFlows', 'flowIds, name?'], ['importFlows', 'data'], ['exportFlows', 'ids?']] },
   { group: 'data', items: [['listDatasets', ''], ['getDataset', 'name'], ['clearDataset', 'name'], ['listVars', ''], ['deleteVar', 'name'], ['history', '']] },
-  { group: 'tags', items: [['openTab', 'url?, newWindow?'], ['releaseTab', 'tabId?'], ['tabTags', '']] },
+  { group: 'tags', items: [['openTab', 'url?, newTab?, newWindow?'], ['releaseTab', 'tabId?, keep?'], ['tabTags', '']] },
   { group: 'ai', items: [['aiGenerate', 'task, useSnapshot?, tabId?, contract?'], ['aiAgent', 'goal, tabId?, maxSteps?'], ['aiPlan', 'task, useSnapshot?, tabId?'], ['aiReorganize', 'flowIds, goal?'], ['createFromPlan', 'plan'], ['aiCompileSegment', 'id, tabId?'], ['aiExtract', 'instruction, schema?, target?, tabId?']] },
 ];
 

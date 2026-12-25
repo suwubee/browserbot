@@ -694,14 +694,17 @@
     "sched": "Programado: {name}",
     "busy": "La pestaña {tab} «{title}» la está manejando {owner} (última acción hace {ago}): puedes mirarla (snapshot, lectura), pero no operar en ella. Abre tu propia pestaña con browser_open_tab o busca una libre en browser_tabs; se libera sola tras {idle} min de inactividad",
     "busyUser": "El usuario tomó el control de la pestaña {tab} «{title}» desde el panel: puedes mirarla (snapshot, lectura), pero no operar en ella. Abre tu propia pestaña con browser_open_tab",
+    "closedIdle": "Tu pestaña {tab} pasó demasiado tiempo inactiva y se cerró automáticamente (mostraba {url}). Ábrela de nuevo con browser_open_tab",
+    "openNote": "Esta pestaña es tuya. Llama a browser_release_tab cuando termines; también la cierra",
     "notYours": "Esta pestaña la está manejando {owner}; no puedes liberarla",
     "notYourRun": "Este flujo lo inició {owner}: solo puedes detener o pausar los flujos que iniciaste tú",
     "secs": "{n} s",
     "mins": "{n} min",
     "shotBusy": "La pestaña {tab} la está manejando {owner} y no está en primer plano: una captura la traería al frente y molestaría. Usa browser_snapshot para ver su contenido",
     "title": "Varias IA a la vez",
-    "hint": "Cuando una IA opera una pestaña, la pestaña queda etiquetada: las demás IA pueden mirarla, pero no operar en ella, hasta que se libere, pase demasiado tiempo inactiva o se cierre. Las pestañas que abre una IA van en una ventana aparte, agrupadas por IA.",
+    "hint": "Cuando una IA opera una pestaña, la pestaña queda etiquetada: las demás IA pueden mirarla, pero no operar en ella, hasta que se libere, pase demasiado tiempo inactiva o se cierre. Las pestañas que abre una IA se abren en segundo plano en una ventana que ya tienes, agrupadas por IA; se cierran cuando la IA las libera o pasan demasiado tiempo inactivas. Las que abriste tú nunca se cierran.",
     "idle": "Liberar tras inactividad de (minutos)",
+    "closeIdle": "Cerrar las pestañas abiertas por una IA tras inactividad de (minutos)",
     "none": "Ahora no hay pestañas ocupadas",
     "release": "Liberar",
     "idleFor": "inactiva {ago}",
@@ -835,7 +838,7 @@
     "colMethod": "Método",
     "colCommand": "Comando",
     "tool": {
-      "browser_tabs": "Lista las pestañas con páginas web del navegador.",
+      "browser_tabs": "Lista las pestañas con páginas web del navegador: quién las maneja, qué IA las abrió y cuánto llevan inactivas.",
       "browser_snapshot": "Instantánea estructurada de la pestaña actual (o de la indicada): elementos interactivos (números ref y localizadores estables loc) y el texto de la página. Llámala antes de actuar sobre una página.",
       "browser_run_steps": "Ejecuta una lista de pasos en el navegador real (espera a los elementos automáticamente); devuelve ok / error / vars. Pon listen y waitPacket en la misma llamada.",
       "browser_screenshot": "Toma una captura de pantalla de la pestaña (PNG); full captura la página entera.",
@@ -843,8 +846,8 @@
       "browser_get_flow": "Lee el JSON completo de un flujo (por id o nombre).",
       "browser_save_flow": "Crea o sobrescribe un flujo; después puedes verlo, editarlo y repetirlo en el editor de la extensión. Puede incluir ámbito (scope), parámetros y programación.",
       "browser_run_flow": "Ejecuta un flujo guardado, espera a que termine y devuelve las variables de resultado. scope elige una pestaña, las pestañas de ciertos sitios o todo el navegador.",
-      "browser_open_tab": "Abre una pestaña nueva marcada como tuya (en tu propia ventana por defecto); las llamadas sin tabId la usan después.",
-      "browser_release_tab": "Libera la pestaña cuando termines para que otras IA puedan operarla; también se libera tras 5 minutos de inactividad."
+      "browser_open_tab": "Abre tu propia pestaña, marcada como tuya; las llamadas sin tabId la usan después. Por defecto se abre en segundo plano en una ventana existente. Si ya abriste una, se reutiliza con la nueva dirección; usa newTab: true para abrir otra.",
+      "browser_release_tab": "Libera la pestaña cuando termines; las que abriste tú también se cierran (usa keep: true para dejar la página al usuario). Se liberan tras 5 minutos de inactividad y las que abriste se cierran tras 30."
     },
     "group": {
       "page": "Página",
@@ -855,7 +858,7 @@
       "tags": "Varias IA a la vez"
     },
     "api": {
-      "tabs": "Lista de pestañas con páginas web.",
+      "tabs": "Lista de pestañas con páginas web: quién las maneja, qué IA las abrió y segundos de inactividad.",
       "snapshot": "Instantánea estructurada de la página (elementos interactivos + localizadores estables + texto).",
       "screenshot": "Captura de pantalla; devuelve {url} (una data URL).",
       "read": "Lee el texto / los atributos de un elemento (prop: text, html, value, href, @atributo…).",
@@ -886,8 +889,8 @@
       "aiExtract": "Extrae con IA datos estructurados del texto de la página según una instrucción.",
       "chainFlows": "Encadena flujos en un flujo de trabajo en orden (sin IA): cada salida se pasa por nombre al parámetro del siguiente.",
       "aiReorganize": "La IA reorganiza flujos guardados en segmentos más un flujo de trabajo; solo devuelve el plan (orígenes, notas, resultados de la comprobación); créalo con createFromPlan.",
-      "openTab": "Abre una pestaña nueva marcada como operada por ti (una IA usa su propia ventana por defecto); devuelve tabId",
-      "releaseTab": "Libera una pestaña que ocupas (sin tabId libera todas) para que otros puedan operarla",
+      "openTab": "Abre tu propia pestaña (por defecto en segundo plano en una ventana existente; se reutiliza con la nueva dirección si ya tienes una, newTab para otra); devuelve tabId",
+      "releaseTab": "Libera una pestaña que ocupas (sin tabId libera todas); las que abriste tú también se cierran, salvo con keep",
       "tabTags": "Lista las pestañas ocupadas: quién las opera, cuánto llevan inactivas y si están en ejecución"
     },
     "downloadPy": "Descargar el cliente de Python (browserbot.py)",

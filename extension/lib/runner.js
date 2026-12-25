@@ -30,7 +30,7 @@ export const DEFAULT_RUN_SETTINGS = {
 let runSeq = 0;
 
 export class Run {
-  // deps: { emit(evt), getFlow(nameOrId), ai: {agent, extract, heal} | null, tabs: { usable(id), claim(id), adopt(id, openerId) }, downloadOwner(item) }
+  // deps: { emit(evt), getFlow(nameOrId), ai: {agent, extract, heal} | null, tabs: { usable(id), mine(id) | null, claim(id), adopt(id, openerId) }, downloadOwner(item) }
   // agent：谁在运行（{ id, name }；匿名为 null），多个 AI 同时操作时据此判断标签页能不能用
   constructor({ flow, tabId, vars = {}, settings = {}, deps, only = null, startAt = 0, initLoops = null, nativeAllowed = false, agent = null }) {
     this.id = 'r_' + Date.now().toString(36) + (++runSeq).toString(36); // 几个 AI 同一毫秒开始运行也不重号
@@ -382,6 +382,7 @@ export class Run {
 
   async dispatch(raw) {
     const step = normalizeStep(raw);
+    if (this.noTab) throw new Error($t('run.noPrevTab'));
     const handler = this['c_' + step.cmd];
     if (!handler) throw new Error($t('run.notImplemented', { cmd: step.cmd }));
     // set/assert/forEach 的 value 可能是表达式，保持原样交给命令自己求值
@@ -541,11 +542,17 @@ export class Run {
     const opener = this.tabId;
     let created = false;
     const onCreated = (t) => { if (t.openerTabId === opener) created = true; };
+    // 页面在后台时，新标签页的 openerTabId 是用户正看着的那个：按来源页面认，否则会以为没打开又开一个
+    const onTarget = (d) => { if (d.sourceTabId === opener) created = true; };
     chrome.tabs.onCreated.addListener(onCreated);
+    chrome.webNavigation.onCreatedNavigationTarget.addListener(onTarget);
     return async () => {
       await this.sleep(700);
       chrome.tabs.onCreated.removeListener(onCreated);
-      if (!created) await chrome.tabs.create({ url: link.href, openerTabId: opener, active: this.foreground || await this.isFront(opener) });
+      chrome.webNavigation.onCreatedNavigationTarget.removeListener(onTarget);
+      if (created) return;
+      const t = await chrome.tabs.create({ url: link.href, openerTabId: opener, active: this.foreground || await this.isFront(opener) });
+      await this.deps.tabs?.adopt?.(t.id, opener);
     };
   }
 
@@ -928,15 +935,18 @@ export class Run {
     const end = Date.now() + (a.opts.timeout ?? this.settings.timeout);
     const key = String(a.target || a.value || '').trim();
     const usable = (x) => !this.deps.tabs || this.deps.tabs.usable(x.id);
+    const mine = this.deps.tabs?.mine;
     for (;;) {
       const tabs = await chrome.tabs.query({ windowId: cur.windowId });
+      // 序号和 last：AI 只数自己在用的，按打开先后（窗口里还有用户的标签页；后台页面打开的新标签页也不排在窗口最后）
+      const list = mine ? tabs.filter((x) => x.id === this.tabId || mine(x.id)).sort((x, y) => x.id - y.id) : tabs;
       let t = null;
-      if (/^-?\d+$/.test(key)) { const n = parseInt(key, 10); t = n > 0 ? tabs[n - 1] : tabs[tabs.length + n]; }
-      else if (key === 'last') t = tabs[tabs.length - 1];
+      if (/^-?\d+$/.test(key)) { const n = parseInt(key, 10); t = n > 0 ? list[n - 1] : list[list.length + n]; }
+      else if (key === 'last') t = list[list.length - 1];
       else {
-        // 按网址 / 标题找：跳过别的 AI 正在操作的标签页；只有它们匹配时，下面拿标签会报出是谁占着
-        const match = (x) => (x.url || '').includes(key) || (x.title || '').includes(key);
-        t = tabs.find((x) => x.id !== this.tabId && match(x) && usable(x)) || tabs.find((x) => match(x) && usable(x)) || tabs.find(match);
+        // 按网址 / 标题找：AI 先找自己在用的；跳过别的 AI 正在操作的标签页；只有它们匹配时，下面拿标签会报出是谁占着
+        const match = (x) => (x.url || '').includes(key) || (x.pendingUrl || '').includes(key) || (x.title || '').includes(key);
+        t = (mine && list.find((x) => x.id !== this.tabId && match(x))) || tabs.find((x) => x.id !== this.tabId && match(x) && usable(x)) || tabs.find((x) => match(x) && usable(x)) || tabs.find(match);
       }
       if (t) {
         if (this.deps.tabs && t.id !== this.tabId) await this.deps.tabs.claim(t.id);
@@ -960,11 +970,11 @@ export class Run {
     if (back == null) {
       const cur = await chrome.tabs.get(closing);
       const tabs = await chrome.tabs.query({ windowId: cur.windowId });
-      back = tabs.find((t) => t.id !== closing && (!this.deps.tabs || this.deps.tabs.usable(t.id)))?.id; // 不退回到别的 AI 占着的标签页
+      back = tabs.find((t) => t.id !== closing && (!this.deps.tabs || (this.deps.tabs.mine || this.deps.tabs.usable)(t.id)))?.id; // 不退回到别的 AI 占着的标签页；AI 也不退到用户的标签页
     }
     await chrome.tabs.remove(closing);
     this.attachedTabs.delete(closing);
-    if (back == null) throw new Error($t('run.noPrevTab'));
+    if (back == null) { this.noTab = true; return; } // 关掉的是最后一个：后面没有步骤就算完成
     if (this.deps.tabs) await this.deps.tabs.claim(back);
     this.tabId = back;
     await this.show(back, wasFront);

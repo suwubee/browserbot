@@ -19,7 +19,7 @@ import (
 
 const mcpInstructions = "通过用户已登录的真实 Chrome 执行浏览器自动化。先 browser_snapshot 观察，再 browser_run_steps 操作；可复用的操作用 browser_save_flow 保存为流程。浏览器没打开时本服务会自动打开它。\n" +
 	"可能有多个 AI 同时使用这个浏览器：你操作（点击、输入、运行）过的标签页会标记为你在用，别的 AI 只能看不能操作，反过来也一样。" +
-	"要开始一项新任务时先用 browser_open_tab 打开你自己的标签页；工具不传 tabId 时用你自己的标签页。遇到「正由别的 AI 操作」时换一个标签页，不要反复重试。用完调用 browser_release_tab。"
+	"要开始一项新任务时先用 browser_open_tab 打开你自己的标签页（在已有窗口的后台打开，不打断用户），整个任务一直用它；工具不传 tabId 时用你自己的标签页。遇到「正由别的 AI 操作」时换一个标签页，不要反复重试。用完调用 browser_release_tab，你自己开的标签页会一并关闭。"
 
 // 命令表与定位语法：插件连接时发来（hello 或本机消息），缓存在 ~/.browserbot/docs.json
 type docSet struct {
@@ -104,11 +104,14 @@ func (s *service) tools() []map[string]any {
 				"scope": map[string]any{"type": "string", "enum": []string{"tab", "sites", "browser"}, "description": "运行范围：tab 一个标签页（你正在操作的）、sites 匹配 sites 的标签页、browser 所有网页标签页。省略时用流程保存的范围"},
 				"sites": map[string]any{"type": "array", "items": map[string]any{"type": "string"}, "description": "scope 为 sites 时的网站，如 example.com（含子域名）、shop.com/orders*"}}, "id")},
 		{"name": "browser_screenshot", "description": "截取标签页截图（PNG）。", "inputSchema": obj(map[string]any{"tabId": tab, "full": map[string]any{"type": "boolean", "description": "整页截图"}})},
-		{"name": "browser_tabs", "description": "列出浏览器中的网页标签页。被占用的标签页带 owner（正在操作它的 AI）和 mine（是不是你）：别人占用的只能看（快照、截图），不能操作。", "inputSchema": obj(map[string]any{})},
-		{"name": "browser_open_tab", "description": "新开一个标签页并标记为你在操作，返回 tabId。开始一项新任务时先用它，之后其它工具不传 tabId 就用这个标签页。默认放在你自己的浏览器窗口里（多个 AI 共用一个窗口时会互相把对方的标签页切到后台）。",
-			"inputSchema": obj(map[string]any{"url": map[string]any{"type": "string", "description": "要打开的网址，省略则为空白页"}, "newWindow": map[string]any{"type": "boolean", "description": "放在你自己的窗口（默认）；false 时在当前窗口打开"}})},
-		{"name": "browser_release_tab", "description": "不再操作某个标签页时释放它，让别的 AI 可以操作。省略 tabId 则释放你占用的全部标签页。空闲一段时间（默认 5 分钟）也会自动释放。",
-			"inputSchema": obj(map[string]any{"tabId": map[string]any{"type": "number"}})},
+		{"name": "browser_tabs", "description": "列出浏览器中的网页标签页。被占用的标签页带 owner（正在操作它的 AI）和 mine（是不是你）：别人占用的只能看（快照、截图），不能操作。openedBy 是打开它的 AI（openedByMe：是不是你），没有 openedBy 的是用户自己的标签页，不要关闭。idleSec 是空闲了多少秒。", "inputSchema": obj(map[string]any{})},
+		{"name": "browser_open_tab", "description": "打开你自己的标签页并标记为你在操作，返回 tabId。开始一项新任务时先用它，之后其它工具不传 tabId 就用这个标签页。默认在已有窗口的后台打开，不打断用户；你已经开过一个时，把它换成新网址接着用（返回 reused: true），不会越开越多。",
+			"inputSchema": obj(map[string]any{"url": map[string]any{"type": "string", "description": "要打开的网址，省略则为空白页"},
+				"newTab":    map[string]any{"type": "boolean", "description": "true 时再开一个，不复用你已经开的（要同时用两个页面、或几个子任务并行时）"},
+				"newWindow": map[string]any{"type": "boolean", "description": "true 时放在你自己的窗口。一般不用传：只有插件设置为系统级输入（要点看得见的页面）时才默认新开窗口"}})},
+		{"name": "browser_release_tab", "description": "用完标签页时释放它，让别的 AI 可以操作；你用 browser_open_tab 开的会一并关闭，用户自己的标签页只释放、不关闭。省略 tabId 则释放你占用的全部标签页（几个子任务并行时请传 tabId，只释放自己的）。返回 released 和 closed。空闲一段时间（默认 5 分钟）也会自动释放，你自己开的空闲更久（默认 30 分钟）后自动关闭。",
+			"inputSchema": obj(map[string]any{"tabId": map[string]any{"type": "number"},
+				"keep": map[string]any{"type": "boolean", "description": "true 时只释放、不关闭：把页面留给用户看"}})},
 	}
 }
 
@@ -249,13 +252,13 @@ func (s *service) runTool(name string, a map[string]json.RawMessage, agent map[s
 		_ = json.Unmarshal(r, &x)
 		return map[string]any{"content": []any{map[string]any{"type": "image", "data": x.URL[strings.Index(x.URL, ",")+1:], "mimeType": "image/png"}}}, nil
 	case "browser_open_tab":
-		r, err := s.call("openTab", pick("url", "newWindow"), long)
+		r, err := s.call("openTab", pick("url", "newWindow", "newTab"), long)
 		if err != nil {
 			return nil, newer(err, "openTab")
 		}
 		return textContent(indentJSON(r)), nil
 	case "browser_release_tab":
-		r, err := s.call("releaseTab", pick("tabId"), long)
+		r, err := s.call("releaseTab", pick("tabId", "keep"), long)
 		if err != nil {
 			return nil, newer(err, "releaseTab")
 		}

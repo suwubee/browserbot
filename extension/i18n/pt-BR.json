@@ -694,14 +694,17 @@
     "sched": "Agendado: {name}",
     "busy": "A guia {tab} \"{title}\" está sendo operada por {owner} (última ação há {ago}): você pode olhá-la (snapshot, leitura), mas não operá-la. Abra sua própria guia com browser_open_tab ou encontre uma livre em browser_tabs; ela é liberada automaticamente após {idle} min ociosa",
     "busyUser": "O usuário assumiu a guia {tab} \"{title}\" no painel: você pode olhá-la (snapshot, leitura), mas não operá-la. Abra sua própria guia com browser_open_tab",
+    "closedIdle": "Sua guia {tab} ficou ociosa por tempo demais e foi fechada automaticamente (mostrava {url}). Abra-a de novo com browser_open_tab",
+    "openNote": "Esta guia é sua. Chame browser_release_tab quando terminar; isso também a fecha",
     "notYours": "Esta guia está sendo operada por {owner}; você não pode liberá-la",
     "notYourRun": "Este fluxo foi iniciado por {owner}: você só pode parar ou pausar os fluxos que iniciou",
     "secs": "{n} s",
     "mins": "{n} min",
     "shotBusy": "A guia {tab} está sendo operada por {owner} e não está em primeiro plano: uma captura a traria para a frente e atrapalharia. Use browser_snapshot para ver o conteúdo",
     "title": "Várias IAs ao mesmo tempo",
-    "hint": "Quando uma IA opera uma guia, a guia recebe uma etiqueta: as outras IAs podem olhá-la, mas não operá-la, até que seja liberada, fique ociosa por tempo demais ou seja fechada. As guias que uma IA abre ficam em uma janela separada, agrupadas por IA.",
+    "hint": "Quando uma IA opera uma guia, a guia recebe uma etiqueta: as outras IAs podem olhá-la, mas não operá-la, até que seja liberada, fique ociosa por tempo demais ou seja fechada. As guias que uma IA abre ficam em segundo plano em uma janela que você já tem, agrupadas por IA; elas são fechadas quando a IA as libera ou ficam ociosas por tempo demais. As guias que você abriu nunca são fechadas.",
     "idle": "Liberar após ociosidade de (minutos)",
+    "closeIdle": "Fechar guias abertas por uma IA após ociosidade de (minutos)",
     "none": "Nenhuma guia ocupada no momento",
     "release": "Liberar",
     "idleFor": "ociosa há {ago}",
@@ -835,7 +838,7 @@
     "colMethod": "Método",
     "colCommand": "Comando",
     "tool": {
-      "browser_tabs": "Lista as guias com páginas da web no navegador.",
+      "browser_tabs": "Lista as guias com páginas da web no navegador: quem as opera, qual IA as abriu e há quanto tempo estão ociosas.",
       "browser_snapshot": "Snapshot estruturado da guia atual (ou da indicada): elementos interativos (números ref e localizadores estáveis loc) e o texto da página. Chame-a antes de agir em uma página.",
       "browser_run_steps": "Executa uma lista de passos no navegador real (aguarda os elementos automaticamente); retorna ok / error / vars. Coloque listen e waitPacket na mesma chamada.",
       "browser_screenshot": "Tira uma captura de tela da guia (PNG); full captura a página inteira.",
@@ -843,8 +846,8 @@
       "browser_get_flow": "Lê o JSON completo de um fluxo (por id ou nome).",
       "browser_save_flow": "Cria ou sobrescreve um fluxo; depois você pode visualizá-lo, editá-lo e repeti-lo no editor da extensão. Pode incluir escopo (scope), parâmetros e agendamento.",
       "browser_run_flow": "Executa um fluxo salvo, aguarda até que termine e retorna as variáveis de resultado. scope escolhe uma aba, as abas de certos sites ou o navegador inteiro.",
-      "browser_open_tab": "Abre uma nova guia marcada como sua (na sua própria janela por padrão); chamadas sem tabId passam a usá-la.",
-      "browser_release_tab": "Libera a guia quando terminar para que outras IAs possam operá-la; ela também é liberada após 5 minutos ociosa."
+      "browser_open_tab": "Abre sua própria guia, marcada como sua; chamadas sem tabId passam a usá-la. Por padrão, abre em segundo plano em uma janela existente. Se você já abriu uma, ela é reutilizada com o novo endereço; passe newTab: true para abrir outra.",
+      "browser_release_tab": "Libera a guia quando terminar; as que você mesmo abriu também são fechadas (passe keep: true para deixar a página para o usuário). São liberadas após 5 minutos ociosas, e as que você abriu são fechadas após 30."
     },
     "group": {
       "page": "Página",
@@ -855,7 +858,7 @@
       "tags": "Várias IAs ao mesmo tempo"
     },
     "api": {
-      "tabs": "Lista de guias com páginas da web.",
+      "tabs": "Lista de guias com páginas da web: quem as opera, qual IA as abriu e segundos de ociosidade.",
       "snapshot": "Snapshot estruturado da página (elementos interativos + localizadores estáveis + texto).",
       "screenshot": "Captura de tela; retorna {url} (uma data URL).",
       "read": "Lê o texto / os atributos de um elemento (prop: text, html, value, href, @atributo…).",
@@ -886,8 +889,8 @@
       "aiExtract": "Extrai com IA dados estruturados do texto da página de acordo com uma instrução.",
       "chainFlows": "Encadeia fluxos em um fluxo de trabalho na ordem (sem IA): cada saída é passada pelo nome ao parâmetro do próximo.",
       "aiReorganize": "A IA reorganiza fluxos salvos em segmentos mais um fluxo de trabalho; retorna só o plano (origens, notas, resultado da verificação); crie-o com createFromPlan.",
-      "openTab": "Abre uma nova guia marcada como operada por você (uma IA usa a própria janela por padrão); retorna tabId",
-      "releaseTab": "Libera uma guia que você ocupa (sem tabId libera todas) para que outros possam operá-la",
+      "openTab": "Abre sua própria guia (por padrão em segundo plano em uma janela existente; reutilizada com o novo endereço se você já tiver uma, newTab para outra); retorna tabId",
+      "releaseTab": "Libera uma guia que você ocupa (sem tabId libera todas); as que você mesmo abriu também são fechadas, exceto com keep",
       "tabTags": "Lista as guias ocupadas: quem as opera, há quanto tempo estão ociosas e se estão em execução"
     },
     "downloadPy": "Baixar o cliente Python (browserbot.py)",

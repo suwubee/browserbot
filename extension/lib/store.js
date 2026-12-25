@@ -17,6 +17,7 @@ export const DEFAULT_SETTINGS = {
   foreground: false,      // 运行时把标签页切到前台。默认在后台运行，不打断用户正在看的页面
   keepAttached: false,    // 运行结束后保持调试连接（避免横幅反复出现）
   tagIdleMin: 5,          // 多个 AI：AI 占用的标签页空闲多久（分钟）自动释放，运行中不算空闲
+  closeIdleMin: 30,       // AI 自己开的标签页空闲多久（分钟）关闭。比释放晚得多：AI 常隔一阵才回来，或在等用户确认填好的表单
   aiHeal: false,          // 定位失败时让 AI 根据快照修复
   ai: {
     provider: 'anthropic', baseUrl: 'https://api.anthropic.com', apiKey: '', model: 'claude-opus-5-5', effort: 'medium', temperature: '', vision: 'fallback', fallbacks: true,

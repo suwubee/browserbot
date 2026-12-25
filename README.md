@@ -66,7 +66,7 @@ claude mcp add --scope user --transport http browserbot http://127.0.0.1:17310/m
 
 3. Ask for something, for example: *"Open my orders page, collect the order numbers, and save the steps as a BrowserBot flow for all shop.com tabs."*
 
-Main tools: `browser_snapshot`, `browser_run_steps`, `browser_save_flow`, `browser_run_flow`, `browser_screenshot`, `browser_open_tab`. Several AI tools can share one browser; each tab is tagged with the tool using it.
+Main tools: `browser_snapshot`, `browser_run_steps`, `browser_save_flow`, `browser_run_flow`, `browser_screenshot`, `browser_open_tab`. Several AI tools can share one browser window: each works in its own background tab, tagged with its name. A tab that a tool opened closes when the tool releases it, or after 30 idle minutes; your own tabs are never closed.
 
 ### 4. Remove the debugging banner
 

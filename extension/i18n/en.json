@@ -694,14 +694,17 @@
     "sched": "Scheduled: {name}",
     "busy": "Tab {tab} \"{title}\" is being operated by {owner} (last action {ago} ago): you can look at it (snapshot, read) but not operate it. Open your own tab with browser_open_tab, or find a free one in browser_tabs; it is released automatically after {idle} min idle",
     "busyUser": "Tab {tab} \"{title}\" was taken over by the user in the panel: you can look at it (snapshot, read) but not operate it. Open your own tab with browser_open_tab",
+    "closedIdle": "Your tab {tab} sat idle too long and was closed automatically (it was showing {url}). Open it again with browser_open_tab",
+    "openNote": "This tab is yours. Call browser_release_tab when you are done; that also closes it",
     "notYours": "This tab is being operated by {owner}; you can't release it",
     "notYourRun": "This flow was started by {owner}: you can only stop or pause flows you started",
     "secs": "{n} s",
     "mins": "{n} min",
     "shotBusy": "Tab {tab} is being operated by {owner} and isn't in front: a screenshot would bring it to the front and disturb them. Use browser_snapshot to see its content",
     "title": "Several AIs at once",
-    "hint": "When an AI operates a tab, the tab is tagged: other AIs can look at it but not operate it until it is released, sits idle too long, or is closed. Tabs an AI opens itself go in a separate window, grouped by AI.",
+    "hint": "When an AI operates a tab, the tab is tagged: other AIs can look at it but not operate it until it is released, sits idle too long, or is closed. Tabs an AI opens itself go in the background of a window you already have, grouped by AI; they close when the AI releases them or leaves them idle too long. Tabs you opened are never closed.",
     "idle": "Release after idle for (minutes)",
+    "closeIdle": "Close tabs an AI opened after idle for (minutes)",
     "none": "No tabs are held right now",
     "release": "Release",
     "idleFor": "idle {ago}",
@@ -835,7 +838,7 @@
     "colMethod": "Method",
     "colCommand": "Command",
     "tool": {
-      "browser_tabs": "List the web page tabs in the browser.",
+      "browser_tabs": "List the web page tabs in the browser: who is operating them, which AI opened them and how long they have been idle.",
       "browser_snapshot": "A structured snapshot of the current (or given) tab: interactive elements (ref numbers and stable locators loc) and the page text. Call it before acting on a page.",
       "browser_run_steps": "Run a list of steps in the real browser (waits for elements automatically); returns ok / error / vars. Put listen and waitPacket in the same call.",
       "browser_screenshot": "Take a screenshot of the tab (PNG); full captures the whole page.",
@@ -843,8 +846,8 @@
       "browser_get_flow": "Read the full JSON of a flow (by id or name).",
       "browser_save_flow": "Create or overwrite a flow; you can then view, edit and replay it in the extension editor. It can carry a run scope, parameters and a schedule.",
       "browser_run_flow": "Run a saved flow, wait for it to finish and return the result variables. scope picks one tab, the tabs of matching sites, or the whole browser.",
-      "browser_open_tab": "Open a new tab marked as yours (in your own window by default); later calls without tabId use it.",
-      "browser_release_tab": "Release a tab when you're done so other AIs can operate it; it is also released after 5 idle minutes."
+      "browser_open_tab": "Open your own tab, marked as yours; later calls without tabId use it. It opens in the background of an existing window by default. If you already opened one, it is reused with the new address; pass newTab: true for another.",
+      "browser_release_tab": "Release a tab when you're done; tabs you opened yourself are closed too (pass keep: true to leave the page for the user). Tabs are released after 5 idle minutes, and ones you opened close after 30."
     },
     "group": {
       "page": "Page",
@@ -855,7 +858,7 @@
       "tags": "Several AIs at once"
     },
     "api": {
-      "tabs": "List of web page tabs.",
+      "tabs": "List of web page tabs: who is operating them, which AI opened them, idle seconds.",
       "snapshot": "Structured page snapshot (interactive elements + stable locators + text).",
       "screenshot": "Screenshot; returns {url} (a data URL).",
       "read": "Read element text / attributes (prop: text, html, value, href, @attribute…).",
@@ -886,8 +889,8 @@
       "aiExtract": "Extract structured data from the page text with AI according to an instruction.",
       "chainFlows": "Chain flows into a workflow in order (no AI): each output is passed by name to the next flow's parameter.",
       "aiReorganize": "AI reorganizes saved flows into segments plus a workflow; returns only the plan (sources, notes, check results); create it with createFromPlan.",
-      "openTab": "Open a new tab marked as operated by you (an AI gets its own window by default); returns tabId",
-      "releaseTab": "Release a tab you hold (omit tabId to release all) so others can operate it",
+      "openTab": "Open your own tab (in the background of an existing window by default; reused with the new address if you already have one, newTab for another); returns tabId",
+      "releaseTab": "Release a tab you hold (omit tabId to release all); tabs you opened yourself are closed too, unless keep is set",
       "tabTags": "List held tabs: who operates each, how long it has been idle, whether it is running"
     },
     "downloadPy": "Download Python client (browserbot.py)",

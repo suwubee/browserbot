@@ -1,6 +1,6 @@
 {
   "name": "browserbot",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "private": true,
   "license": "MIT",
   "description": "Browser automation extension for Chrome and Edge: recorder, AI agent, MCP server, HTTP API",

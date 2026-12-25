@@ -694,14 +694,17 @@
     "sched": "定时任务：{name}",
     "busy": "标签页 {tab}「{title}」正由 {owner} 操作（{ago}前最后一次操作）：你只能看（快照、读取），不能操作。请用 browser_open_tab 打开你自己的标签页，或在 browser_tabs 里找一个没人占用的；对方空闲 {idle} 分钟后它会自动释放",
     "busyUser": "标签页 {tab}「{title}」已被用户在面板里接管：你只能看（快照、读取），不能操作。请用 browser_open_tab 打开你自己的标签页",
+    "closedIdle": "你的标签页 {tab} 空闲太久，已自动关闭（当时打开的是 {url}）。请用 browser_open_tab 重新打开",
+    "openNote": "这是你自己的标签页。用完调用 browser_release_tab，会一并关闭它",
     "notYours": "这个标签页正由 {owner} 操作，你不能释放它",
     "notYourRun": "这个流程是 {owner} 启动的：你只能停止、暂停自己启动的流程",
     "secs": "{n} 秒",
     "mins": "{n} 分钟",
     "shotBusy": "标签页 {tab} 正由 {owner} 操作，而且不在前台：截图要把它切到前台，会打扰对方。请用 browser_snapshot 看它的内容",
     "title": "多个 AI 同时操作",
-    "hint": "AI 操作一个标签页时会给它打上标签：别的 AI 只能看、不能操作，直到它释放、空闲超时或标签页关闭。AI 自己开的标签页放在单独的窗口里，按 AI 分组。",
+    "hint": "AI 操作一个标签页时会给它打上标签：别的 AI 只能看、不能操作，直到它释放、空闲超时或标签页关闭。AI 自己开的标签页在后台打开，和你共用一个窗口，按 AI 分组；它释放时关闭，空闲太久也会关闭。你自己开的标签页不会被关。",
     "idle": "空闲多久自动释放（分钟）",
+    "closeIdle": "AI 自己开的标签页空闲多久关闭（分钟）",
     "none": "现在没有被占用的标签页",
     "release": "释放",
     "idleFor": "空闲 {ago}",
@@ -835,7 +838,7 @@
     "colMethod": "方法",
     "colCommand": "命令",
     "tool": {
-      "browser_tabs": "列出浏览器中的网页标签页。",
+      "browser_tabs": "列出浏览器中的网页标签页：谁在操作、哪个 AI 开的、空闲了多久。",
       "browser_snapshot": "当前（或指定）标签页的结构化快照：可交互元素（ref 编号与稳定定位 loc）和页面文本。操作页面前先调用。",
       "browser_run_steps": "在真实浏览器中执行一组步骤（自动等待元素），返回 ok / error / vars。listen 与 waitPacket 放在同一次调用里。",
       "browser_screenshot": "截取标签页截图（PNG）；full 为整页截图。",
@@ -843,8 +846,8 @@
       "browser_get_flow": "读取一个流程的完整 JSON（id 或名称）。",
       "browser_save_flow": "新建或覆盖一个流程，之后可在插件编辑器中查看、修改、重放。可带运行范围 scope、参数和定时。",
       "browser_run_flow": "运行已保存的流程并等待结束，返回结果变量。scope 可选一个标签页、匹配网站的标签页或整个浏览器。",
-      "browser_open_tab": "新开一个标签页并标记为你在操作（默认在你自己的窗口里），之后不传 tabId 就用它。",
-      "browser_release_tab": "不再操作时释放标签页，让别的 AI 可以操作；空闲 5 分钟也会自动释放。"
+      "browser_open_tab": "打开你自己的标签页并标记为你在操作，之后不传 tabId 就用它。默认在已有窗口的后台打开；你已经开过一个时换成新网址接着用，要再开一个传 newTab: true。",
+      "browser_release_tab": "用完时释放标签页，你自己开的会一并关闭；要把页面留给用户看，传 keep: true。空闲 5 分钟自动释放，你自己开的空闲 30 分钟后关闭。"
     },
     "group": {
       "page": "页面",
@@ -855,7 +858,7 @@
       "tags": "多个 AI 同时操作"
     },
     "api": {
-      "tabs": "网页标签页列表。",
+      "tabs": "网页标签页列表：谁在操作、哪个 AI 开的、空闲秒数。",
       "snapshot": "页面结构化快照（可交互元素 + 稳定定位 + 文本）。",
       "screenshot": "截图，返回 {url}（data URL）。",
       "read": "读取元素的文本 / 属性（prop: text、html、value、href、@属性名…）。",
@@ -886,8 +889,8 @@
       "aiExtract": "AI 从页面文本中按说明抽取结构化数据。",
       "chainFlows": "按顺序把流程串成工作流（不用 AI）：前一个的输出按名称传给后一个的参数。",
       "aiReorganize": "AI 把已保存的流程重新梳理成片段 + 工作流，只返回方案（含来源、注意事项、校验结果），用 createFromPlan 创建。",
-      "openTab": "新开标签页并标记为你在操作（AI 默认放在它自己的窗口里），返回 tabId",
-      "releaseTab": "释放你占用的标签页（省略 tabId 释放全部），让别人可以操作",
+      "openTab": "打开你自己的标签页（默认在已有窗口的后台；已经开过就换网址复用，newTab 再开一个），返回 tabId",
+      "releaseTab": "释放你占用的标签页（省略 tabId 释放全部），你自己开的一并关闭；keep 只释放不关闭",
       "tabTags": "列出正被占用的标签页：谁在操作、空闲多久、是否在运行"
     },
     "downloadPy": "下载 Python 客户端（browserbot.py）",

@@ -96,7 +96,7 @@ flowchart TB
 | DSL | `extension/lib/dsl.js` | 241 | 命令表（唯一事实来源）、别名与宏转换、结构校验、片段约定字段 |
 | 表达式 | `extension/lib/expr.js` | 329 | 词法 + Pratt 解析的安全表达式、模板插值、白名单函数 |
 | AI | `extension/lib/ai.js` | 536 | 三种协议、提示缓存、规划 / 生成 / 代理 / 定位 / 抽取 / 自愈、抓取字段修正、视觉兜底、缓存检测 |
-| 操作标签 | `extension/lib/tabtags.js` | 264 | 多个 AI 同时操作：谁占着哪个标签页、占用 / 释放 / 空闲超时、AI 的名字、标签组与 AI 自己的窗口（见第 9 节） |
+| 操作标签 | `extension/lib/tabtags.js` | 336 | 多个 AI 同时操作：谁占着哪个标签页、占用 / 释放 / 空闲超时、哪些是 AI 自己开的、何时关掉、AI 的名字、标签组（见第 9 节） |
 | 存储 | `extension/lib/store.js` | 146 | 流程、设置、断点、历史、持久变量、持久数据集（chrome.storage.local） |
 | 演示 | `extension/lib/examples.js` | 157 | 内置演示（带输入参数）；更新时补充缺失的、升级未改动的 |
 | 桥接客户端 | `extension/lib/bridge.js` | 120 | 扩展作为 WebSocket 客户端连 bridge；双向 RPC；远程 CDP 事件 |
@@ -438,14 +438,19 @@ flowchart LR
 - **MCP**：编程工具连接 `http://127.0.0.1:17310/mcp`（Streamable HTTP：POST 返回 JSON，只有通知时 202，不提供 GET 推送流），请求头带 token；只能用命令启动的客户端运行 `browserbot-bridge mcp`（stdio，转发给本机服务，服务没运行时先在后台启动）。工具包括 `browser_snapshot`、`browser_run_steps`、`browser_run_flow`、`browser_save_flow`、`browser_screenshot` 等；`browser_run_steps` 的描述里带插件连接时发来的命令表与定位语法（缓存在 `~/.browserbot/docs.json`），快照的文本排版由插件完成（`snapshot` 的 `format: 'text'`）。
 - **Python**：`extension/bridge/browserbot.py`（开发者 API 页也可下载），只用标准库。
 - **开发者 API 页**（`ui/devapi.html`，设置 → 本机桥接 或 菜单「开发者 API 与 MCP 接入」打开）：显示本机服务状态，未安装时给出下载按钮与本机的一次性安装命令；生成 Claude Code / Codex / Cursor / VS Code 的 MCP 接入配置（地址 + token，页面上 token 打码，复制完整内容）；提供两份**参考提示词**（MCP 版、HTTP / Python 版），复制到编程工具后，AI 即知道有哪些工具、怎么小步执行、步骤 JSON 格式、常用命令、定位语法与表达式；另有 MCP 工具、HTTP 方法、全部命令（可搜索）的参考。提示词随界面语言变化，命令说明与面板共用同一份语言包。
-- **多个 AI 同时操作（操作标签）**：几个编程工具共用一个浏览器时，A 正在填的表单可能被 B 点走；B 的调用不传 tabId 时会落在 A 的活动标签页上；共用一个窗口时还会互相把对方的标签页切到后台（后台标签页的定时器被节流）。做法：
+- **多个 AI 同时操作（操作标签）**：几个编程工具共用一个浏览器时，A 正在填的表单可能被 B 点走；B 的调用不传 tabId 时会落在 A 的活动标签页上。做法：
   - 看不用标签，动要标签。快照、读取、列标签页、截图（前台的）谁都可以；点击、输入、跳转、运行流程前要拿到标签页（`extension/lib/tabtags.js`）。别人占着就拒绝、不排队：AI 能自己换一个标签页，排队只会让它干等；错误信息说明是谁、多久没动、下一步怎么做（`browser_open_tab` / `browser_tabs`）。
   - 身份：MCP Streamable HTTP 的会话号（`Mcp-Session-Id`，服务在 initialize 时发出，客户端之后每次带上，`DELETE /mcp` 结束会话）；stdio 方式由转发程序保存会话号，stdin 关闭时发 DELETE。服务重启后不认识的会话号照样接受（插件那边还记得名字和标签），不要求客户端重新握手。插件把 `clientInfo.name` 映射成显示名并编号（Claude Code #1、#2）。脚本用 `X-BrowserBot-Agent` 请求头（URL 编码，可以是中文）或 `agent` 参数。面板里的用户是 `user`：平常运行不占用，确认接管时才占，且不会因空闲过期；只有面板能强行接管（经服务来的 `force` 会被去掉）。没有身份的调用不占用，也不能动别人占着的。
   - 状态放在 `chrome.storage.session`：后台休眠后还在，浏览器关掉就清空。每分钟一次的闹钟清掉已关闭标签页的、过期的标签；24 小时没出现、也不占用标签页的 AI 不再记名字。
   - 放开：AI 释放、空闲超时（默认 5 分钟，设置里可改；运行中不算空闲，从运行结束时起算）、标签页关闭、会话结束。
-  - 新标签页归属：只认页面发起的打开（`webNavigation.onCreatedNavigationTarget`：链接、`window.open`），不用 `tabs.onCreated` 的 `openerTabId`——经 CDP 新开的标签页也带着当时前台标签页的 openerTabId，测试里被错当成了 AI 的。`newTab` 命令自己开的标签页直接归运行者。`switchTab` 跳过别人占着的匹配项，只有它们匹配时报出是谁占着；`closeTab` 退回时不落到别人的标签页上。
+  - 新标签页归属：只认页面发起的打开（`webNavigation.onCreatedNavigationTarget`：链接、`window.open`），不用 `tabs.onCreated` 的 `openerTabId`——经 CDP 新开的标签页也带着当时前台标签页的 openerTabId，测试里被错当成了 AI 的。`newTab` 命令自己开的标签页直接归运行者。`switchTab` 按网址 / 标题找时先找自己在用的，再跳过别人占着的匹配项，只有它们匹配时报出是谁占着；AI 用序号和 `last` 时只数自己在用的标签页、按打开先后（窗口里还有用户的标签页，后台页面打开的新标签页又排在用户那个的旁边，按窗口顺序数会落到用户的页面上）。`closeTab` 退回时只退到自己在用的；关掉的是最后一个就停在那里，后面还有步骤才报错。后台页面里点 `target=_blank` 链接时，判断「有没有打开」也按来源页面认：只看 `openerTabId` 会以为没打开、再补开一个。
   - 下载归属：下载出现的那一刻判断——那一刻正在运行的运行里，标签页网址等于下载 `referrer` 的那个，没有 referrer 时按网站。最初在 `waitDownload` 取到这个下载时才判断，测试里发起它的运行已经结束，只剩一个运行，就被当成了自己的。分不清时报错，不去拿可能是别人的文件；插件自己发起的下载（`byExtensionId`）不归任何 `waitDownload`。
-  - AI 自己的窗口：`chrome.windows.create({ focused: false })`，相对当前窗口错开 48 像素（完全被挡住的窗口 Chrome 会降低刷新频率）；错开后超出屏幕太多时 Chrome 不接受这个位置（无头模式下遇到），改用默认位置。同一个 AI 再开标签页放进同一个窗口；标签组（`tabGroups` 权限）标题「🤖 名字」，释放时解散。
+  - 共用一个窗口：`openTab` 默认在最近用过的普通窗口（无痕窗口不算）里开后台标签页（`active: false`）。CDP、远程调试和 DOM 引擎都能在后台标签页里工作，代价是后台页面的定时器被浏览器节流；以前每个 AI 会话一个窗口，几个 AI 一起工作时窗口铺满屏幕。没有任何窗口时才新建。
+  - 复用：同一个 AI 再次 `openTab` 时，把它自己开过、没在运行的标签页换成新网址并等加载完；`newTab: true` 或同时来的第二个调用另开。它操作过的用户标签页不拿来换网址。没有身份的调用照旧每次新开一个并切到前台。
+  - AI 开的标签页记在 `st.opened`（谁开的、最近一次使用），和操作标签分开：标签空闲 5 分钟就放开，标签页要空闲 `closeIdleMin`（默认 30 分钟）才关。两个时间不同，是因为 AI 常常隔十几分钟回到原来的页面继续，5 分钟就关会丢掉登录中的、填了一半的页面。读取和快照也算使用。`newTab` 命令和运行中页面打开的，只有来源标签页也是它开的才算它开的。
+  - 关闭：`releaseTab` 释放自己的全部标签，其中自己开的一并关掉；正在运行的、传了 `keep` 的不关。会话结束只释放，由空闲关闭收尾（客户端断线重连很常见，刚断开就关会丢页面）。空闲关闭跳过用户正在看的（从他最后一次看算起）、固定的、用户接管或在面板里释放过的（记 `keep`）。因空闲关掉的留最近 5 个记录，AI 再用时报出原因，不落到用户当前的标签页上。
+  - 离开前确认：页面注册了 `beforeunload`、又被真实输入操作过时，`chrome.tabs.remove` 会把这个标签页切到用户面前弹框，并且一直不返回。关闭和换网址前先让页面里的 `BeforeUnloadEvent` 不再触发确认（`allowLeave`）。
+  - AI 单独的窗口（系统级输入，或 `newWindow: true`）：`chrome.windows.create({ focused: false })`，相对当前窗口错开 48 像素（完全被挡住的窗口 Chrome 会降低刷新频率）；错开后超出屏幕太多时 Chrome 不接受这个位置（无头模式下遇到），改用默认位置。标签组（`tabGroups` 权限）标题「🤖 名字」，释放时解散。
   - 面板不跟踪外部 AI 的运行（否则 AI 一运行，面板的运行按钮就一直是灰的），停止 / 暂停按钮也只管自己的；运行 id 加了计数，几个 AI 同一毫秒开始运行也不重号。
 
 ---
@@ -468,7 +473,7 @@ flowchart LR
 - `tests/fixtures/rename-ext/`：模拟下载管理类扩展（按默认名重新指定每个下载的文件名），验证服务程序下载后仍叫 `browserbot-bridge(.exe)`。
 - 真正的侧边栏（`chrome.sidePanel.open`，与用户点工具栏图标相同）里用 CDP 真实点击按钮：录制（新建流程 / 追加 / 取消）、导入 CSV 与删除流程的确认框、未安装时下载本机服务（含模拟 Chrome 的「可能有害」状态）。只调 API 的测试发现不了这类界面问题：录制本身正常，但面板把录下的步骤追加进了当前打开的演示流程、丢了开始的 open，新流程也不会出现。面板的确认 / 输入框用自己的 `<dialog>`，不用浏览器原生 `confirm` / `prompt`。对话框的结果在点按钮（表单 `submit`，带按钮的 value）或按 Esc（`cancel`）时立即取得，不等 `close` 事件：`close` 稍后才派发，点「取消」后马上又点「运行」时，上一次的 `close` 会被新打开的对话框收到、当成取消（真实侧边栏测试里约五次出现两次）。运行参数表单里按回车 = 运行（表单的默认按钮是排在前面的「取消」）。后来又加了：录制密码后运行时输入、端口被别的 BrowserBot 服务占用时的提示（结束它后点「检测」）；这个测试还发现很长的程序路径撑出横向滚动条、盖住了「检测」按钮。
 - `tests/lib/mock-llm.mjs`：同时模拟 Chat Completions、Responses、Claude Messages，校验请求格式和缓存参数，不消耗真实额度。
-- 多个 AI：两个身份经接口互相操作（拒绝、只读、不传 tabId 用自己的、只能停自己的、释放、空闲超时、关闭标签页）；运行中打开的新标签页、`switchTab`、两个运行同时下载；MCP 会话（HTTP 与 stdio，各自的名字、自己的窗口与标签组、结束会话就释放）、`X-BrowserBot-Agent` 请求头和 Python 客户端；真实侧边栏里的标签页列表、接管确认、设置页的释放与空闲时间。
+- 多个 AI：两个身份经接口互相操作（拒绝、只读、不传 tabId 用自己的、只能停自己的、释放、空闲超时、关闭标签页）；运行中打开的新标签页、`switchTab`、两个运行同时下载；MCP 会话（HTTP 与 stdio，各自的名字、标签组、结束会话就释放）、`X-BrowserBot-Agent` 请求头和 Python 客户端；真实侧边栏里的标签页列表、接管确认、设置页的释放与空闲时间。共用窗口：两个会话只有一个窗口、用户的页面留在前台、释放后各自开的消失而用户的留着（含离开前要确认的页面）；复用、同时开两个、系统级输入另开窗口；空闲关闭的先后与例外；谁开的、`switchTab` 的序号与 `last`、`closeTab` 关掉最后一个。
 - `tests/unit/i18n.test.mjs` 与 `tools/i18n.mjs check`：语言映射、回退链、占位符、内容脚本错误翻译、开发者文档与 bridge 工具一致；各语言包键名、占位符、`${…}` 表达式、HTML 标签与中文源一致。
 - `tests/restart.test.mjs`（`npm run test:restart`）：真实侧边栏里点「静默重启浏览器」，隔离配置的 Chrome 真的退出并由本机服务重开，核对静默参数、两个窗口和标签页。调试接口装的插件重启后不保留，测试会再装一次并放回标签页列表，所以「正常安装的插件重启后自动恢复」这一步没有覆盖到。接着测桌面图标：真实侧边栏里生成，用 `open` 双击它，覆盖没开、已静默、普通开着三种情况（最后一种用 `--yes` 跳过确认框，刚开完页面就重启也要全部恢复）。
 - 运行：`npm test`（需要 Node 22+ 和 Google Chrome）。
