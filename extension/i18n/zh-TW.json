@@ -47,7 +47,7 @@
     "noOption": "下拉式選單中沒有選項「{value}」，可用選項：{options}",
     "badScroll": "無效的捲動值「{value}」",
     "notTable": "目標不是表格",
-    "notFileInput": "upload 的目標必須是 <input type=file>",
+    "notFileInput": "請使用 upload 步驟選取檔案",
     "unknownAction": "未知的動作 {action}",
     "unknownOp": "未知的操作 {op}",
     "fileMasked": "錄製時拿不到檔案的完整路徑：執行時會詢問 file"
@@ -132,7 +132,7 @@
     "badCond": "無法解析條件 \"{cond}\"",
     "empty": "定位器為空",
     "relFirst": "{dir} 必須接在其他定位器之後，例如 text=使用者名稱 >> next",
-    "crossFrame": "無法以鏈式定位進入跨來源 iframe，請在步驟的 opts.frame 中填寫該 iframe 的 URL 片段"
+    "crossFrame": "請先定位到單一 iframe，再進入其文件"
   },
   "run": {
     "stopped": "已停止",
@@ -172,6 +172,7 @@
     "cdpFallbackDom": "CDP 接管失敗，本次執行改用 DOM 引擎：{err}",
     "infobarDetected": "瀏覽器頂部出現過偵錯提示列。以靜默方式重新啟動瀏覽器即可去掉：見面板上的提示，或「設定」裡的「靜默重新啟動瀏覽器」。",
     "noIframe": "找不到 iframe：{frame}",
+    "ambiguousFrame": "多個 iframe 符合，請使用快照中的完整定位路徑",
     "pageTimeout30": "頁面 30 秒沒有回應（可能已卡住或仍在載入）",
     "pageNoResponseNav": "頁面沒有回應（可能正在跳轉）",
     "cannotInject": "無法在此頁面執行指令碼（不支援 chrome://、線上應用程式商店等受限制的頁面）：{err}",
@@ -198,6 +199,16 @@
     "checkAction": "勾選",
     "uncheckAction": "取消勾選",
     "filesSelected": "已選擇 {n} 個檔案",
+    "filePath": "請輸入本機檔案的絕對路徑，或在面板選取檔案",
+    "fileUnreadable": "檔案不存在或無法讀取，請檢查路徑與權限",
+    "fileButton": "按鈕未開啟檔案選擇器，請將 upload 的目標設為檔案輸入欄",
+    "fileCount": "請選取一般檔案並確認檔案欄位支援多選",
+    "fileProgress": "正在將檔案傳給網頁 {percent}%",
+    "fileWaiting": "正在等候網頁確認上傳結果",
+    "fileStale": "上傳結果提示已顯示，請先清除舊提示或更換定位",
+    "fileRejected": "網頁回報上傳失敗，符合「{target}」",
+    "fileUnconfirmed": "網頁未在時限內顯示「{target}」，請核對結果後再試",
+    "fileConfirmed": "網頁已確認上傳，符合「{target}」",
     "waitStateTimeout": "等待元素「{target}」變為 {state} 逾時",
     "assertText": "斷言失敗：元素文字「{text}」不包含「{want}」",
     "assertExpr": "斷言失敗：{expr}",
@@ -990,9 +1001,13 @@
       "value": "終點定位器"
     },
     "upload": {
-      "desc": "上傳檔案（需 cdp 引擎）",
-      "target": "<input type=file> 定位器",
-      "value": "本機檔案的絕對路徑，多個時用 ; 分隔"
+      "desc": "選取上傳檔案（CDP），無須先點擊",
+      "target": "檔案輸入欄、關聯標籤或上傳按鈕",
+      "value": "本機絕對路徑或路徑陣列，在面板留空可選取檔案",
+      "opts": {
+        "success": "自動上傳後出現的成功提示定位，省略時僅選取檔案",
+        "failure": "搭配 success 使用，出現此提示即報錯"
+      }
     },
     "wait": {
       "desc": "固定等待",
@@ -1222,7 +1237,7 @@
     "flow": "流程控制",
     "ai": "AI"
   },
-  "locatorHelp": "定位器語法（自動穿透 shadow-root 與同源 iframe）：\n  #id            id 等於（#:x 包含, #^x 開頭, #$x 結尾）\n  .cls           含有該 class\n  @attr=v        屬性等於；@attr:v 包含；@attr^v 開頭；@attr$v 結尾；@attr 存在\n  @@a=1@@b=2     多條件且；@|a=1@|b=2 或；@!a=1 非\n  text=登入      文字完全等於；text:登入 包含；text^ 開頭；text$ 結尾\n  登入           無前綴 = 文字包含（同 text:）；明顯的 CSS 寫法（如 div.item > a）先依 CSS 比對，比對不到再依文字\n  tag:button@@text():送出@@class:primary   標籤 + 條件\n  role:button@name=送出                     ARIA 角色 + 無障礙名稱\n  css:div.list > a   CSS 選擇器（c: 也可）\n  xpath://a[1]       XPath（x: 也可，以 / 開頭會自動辨識）\n  A >> B             鏈式：在 A 內找 B；A 為 iframe 時進入其文件\n  A >> nth=2         取第 2 個（-1 為最後一個）\n  A >> parent / parent=2 / next / prev / child=1 / children   相對定位：父層、後/前一個兄弟元素、子元素\n  ref:12             AI 快照中的元素編號（僅在該次工作階段有效）",
+  "locatorHelp": "定位器語法（支援 shadow-root、同源及跨來源 iframe）\n  #id            id 等於（#:x 包含, #^x 開頭, #$x 結尾）\n  .cls           含有該 class\n  @attr=v        屬性等於；@attr:v 包含；@attr^v 開頭；@attr$v 結尾；@attr 存在\n  @@a=1@@b=2     多條件且；@|a=1@|b=2 或；@!a=1 非\n  text=登入      文字完全等於；text:登入 包含；text^ 開頭；text$ 結尾\n  登入           無前綴 = 文字包含（同 text:）；明顯的 CSS 寫法（如 div.item > a）先依 CSS 比對，比對不到再依文字\n  tag:button@@text():送出@@class:primary   標籤 + 條件\n  role:button@name=送出                     ARIA 角色 + 無障礙名稱\n  css:div.list > a   CSS 選擇器（c: 也可）\n  xpath://a[1]       XPath（x: 也可，以 / 開頭會自動辨識）\n  A >> B             鏈式：在 A 內找 B；A 為 iframe 時進入其文件\n  #frame >> #submit  優先搜尋主頁面，再搜尋可見子頁面。若多個 iframe 符合，請使用快照中的完整路徑\n  A >> nth=2         取第 2 個（-1 為最後一個）\n  A >> parent / parent=2 / next / prev / child=1 / children   相對定位：父層、後/前一個兄弟元素、子元素\n  ref:12             AI 快照中的元素編號（僅在該次工作階段有效）",
   "org": {
     "title": "串聯與整理流程",
     "hint": "勾選流程並用 ↑↓ 調整順序。「依序串聯」直接產生工作流程（不呼叫 AI，前一個的輸出依名稱傳給後一個的參數）；「AI 整理」讓 AI 去重、拆成可重複使用的片段並參數化，先給出方案，確認後才建立，原流程不會變動。",
@@ -1312,12 +1327,13 @@
     "try": "試執行",
     "done": "完成",
     "nameTaken": "已經有名為 {name} 的參數，換一個名字",
-    "fileParam": "要上傳的檔案的完整路徑"
+    "fileParam": "選取檔案或輸入本機路徑"
   },
   "quick": {
     "title": "快速新增",
     "open": "開啟網頁",
     "openTitle": "預設填入目前分頁的網址",
+    "upload": "上傳檔案",
     "click": "點擊",
     "type": "輸入文字",
     "pickTitle": "點一下，再到頁面上點選元素",

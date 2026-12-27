@@ -538,6 +538,11 @@ test('AI：生成流程、运行时代理（ref → 稳定定位）、结构化�
   assert.equal(r.vars.$ai, '已提交');
   const data = await b.api('aiExtract', { tabId: f.tabId, instruction: '提取菜单名称' });
   assert.deepEqual(data, { menus: ['菜单A', '菜单B'] });
+  const tree = await b.open(`${SITE}/iframe-tree.html`);
+  await sleep(450);
+  await b.api('aiExtract', { tabId: tree.tabId, instruction: '提取菜单名称' });
+  assert.ok(llm.last.includes('子页正文') && llm.last.includes('跨域提交'));
+  assert.ok(!llm.last.includes('隐藏内容') && !llm.last.includes('密码内容'));
 });
 
 // ---------- AI 接口：三种协议的请求格式与提示缓存 ----------
@@ -630,6 +635,17 @@ test('智能引擎：常规操作不接管页面（无提示条），必须时�
   assert.equal(r.vars.n, 4, "DOM 模式的 eval 经页面环境注入执行");
   assert.equal(await f.eval('document.getElementById("ctrlState").textContent'), 'react');
   assert.equal(await b.evalSW('self.__att'), 0, '常规步骤不应调用 chrome.debugger.attach');
+  const frames = await b.open(`${SITE}/iframe-tree.html`);
+  await sleep(400);
+  const snap = await b.api('snapshot', { tabId: frames.tabId });
+  const submit = snap.items.find((it) => it.loc === '#outer >> #second >> #go');
+  ok(await steps(b, frames.tabId, [
+    { cmd: 'type', target: '#outer >> #second >> @name=kw', value: 'auto' },
+    { cmd: 'click', target: 'ref:' + submit.ref },
+    { cmd: 'waitFor', target: '#outer >> #result', value: 'visible' },
+  ], { engine: 'auto', human: false }));
+  assert.equal(await b.api('read', { tabId: frames.tabId, target: '#outer >> #result' }), 'second:auto:false');
+  assert.equal(await b.evalSW('self.__att'), 0, '快照和常规 iframe 操作无需调试器');
   // target=_blank 链接：合成点击被拦截时自动补开新标签
   const l = await b.open(`${SITE}/list.html`);
   await l.eval(`[...document.querySelectorAll('#list a.title')].forEach(a => a.target = '_blank')`);
@@ -1108,6 +1124,229 @@ test('跨域 iframe：opts.frame 定位、真实输入与点击', async ({ b }) 
   assert.equal(await x.eval('window.__xframe'), '跨域:true');
 });
 
+test('iframe 快照：同源、跨域的文字和控件可直接读取、定位和操作', async ({ b }) => {
+  for (const [file, frame, button, text, answer] of [
+    ['shadow', '#f1', '#fb', 'iframe 提交', '__frame'],
+    ['xframe', '#xf', '#go', '跨域提交', '__xframe'],
+  ]) {
+    const t = await b.open(`${SITE}/${file}.html`);
+    const tabId = t.tabId;
+    await sleep(350);
+    const snap = await b.api('snapshot', { tabId });
+    assert.ok(snap.text.includes(text), snap.text);
+    const buttonItem = snap.items.find((x) => x.name === text);
+    assert.equal(buttonItem.loc, `${frame} >> ${button}`);
+    const field = snap.items.find((x) => x.loc?.startsWith(frame + ' >> ') && x.tag === 'input');
+    assert.ok(field);
+    assert.equal(new Set(snap.items.map((x) => x.ref)).size, snap.items.length);
+    assert.equal(await b.api('read', { tabId, target: button }), text);
+    assert.equal(await b.api('read', { tabId, target: buttonItem.loc }), text);
+    assert.equal((await b.api('locate', { tabId, target: 'ref:' + buttonItem.ref })).count, 1);
+    ok(await steps(b, tabId, [
+      { cmd: 'type', target: 'ref:' + field.ref, value: '快照' },
+      { cmd: 'click', target: buttonItem.loc },
+      { cmd: 'wait', value: '100' },
+    ], { engine: 'auto', human: false }));
+    assert.equal(await t.eval('window.' + answer), '快照:false');
+    assert.ok((await b.api('snapshot', { tabId, format: 'text' })).includes(buttonItem.loc));
+    assert.equal((await b.api('snapshot', { tabId, maxItems: 1 })).items.length, 1);
+  }
+});
+
+test('iframe 嵌套：同网址子帧独立，隐藏帧不泄露内容，刷新后旧 ref 失效', async ({ b }) => {
+  const t = await b.open(`${SITE}/iframe-tree.html`);
+  const tabId = t.tabId;
+  await sleep(450);
+  const snap = await b.api('snapshot', { tabId });
+  assert.ok(snap.text.includes('子页正文'));
+  assert.ok(!JSON.stringify(snap).includes('隐藏内容'));
+  assert.ok(!JSON.stringify(snap).includes('密码内容'));
+  const buttons = snap.items.filter((x) => x.name === '跨域提交');
+  assert.equal(buttons.length, 2);
+  const second = buttons.find((x) => x.loc === '#outer >> #second >> #go');
+  assert.ok(second);
+  assert.equal(await b.api('read', { tabId, target: '#same' }), '主页面');
+  await assert.rejects(b.api('read', { tabId, target: '#go' }), /iframe/);
+  const r = ok(await steps(b, tabId, [
+    { cmd: 'type', target: '#outer >> #second >> @name=kw', value: '第二个' },
+    { cmd: 'click', target: 'ref:' + second.ref },
+    { cmd: 'waitFor', target: '#outer >> #result', value: 'visible' },
+    { cmd: 'extract', target: '#outer >> #result', value: 'out' },
+  ], { engine: 'cdp', human: false }));
+  assert.equal(r.vars.out, 'second:第二个:true');
+  assert.equal(await b.api('read', { tabId, target: '#outer >> #first >> @name=kw', prop: 'value' }), '');
+  await t.eval('new Promise(resolve => { const f = document.querySelector("#outer"); f.onload = () => resolve(true); f.src = f.src; })');
+  await assert.rejects(b.api('read', { tabId, target: 'ref:' + second.ref }));
+  assert.equal(await b.api('read', { tabId, target: second.loc }), '跨域提交');
+  const clickSecond = () => steps(b, tabId, [{ cmd: 'click', target: second.loc }], { engine: 'cdp', human: false });
+  await b.api('pick', { tabId });
+  ok(await clickSecond());
+  await sleep(200);
+  assert.equal((await b.evalSW('BB.events.findLast(e => e.type === "picked")')).loc, second.loc);
+  await b.api('recStart', { tabId });
+  try { ok(await clickSecond()); }
+  finally {
+    const { steps: recorded } = await b.api('recStop');
+    assert.equal(recorded.at(-1).target, second.loc);
+    assert.ok(!recorded.at(-1).opts?.frame);
+  }
+});
+
+test('上传控件：隐藏文件框、自定义按钮、同源和跨域 iframe、路径错误与多选', async ({ b }) => {
+  const dir = mkdtempSync(join(tmpdir(), 'bb-upload-'));
+  const file = join(dir, '样例 one.txt'), empty = join(dir, 'empty.txt');
+  writeFileSync(file, 'test-data');
+  writeFileSync(empty, '');
+  const t = await b.open(`${SITE}/upload.html`);
+  const upload = (target, value) => steps(b, t.tabId, [{ cmd: 'upload', target, value }], { engine: 'auto', human: false });
+  try {
+    await t.eval(`Promise.all(['same', 'cross'].map(id => new Promise(resolve => {
+      const f = document.createElement('iframe');
+      f.id = id;
+      f.src = id === 'same' ? '/upload.html' : 'http://localhost:17380/upload.html';
+      f.onload = () => resolve(true);
+      document.body.appendChild(f);
+    })))`);
+    await sleep(350);
+    for (const prefix of ['', '#same >> ', '#cross >> ']) {
+      ok(await upload(prefix + '#real', empty));
+      assert.equal(await b.api('read', { tabId: t.tabId, target: prefix + '#out' }), '已选：empty.txt');
+      ok(await upload(prefix + '#pick', file));
+      assert.equal(await b.api('read', { tabId: t.tabId, target: prefix + '#out' }), '已选：样例 one.txt');
+    }
+    assert.equal(await t.eval('document.querySelector("#real").files[0].text()'), 'test-data');
+    // 在本机测试站提交 multipart 表单，验证控件拿到的文件实际可读。
+    const body = await t.eval(`(async () => {
+      const form = new FormData();
+      form.append('attachment', document.querySelector('#real').files[0]);
+      const res = await fetch('/api/sse?n=1&gap=1', { method: 'POST', body: form });
+      return (await res.text()).includes('test-data');
+    })()`);
+    assert.ok(body);
+    await t.eval(`(() => {
+      document.body.insertAdjacentHTML('beforeend', '<label id="label" for="real">选附件</label><button id="dynamic">新建</button><button id="none">空按钮</button>');
+      document.querySelector('#dynamic').onclick = () => {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.onchange = () => document.querySelector('#out').textContent = input.files[0].name;
+        input.click();
+      };
+      window.attempts = 0;
+      document.querySelector('#pick').addEventListener('click', () => window.attempts++);
+    })()`);
+    const label = (await b.api('snapshot', { tabId: t.tabId })).items.find((it) => it.loc === '#label');
+    assert.equal(label.type, 'file');
+    assert.match((await steps(b, t.tabId, [{ cmd: 'click', target: '#label' }])).error, /upload/);
+    assert.match((await upload('#real', 'relative.txt')).error, /绝对路径/);
+    assert.match((await upload('#pick', join(dir, 'missing.txt'))).error, /无法读取/);
+    assert.equal(await t.eval('window.attempts'), 0, '文件无效时不应点击按钮');
+    assert.match((await upload('#real', [file, empty])).error, /多选/);
+    assert.match((await upload('#none', file)).error, /未打开文件选择器/);
+    ok(await upload('#dynamic', file));
+    assert.equal(await t.eval("document.querySelector('#out').textContent"), '样例 one.txt');
+    ok(await upload('ref:' + label.ref, empty));
+    assert.equal(await t.eval("document.querySelector('#out').textContent"), '已选：empty.txt');
+    await t.eval('document.querySelector("#real").multiple = true');
+    ok(await upload('#real', [file, empty]));
+    assert.deepEqual(await t.eval('Array.from(document.querySelector("#real").files, f => f.name)'), ['样例 one.txt', 'empty.txt']);
+    await t.eval('document.querySelector("#real").style.display = "block"');
+    assert.ok(!JSON.stringify((await b.api('snapshot', { tabId: t.tabId })).items).includes('fakepath'));
+  } finally {
+    await b.cdp.send('Target.closeTarget', { targetId: t.targetId }).catch(() => {});
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('上传控件：等待新的成功或失败提示，超时不重复提交', async ({ b }) => {
+  const dir = mkdtempSync(join(tmpdir(), 'bb-upload-result-'));
+  const file = join(dir, 'sample.txt');
+  writeFileSync(file, 'result test');
+  const t = await b.open(`${SITE}/upload.html`);
+  const opts = { success: '#success', failure: '#error', timeout: 2000, retry: 2 };
+  const upload = (over = {}) => steps(b, t.tabId, [{ cmd: 'upload', target: '#pick', value: file, opts: { ...opts, ...over } }], { human: false });
+  try {
+    await t.eval(`(() => {
+      window.attempts = 0;
+      window.outcome = 'success';
+      document.querySelector('#pick').addEventListener('click', () => window.attempts++);
+      document.querySelector('#real').addEventListener('change', () => {
+        if (window.outcome) setTimeout(() => document.body.insertAdjacentHTML('beforeend', '<div id="' + window.outcome + '">result</div>'), 120);
+      });
+    })()`);
+    ok(await upload());
+    assert.match((await upload()).error, /已经可见/);
+    assert.equal(await t.eval('window.attempts'), 1);
+    await t.eval("document.querySelector('#success').remove(); window.outcome = 'error'; document.querySelector('#real').value = ''");
+    assert.match((await upload()).error, /上传失败/);
+    assert.equal(await t.eval('window.attempts'), 2);
+    await t.eval("document.querySelector('#error').remove(); window.outcome = ''; document.querySelector('#real').value = ''");
+    assert.match((await upload({ timeout: 600 })).error, /核对结果/);
+    assert.equal(await t.eval('window.attempts'), 3);
+  } finally {
+    await b.cdp.send('Target.closeTarget', { targetId: t.targetId }).catch(() => {});
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('上传控件（真实侧边栏）：本次运行选文件，保留原流程的参数', async ({ b }) => {
+  const flow = await b.api('saveFlow', { flow: { name: '本次选择文件', steps: [
+    { cmd: 'upload', target: '#pick', value: '${file}' },
+    { cmd: 'upload', target: '#frame >> #real', value: '', opts: { success: '#frame >> text:已选：' } },
+  ] } });
+  const t = await b.open(`${SITE}/upload.html`);
+  await t.eval(`new Promise(resolve => {
+    const f = document.createElement('iframe');
+    f.id = 'frame';
+    f.src = 'http://localhost:17380/upload.html';
+    f.onload = () => resolve(true);
+    document.body.appendChild(f);
+  })`);
+  const dir = mkdtempSync(join(tmpdir(), 'bb-panel-upload-'));
+  const file = join(dir, '本次选取.txt');
+  const data = 'x'.repeat(6 * 1024 * 1024) + '选取成功';
+  writeFileSync(file, data);
+  const p = await openSidePanel(b);
+  try {
+    await b.evalSW(`chrome.tabs.update(${t.tabId}, { active: true })`);
+    await p.eval(`(() => { const s = document.querySelector('#flowSel'); s.value = ${JSON.stringify(flow.id)}; s.dispatchEvent(new Event('change')); })()`);
+    assert.ok(await waitFor(p, "document.querySelector('#stepList .cmd')?.value === 'upload'"));
+    await realClick(b, p, '#btnRun');
+    assert.ok(await waitFor(p, "document.querySelector('#paramDlg').open && !!document.querySelector('#paramFields input[type=file]')"));
+    assert.equal(await p.eval("document.querySelectorAll('#paramFields input[type=file]').length"), 2);
+    for (const [attempt, i] of [0, 0, 1].entries()) {
+      const { result } = await b.cdp.send('Runtime.evaluate', { expression: `document.querySelectorAll('#paramFields input[type=file]')[${i}]` }, p.session);
+      await b.cdp.send('DOM.setFileInputFiles', { files: [file], objectId: result.objectId }, p.session);
+      assert.ok(await waitFor(p, `document.querySelector('#param_${i}').disabled`));
+      if (!attempt) {
+        await realClick(b, p, '#paramFields .upload-param button');
+        assert.ok(await waitFor(p, "!document.querySelector('#param_0').disabled && !document.querySelector('#file_0').files.length"));
+      }
+    }
+    await p.eval(`(() => {
+      window.percent = [];
+      const bar = document.querySelector('#fileProgress');
+      new MutationObserver(() => { if (bar.hasAttribute('value')) window.percent.push(bar.value); }).observe(bar, { attributes: true });
+    })()`);
+    await realClick(b, p, '#paramRun');
+    const success = await waitFor(t, "document.querySelector('#out').textContent === '已选：本次选取.txt'", 15000);
+    assert.ok(success, await p.eval("document.querySelector('#statusText').textContent + ' / ' + document.querySelector('#toast').textContent"));
+    assert.deepEqual(await t.eval("document.querySelector('#real').files[0].text().then(s => [s.length, s.slice(-4)])"), [data.length, '选取成功']);
+    assert.ok(await waitFor(p, "/^完成/.test(document.querySelector('#statusText').textContent)", 10000), await p.eval("document.querySelector('#statusText').textContent"));
+    assert.equal(await b.api('read', { tabId: t.tabId, target: '#frame >> #out' }), '已选：本次选取.txt');
+    assert.ok(await p.eval('window.percent.some(n => n > 0 && n < 100) && window.percent.includes(100)'));
+    assert.ok(await p.eval("document.querySelector('#uploadProgress').hidden"));
+    const saved = await b.api('getFlow', { id: flow.id });
+    assert.equal(saved.steps[0].value, '${file}');
+    assert.equal(saved.steps[1].value, '');
+    assert.ok(!JSON.stringify(saved).includes('本次选取.txt'));
+  } finally {
+    await p.close();
+    await b.api('deleteFlow', { id: flow.id });
+    await b.cdp.send('Target.closeTarget', { targetId: t.targetId }).catch(() => {});
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('并行：两个标签页同时运行不同流程', async ({ b }) => {
   const a = await b.open(`${SITE}/form.html`);
   const c = await b.open(`${SITE}/list.html`);
@@ -1317,6 +1556,40 @@ test('MCP：initialize / tools/list / snapshot / run_steps / 保存流程', asyn
     const img = (await rpc('tools/call', { name: 'browser_screenshot', arguments: { tabId: f.tabId } })).result.content[0];
     assert.equal(img.type, 'image');
     assert.ok(img.data.length > 1000);
+    const nested = await b.open(`${SITE}/iframe-tree.html`);
+    await sleep(450);
+    const args = { tabId: nested.tabId };
+    const text = (await rpc('tools/call', { name: 'browser_snapshot', arguments: args })).result.content[0].text;
+    assert.match(text, /子页正文/);
+    const frameRef = text.match(/\[(\d+)\] input[^\n]*loc=#outer >> #second >> /)?.[1];
+    assert.ok(frameRef, text);
+    const inside = (await rpc('tools/call', { name: 'browser_run_steps', arguments: { ...args, steps: [
+      { cmd: 'type', target: 'ref:' + frameRef, value: 'nested' },
+      { cmd: 'extract', target: '#outer >> #second >> @name=kw', value: 'v', opts: { prop: 'value' } },
+    ] } })).result;
+    assert.equal(inside.isError, false, inside.content[0].text);
+    assert.equal(JSON.parse(inside.content[0].text).vars.v, 'nested');
+    const scoped = (await rpc('tools/call', { name: 'browser_snapshot', arguments: { ...args, frame: 'iframe-parent.html', maxItems: 0 } })).result.content[0].text;
+    assert.match(scoped, /子页正文/);
+    assert.doesNotMatch(scoped, /主页面|跨域提交|\[\d+\] input/);
+    const dir = mkdtempSync(join(tmpdir(), 'bb-mcp-upload-'));
+    try {
+      const file = join(dir, 'MCP;样例.txt');
+      writeFileSync(file, 'mcp');
+      await nested.eval(`new Promise(resolve => {
+        const frame = document.createElement('iframe');
+        frame.id = 'files';
+        frame.src = 'http://localhost:17380/upload.html';
+        frame.onload = () => resolve(true);
+        document.body.prepend(frame);
+      })`);
+      const upload = (await rpc('tools/call', { name: 'browser_run_steps', arguments: { ...args, steps: [
+        { cmd: 'upload', target: '#files >> #pick', value: [file] },
+        { cmd: 'extract', target: '#files >> #out', value: 'filename' },
+      ] } })).result;
+      assert.equal(upload.isError, false, upload.content[0].text);
+      assert.equal(JSON.parse(upload.content[0].text).vars.filename, '已选：MCP;样例.txt');
+    } finally { rmSync(dir, { recursive: true, force: true }); }
   } finally {
     mcp.kill();
   }
@@ -2791,6 +3064,25 @@ test('远程 CDP 驱动：经 bridge 与调试端口执行真实输入，不使�
   assert.equal(r.vars.dlg, 'confirm:true', '对话框事件应经 bridge 转发并自动处理');
   assert.equal(r.vars.p.body.page, 3, '网络事件应经 bridge 转发');
   assert.match(r.vars.out, /^submitted:远程\|.*trusted=true$/);
+  const dir = mkdtempSync(join(tmpdir(), 'bb-remote-upload-'));
+  try {
+    const path = join(dir, 'remote.txt');
+    writeFileSync(path, 'remote test');
+    await f.eval(`new Promise(resolve => {
+      const frame = document.createElement('iframe');
+      frame.id = 'remote';
+      frame.src = 'http://localhost:17380/upload.html';
+      frame.onload = () => resolve(true);
+      document.body.prepend(frame);
+    })`);
+    const u = ok(await steps(b, f.tabId, [
+      { cmd: 'upload', target: '#remote >> #pick', value: path },
+      { cmd: 'extract', target: '#remote >> #out', value: 'file' },
+    ], { engine: 'remote' }));
+    assert.equal(u.vars.file, '已选：remote.txt');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
   assert.equal(await b.evalSW('self.__dbgAttach'), 0, '远程模式不应调用 chrome.debugger.attach');
   assert.equal((await http('/status', { method: 'GET' })).json.remoteCdp.connected, true);
 });
@@ -3220,6 +3512,15 @@ test('快速添加（真实侧边栏）：点「输入文字」到页面上点�
     assert.deepEqual(await list(), [`open ${SITE}/form.html|`, 'type #username|erin', 'repeat |3', 'end |']);
     await sleep(900);
     assert.equal((await b.api('getFlow', { id })).steps.length, 4);
+    await f.eval("document.body.insertAdjacentHTML('afterbegin', '<input type=file id=attachment>')");
+    await realClick(b, p, '[data-q=upload]');
+    await sleep(400);
+    await realClick(b, f, '#attachment');
+    assert.ok(await waitFor(p, "[...document.querySelectorAll('.step')].some(row => row.querySelector('.cmd').value === 'upload' && row.querySelector('.target').value === '#attachment')"));
+    await realClick(b, p, '[data-q=click]');
+    await sleep(400);
+    await realClick(b, f, '#attachment');
+    assert.ok(await waitFor(p, "[...document.querySelectorAll('.step .cmd')].filter(s => s.value === 'upload').length === 2"), '拾取文件框应自动生成 upload 步骤');
   } finally {
     await p.close();
     if (id) await b.api('deleteFlow', { id });
@@ -3244,6 +3545,7 @@ const b = await launch({ extPath: EXT, headless: !process.env.HEADFUL, extraArgs
 console.log(`Chrome 已启动，扩展 ID：${b.extId}\n`);
 let res;
 try {
+  if (process.env.BB_TEST_LANG) await b.api('saveSettings', { settings: { lang: process.env.BB_TEST_LANG } });
   res = await run({ b, llm });
 } finally {
   await b.close();

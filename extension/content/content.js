@@ -94,6 +94,8 @@
     return false;
   }
 
+  const isFileControl = (el) => el.matches('input[type=file]') || el.closest('label')?.control?.type === 'file';
+
   function geom(el) {
     const r = el.getBoundingClientRect();
     const off = frameOffset(el);
@@ -109,6 +111,7 @@
       obscuredBy: obscuredBy ? L.describe(obscuredBy) : null,
       enabled: !el.disabled && el.getAttribute('aria-disabled') !== 'true',
       editable: isTextField(el),
+      fileInput: isFileControl(el),
       tag: el.tagName.toLowerCase(),
       desc: L.describe(el),
       checked: 'checked' in el ? el.checked : undefined,
@@ -428,7 +431,7 @@
       case 'visible': return L.isVisible(el);
       case 'rect': { const r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }
       case 'table': return readTable(el);
-      case 'loc': return L.suggest(el).best;
+      case 'loc': return L.suggest(el, { local: true }).best;
       default: {
         const a = el.getAttribute(prop);
         if (a != null) return a;
@@ -559,6 +562,12 @@
   }
 
   // ---------- 拾取器 ----------
+  let capturePrefix = '';
+  function captureLocator(el) {
+    if (!capturePrefix) return L.suggest(el);
+    const { best, alts } = L.suggest(el, { local: true });
+    return { best: capturePrefix + best, alts: alts.map((loc) => capturePrefix + loc) };
+  }
   const picker = { on: false, hover: null, clear: null, bar: null };
   function pickerStart() {
     if (picker.on) return;
@@ -598,10 +607,10 @@
     e.stopPropagation();
     e.stopImmediatePropagation();
     if (e.type !== 'click') return;
-    const s = L.suggest(el);
+    const s = captureLocator(el);
     pickerStop();
     flash(el);
-    send({ bbEvent: 'picked', loc: s.best, alts: s.alts, desc: L.describe(el), frame: frameHint() });
+    send({ bbEvent: 'picked', loc: s.best, alts: s.alts, desc: L.describe(el), frame: frameHint(), fileInput: isFileControl(el) });
   }
 
   // ---------- 录制器 ----------
@@ -649,7 +658,7 @@
   }
 
   function frameHint() {
-    if (isTop) return undefined;
+    if (isTop || capturePrefix) return undefined;
     try { if (window.frameElement) return undefined; } catch { /* 跨域 */ }
     return location.origin + location.pathname;
   }
@@ -662,7 +671,7 @@
   }
 
   function locOf(el) {
-    const s = L.suggest(el);
+    const s = captureLocator(el);
     return { target: s.best, targets: s.alts.length ? s.alts : undefined };
   }
 
@@ -750,17 +759,34 @@
     };
   }
 
-  // 跨域 iframe：在顶层找到 src 匹配的 iframe，返回其内容区左上角坐标
-  function iframeRect({ frame }) {
-    const list = L.resolve('css:iframe, frame').filter((f) => {
-      const src = f.src || f.getAttribute('src') || '';
-      return src.includes(frame) || frame.includes(src.split('?')[0]);
-    });
-    if (!list.length) return { found: false };
-    const f = list[0];
+  // 父、子文档均可比较 WindowProxy 身份，不需要读取跨域文档，也不依赖 src 或 URL 唯一。
+  const frameSlot = (parent, child) => Array.prototype.indexOf.call(parent.frames, child);
+  function frameInfo() {
+    const children = [];
+    if (window.length) {
+      for (const f of L.resolve('css:iframe, frame')) {
+        if (!f.contentWindow || !L.isVisible(f)) continue;
+        const slot = frameSlot(window, f.contentWindow);
+        if (slot < 0) continue;
+        const r = f.getBoundingClientRect();
+        children.push({ slot, loc: L.suggestNoFrame(f), offscreen: r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth });
+      }
+    }
+    return { slot: isTop ? -1 : frameSlot(parent, window), children };
+  }
+
+  function frameMatch({ target }) {
+    const match = L.resolve(target, document, true);
+    if (match.owner) return { slot: frameSlot(window, match.owner.contentWindow), target: match.target };
+    return { count: match.length };
+  }
+
+  async function iframeRect({ slot, scroll }) {
+    const f = L.resolve('css:iframe, frame').find((el) => el.contentWindow && el.contentWindow === window.frames[slot]);
+    if (!f || !L.isVisible(f)) return { found: false };
+    if (scroll) await scrollIntoViewStable(f);
     const r = f.getBoundingClientRect();
-    const off = frameOffset(f);
-    return { found: true, x: r.left + off.x + f.clientLeft, y: r.top + off.y + f.clientTop };
+    return { found: true, x: r.left + f.clientLeft, y: r.top + f.clientTop };
   }
 
   // ---------- 网络挂钩数据（智能 / DOM 模式的 listen；挂钩脚本在页面环境，先于本脚本加载） ----------
@@ -914,10 +940,11 @@
         }
         case 'blur': el.blur(); el.dispatchEvent(new Event('change', { bubbles: true })); break;
         case 'markUpload': {
-          if (el.tagName !== 'INPUT' || el.type !== 'file') throw new Error(bbMsg('content.notFileInput'));
-          const token = 'bb' + Math.random().toString(36).slice(2);
-          el.setAttribute('data-bb-upload', token);
-          setTimeout(() => el.removeAttribute('data-bb-upload'), 10000);
+          // 只在本扩展的隔离世界保留原始节点。CDP 按这个一次性标记找到正确文档的执行上下文。
+          const token = 'bbUpload_' + crypto.getRandomValues(new Uint32Array(4)).join('_');
+          const control = el.closest('label')?.control;
+          globalThis[token] = control?.type === 'file' ? control : el;
+          setTimeout(() => { delete globalThis[token]; }, 30000);
           return { token };
         }
         default: throw new Error(bbMsg('content.unknownAction', { action: a.action }));
@@ -939,14 +966,14 @@
     scrape: (a) => ({ value: scrape(a) }),
     snapshot: (a) => ({ value: L.snapshot(a) }),
     pageText: (a) => ({ value: a.target ? L.elText(need(a)).slice(0, a.max || 20000) : (document.body?.innerText || '').slice(0, a.max || 20000), html: a.html ? (a.target ? need(a).outerHTML : document.documentElement.outerHTML).slice(0, a.max || 50000) : undefined }),
-    suggest: (a) => { const el = a.ref ? L.getRef(a.ref) : need(a); return el ? L.suggest(el) : { best: null, alts: [] }; },
+    suggest: (a) => { const el = a.ref ? L.getRef(a.ref) : need(a); return el ? L.suggest(el, { local: true }) : { best: null, alts: [] }; },
     highlight: (a) => highlight(a),
-    pickStart: (m) => { setStrings(m.i18n); pickerStart(); return {}; },
+    pickStart: (m) => { capturePrefix = m.prefix || ''; setStrings(m.i18n); pickerStart(); return {}; },
     pickStop: () => { pickerStop(); return {}; },
-    recStart: (m) => { setStrings(m.i18n); recStart(); showRecBar(m); return {}; },
+    recStart: (m) => { capturePrefix = m.prefix || ''; setStrings(m.i18n); recStart(); showRecBar(m); return {}; },
     recInfo: (m) => { showRecBar(m); return {}; },
     recStop: () => { recStop(); return {}; },
-    iframeRect: (a) => iframeRect(a),
+    frameInfo, frameMatch, iframeRect, frameSlot: () => ({ slot: frameSlot(parent, window) }),
     // 取走匹配的包：不足 min 个时一个也不取（未取的包留在队列里）；max 为 0 不限
     netTake: ({ pattern, base, method, types, min = 1, max = 1 }) => {
       const idx = [];
@@ -985,6 +1012,7 @@
   try {
     chrome.runtime.sendMessage({ bbHello: true, top: isTop }).then((r) => {
       setStrings(r?.i18n);
+      if (r?.prefix) capturePrefix = r.prefix;
       if (r?.recording) { recStart(); showRecBar(r.rec); }
       if (r?.picking) pickerStart();
       if (isTop && r?.net) netLink(r.net.cfg);

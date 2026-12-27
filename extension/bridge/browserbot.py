@@ -119,8 +119,8 @@ class BrowserBot:
     def tabs(self):
         return self.call('tabs')
 
-    def snapshot(self, tab_id=None):
-        return self.call('snapshot', tabId=tab_id)
+    def snapshot(self, tab_id=None, frame=None):
+        return self.call('snapshot', tabId=tab_id, frame=frame)
 
     def screenshot(self, path=None, tab_id=None, full=False):
         url = self.call('screenshot', tabId=tab_id, full=full)['url']
@@ -326,8 +326,10 @@ class Element:
         self._step('check' if on else 'uncheck')
         return self
 
-    def upload(self, *paths):
-        self._step('upload', ';'.join(str(Path(p).resolve()) for p in paths))
+    def upload(self, *paths, success=None, failure=None):
+        """选择本机文件。自动上传的网站可以指定上传后出现的成功和失败提示定位。"""
+        opts = {k: v for k, v in {'success': success, 'failure': failure}.items() if v}
+        self._step('upload', [str(Path(p).expanduser().resolve()) for p in paths], **opts)
         return self
 
     def drag_to(self, target_loc):

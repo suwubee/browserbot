@@ -47,7 +47,7 @@
     "noOption": "下拉框中没有选项 \"{value}\"，可选：{options}",
     "badScroll": "无效的滚动值 \"{value}\"",
     "notTable": "目标不是表格",
-    "notFileInput": "upload 的目标必须是 <input type=file>",
+    "notFileInput": "请使用 upload 步骤选择文件",
     "unknownAction": "未知动作 {action}",
     "unknownOp": "未知操作 {op}",
     "fileMasked": "录制时拿不到文件的完整路径：运行时会询问 file"
@@ -132,7 +132,7 @@
     "badCond": "无法解析条件 \"{cond}\"",
     "empty": "定位为空",
     "relFirst": "{dir} 必须跟在其他定位之后，如 text=用户名 >> next",
-    "crossFrame": "跨域 iframe 不能链式进入，请在步骤 opts.frame 中填写该 iframe 的 URL 片段"
+    "crossFrame": "请先定位到单个 iframe，再进入其文档"
   },
   "run": {
     "stopped": "已停止",
@@ -172,6 +172,7 @@
     "cdpFallbackDom": "CDP 接管失败，本次运行改用 DOM 引擎：{err}",
     "infobarDetected": "浏览器顶部出现过调试提示条。以静默方式重启浏览器即可去掉：见面板上的提示，或「设置」里的「静默重启浏览器」。",
     "noIframe": "找不到 iframe：{frame}",
+    "ambiguousFrame": "多个 iframe 匹配，请使用快照中的完整定位路径",
     "pageTimeout30": "页面 30 秒没有响应（可能卡死或正在加载）",
     "pageNoResponseNav": "页面无响应（可能正在跳转）",
     "cannotInject": "无法在此页面运行脚本（chrome:// 、应用商店等受限页面不支持）：{err}",
@@ -198,6 +199,16 @@
     "checkAction": "勾选",
     "uncheckAction": "取消勾选",
     "filesSelected": "已选择 {n} 个文件",
+    "filePath": "请输入本机文件的绝对路径，或在面板中选择文件",
+    "fileUnreadable": "文件不存在或无法读取，请检查路径和文件权限",
+    "fileButton": "按钮未打开文件选择器，请将 upload 的目标设为文件输入框",
+    "fileCount": "请选择普通文件，并检查文件框是否支持多选",
+    "fileProgress": "正在将文件传给网页 {percent}%",
+    "fileWaiting": "正在等待网页确认上传结果",
+    "fileStale": "上传结果提示已经可见，请先清除旧提示或更换定位",
+    "fileRejected": "网页报告上传失败，匹配到「{target}」",
+    "fileUnconfirmed": "网页未在时限内显示「{target}」，请核对结果后再试",
+    "fileConfirmed": "网页已确认上传，匹配到「{target}」",
     "waitStateTimeout": "等待元素「{target}」{state} 超时",
     "assertText": "断言失败：元素文本「{text}」不包含「{want}」",
     "assertExpr": "断言失败：{expr}",
@@ -990,9 +1001,13 @@
       "value": "终点定位"
     },
     "upload": {
-      "desc": "上传文件（需 cdp 引擎）",
-      "target": "<input type=file> 定位",
-      "value": "本地文件绝对路径，多个用 ; 分隔"
+      "desc": "选择上传文件（CDP），无需先点击",
+      "target": "文件输入框、关联标签或上传按钮",
+      "value": "本机绝对路径或路径数组，面板留空可选文件",
+      "opts": {
+        "success": "自动上传后出现的成功提示定位，省略时仅选择文件",
+        "failure": "与 success 配合，出现该提示即报错"
+      }
     },
     "wait": {
       "desc": "固定等待",
@@ -1222,7 +1237,7 @@
     "flow": "流程控制",
     "ai": "AI"
   },
-  "locatorHelp": "定位语法（自动穿透 shadow-root 与同源 iframe）：\n  #id            id 等于（#:x 包含, #^x 开头, #$x 结尾）\n  .cls           含有该 class\n  @attr=v        属性等于；@attr:v 包含；@attr^v 开头；@attr$v 结尾；@attr 存在\n  @@a=1@@b=2     多条件且；@|a=1@|b=2 或；@!a=1 非\n  text=登录      文本完全等于；text:登录 包含；text^ 开头；text$ 结尾\n  登录           无前缀 = 文本包含（同 text:）；明显的 CSS 写法（如 div.item > a）先按 CSS 匹配，匹配不到再按文本\n  tag:button@@text():提交@@class:primary   标签 + 条件\n  role:button@name=提交                     ARIA 角色 + 可访问名称\n  css:div.list > a   CSS 选择器（c: 也可）\n  xpath://a[1]       XPath（x: 也可，以 / 开头自动识别）\n  A >> B             链式：在 A 内找 B；A 为 iframe 时进入其文档\n  A >> nth=2         取第 2 个（-1 为最后一个）\n  A >> parent / parent=2 / next / prev / child=1 / children   相对定位：父级、后/前一个兄弟、子元素\n  ref:12             AI 快照中的元素编号（仅当次会话有效）",
+  "locatorHelp": "定位语法（支持 shadow-root、同源及跨域 iframe）\n  #id            id 等于（#:x 包含, #^x 开头, #$x 结尾）\n  .cls           含有该 class\n  @attr=v        属性等于；@attr:v 包含；@attr^v 开头；@attr$v 结尾；@attr 存在\n  @@a=1@@b=2     多条件且；@|a=1@|b=2 或；@!a=1 非\n  text=登录      文本完全等于；text:登录 包含；text^ 开头；text$ 结尾\n  登录           无前缀 = 文本包含（同 text:）；明显的 CSS 写法（如 div.item > a）先按 CSS 匹配，匹配不到再按文本\n  tag:button@@text():提交@@class:primary   标签 + 条件\n  role:button@name=提交                     ARIA 角色 + 可访问名称\n  css:div.list > a   CSS 选择器（c: 也可）\n  xpath://a[1]       XPath（x: 也可，以 / 开头自动识别）\n  A >> B             链式：在 A 内找 B；A 为 iframe 时进入其文档\n  #frame >> #submit  优先查主页面，再查可见子页面。多个 iframe 匹配时使用快照中的完整路径\n  A >> nth=2         取第 2 个（-1 为最后一个）\n  A >> parent / parent=2 / next / prev / child=1 / children   相对定位：父级、后/前一个兄弟、子元素\n  ref:12             AI 快照中的元素编号（仅当次会话有效）",
   "org": {
     "title": "串联与梳理流程",
     "hint": "勾选流程并用 ↑↓ 调整顺序。「按顺序串联」直接生成工作流（不调用 AI，前一个的输出按名称传给后一个的参数）；「AI 梳理」让 AI 去重、拆成可复用的片段并参数化，先给出方案，确认后才创建，原流程不会改动。",
@@ -1312,12 +1327,13 @@
     "try": "试运行",
     "done": "完成",
     "nameTaken": "已经有名为 {name} 的参数，换一个名字",
-    "fileParam": "要上传的文件的完整路径"
+    "fileParam": "选择文件或输入本机路径"
   },
   "quick": {
     "title": "快速添加",
     "open": "打开网页",
     "openTitle": "默认填入当前标签页的网址",
+    "upload": "上传文件",
     "click": "点击",
     "type": "输入文字",
     "pickTitle": "点一下，再到页面上点选元素",

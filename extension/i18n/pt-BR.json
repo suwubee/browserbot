@@ -47,7 +47,7 @@
     "noOption": "A lista suspensa não tem a opção \"{value}\"; disponíveis: {options}",
     "badScroll": "Valor de rolagem inválido: \"{value}\"",
     "notTable": "O alvo não é uma tabela",
-    "notFileInput": "O alvo de upload deve ser um <input type=file>",
+    "notFileInput": "Use a etapa upload para selecionar arquivos.",
     "unknownAction": "Ação desconhecida: {action}",
     "unknownOp": "Operação desconhecida: {op}",
     "fileMasked": "O caminho completo não está disponível na gravação: file será pedido ao executar"
@@ -132,7 +132,7 @@
     "badCond": "Não é possível analisar a condição \"{cond}\"",
     "empty": "O localizador está vazio",
     "relFirst": "{dir} deve vir depois de outro localizador, ex.: text=Usuário >> next",
-    "crossFrame": "Não é possível encadear para dentro de um iframe de outra origem; em vez disso, informe um trecho da URL desse iframe em opts.frame do passo"
+    "crossFrame": "Selecione um único iframe antes de entrar no documento."
   },
   "run": {
     "stopped": "Interrompido",
@@ -172,6 +172,7 @@
     "cdpFallbackDom": "Falha ao conectar o CDP; esta execução usará o motor DOM: {err}",
     "infobarDetected": "O navegador mostrou a barra de depuração. Reinicie-o em modo silencioso para removê-la: veja o aviso no painel ou \"Reiniciar em modo silencioso\" em Configurações.",
     "noIframe": "iframe não encontrado: {frame}",
+    "ambiguousFrame": "Vários iframes correspondem. Use o localizador completo do instantâneo.",
     "pageTimeout30": "A página não respondeu por 30 segundos (pode estar travada ou ainda carregando)",
     "pageNoResponseNav": "A página não respondeu (pode estar navegando)",
     "cannotInject": "Não é possível executar scripts nesta página (páginas restritas como chrome:// e a Chrome Web Store não são suportadas): {err}",
@@ -198,6 +199,16 @@
     "checkAction": "marcar",
     "uncheckAction": "desmarcar",
     "filesSelected": "{n} arquivo(s) selecionado(s)",
+    "filePath": "Informe um caminho local absoluto ou escolha arquivos no painel",
+    "fileUnreadable": "Arquivo ausente ou ilegível. Verifique o caminho e as permissões.",
+    "fileButton": "O botão não abriu o seletor de arquivos. Use upload diretamente no campo de arquivo.",
+    "fileCount": "Selecione arquivos comuns e verifique se o campo aceita vários arquivos.",
+    "fileProgress": "Transferindo arquivos para a página {percent}%",
+    "fileWaiting": "Aguardando confirmação da página",
+    "fileStale": "Um resultado já está visível. Remova-o ou mude o localizador.",
+    "fileRejected": "A página informou uma falha no envio em “{target}”.",
+    "fileUnconfirmed": "Tempo esgotado ao aguardar “{target}”. Verifique o envio antes de tentar novamente.",
+    "fileConfirmed": "A página confirmou o envio em “{target}”.",
     "waitStateTimeout": "Tempo esgotado aguardando o elemento \"{target}\" ficar no estado {state}",
     "assertText": "Asserção falhou: o texto do elemento \"{text}\" não contém \"{want}\"",
     "assertExpr": "Asserção falhou: {expr}",
@@ -990,9 +1001,13 @@
       "value": "localizador de destino"
     },
     "upload": {
-      "desc": "Envia arquivos (requer o motor cdp)",
-      "target": "localizador do <input type=file>",
-      "value": "caminhos absolutos de arquivos locais, separados por ;"
+      "desc": "Selecione arquivos para enviar via CDP sem clicar antes",
+      "target": "Campo de arquivo, rótulo associado ou botão de envio",
+      "value": "Caminho local absoluto ou lista de caminhos. Deixe em branco para selecionar no painel.",
+      "opts": {
+        "success": "Localizador de sucesso após envio automático. Omita para apenas selecionar arquivos.",
+        "failure": "Use com success. Falha se este indicador aparecer."
+      }
     },
     "wait": {
       "desc": "Aguarda um tempo fixo",
@@ -1222,7 +1237,7 @@
     "flow": "Controle de fluxo",
     "ai": "IA"
   },
-  "locatorHelp": "Sintaxe de localizadores (atravessa automaticamente shadow roots e iframes de mesma origem):\n  #id            id igual a (#:x contém, #^x começa com, #$x termina com)\n  .cls           tem a classe\n  @attr=v        atributo igual a; @attr:v contém; @attr^v começa com; @attr$v termina com; @attr existe\n  @@a=1@@b=2     todas as condições (E); @|a=1@|b=2 qualquer uma (OU); @!a=1 não\n  text=Login     texto igual a; text:Login contém; text^ começa com; text$ termina com\n  Login          sem prefixo = texto contém (igual a text:); CSS evidente (como div.item > a) é testado primeiro como CSS e depois como texto\n  tag:button@@text():Submit@@class:primary   tag + condições\n  role:button@name=Submit                    papel ARIA + nome acessível\n  css:div.list > a   seletor CSS (c: também funciona)\n  xpath://a[1]       XPath (x: também funciona; detectado automaticamente quando começa com /)\n  A >> B             encadeamento: procura B dentro de A; se A for um iframe, entra no documento dele\n  A >> nth=2         pega a 2ª correspondência (-1 = a última)\n  A >> parent / parent=2 / next / prev / child=1 / children   relativo: pai, irmão seguinte / anterior, filhos\n  ref:12             número do elemento no snapshot da IA (válido apenas naquela sessão)",
+  "locatorHelp": "Sintaxe de localizadores (shadow roots e iframes da mesma origem e de outras origens)\n  #id            id igual a (#:x contém, #^x começa com, #$x termina com)\n  .cls           tem a classe\n  @attr=v        atributo igual a; @attr:v contém; @attr^v começa com; @attr$v termina com; @attr existe\n  @@a=1@@b=2     todas as condições (E); @|a=1@|b=2 qualquer uma (OU); @!a=1 não\n  text=Login     texto igual a; text:Login contém; text^ começa com; text$ termina com\n  Login          sem prefixo = texto contém (igual a text:); CSS evidente (como div.item > a) é testado primeiro como CSS e depois como texto\n  tag:button@@text():Submit@@class:primary   tag + condições\n  role:button@name=Submit                    papel ARIA + nome acessível\n  css:div.list > a   seletor CSS (c: também funciona)\n  xpath://a[1]       XPath (x: também funciona; detectado automaticamente quando começa com /)\n  A >> B             encadeamento: procura B dentro de A; se A for um iframe, entra no documento dele\n  #frame >> #submit  Busca na página principal e depois nos quadros visíveis. Para várias correspondências, use o caminho completo do instantâneo.\n  A >> nth=2         pega a 2ª correspondência (-1 = a última)\n  A >> parent / parent=2 / next / prev / child=1 / children   relativo: pai, irmão seguinte / anterior, filhos\n  ref:12             número do elemento no snapshot da IA (válido apenas naquela sessão)",
   "org": {
     "title": "Encadear e organizar fluxos",
     "hint": "Marque os fluxos e use ↑↓ para ordená-los. \"Encadear em ordem\" cria um fluxo de trabalho na hora (sem IA; cada saída é passada pelo nome ao parâmetro do próximo fluxo). \"Organizar com IA\" remove duplicações, divide em segmentos reutilizáveis e os parametriza; primeiro mostra um plano e só cria algo depois da sua confirmação. Os fluxos originais não são alterados.",
@@ -1312,12 +1327,13 @@
     "try": "Testar",
     "done": "Concluir",
     "nameTaken": "Já existe um parâmetro chamado {name}. Use outro nome",
-    "fileParam": "Caminho completo do arquivo a enviar"
+    "fileParam": "Escolha arquivos ou digite um caminho local"
   },
   "quick": {
     "title": "Adicionar",
     "open": "Abrir página",
     "openTitle": "Preenchido com o endereço da aba atual",
+    "upload": "Enviar arquivos",
     "click": "Clicar",
     "type": "Digitar texto",
     "pickTitle": "Clique aqui e depois escolha o elemento na página",

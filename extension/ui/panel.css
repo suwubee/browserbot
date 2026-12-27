@@ -281,6 +281,13 @@ textarea.code { flex: 1; min-height: 300px; width: 100%; white-space: pre; }
 .param-fields { display: flex; flex-direction: column; gap: 8px; }
 .param-fields label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--fg2); }
 .param-fields input { color: var(--fg); width: 100%; }
+.upload-param { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.upload-param > div { display: flex; align-items: center; gap: 4px; }
+.upload-param .mono { overflow-wrap: anywhere; }
+.upload-param input[type="file"] { min-width: 0; }
+.upload-param input:disabled { opacity: .55; }
+#uploadProgress { padding: 7px 10px; border-top: 1px solid var(--border); background: var(--bg2); font-size: 12px; }
+#fileProgress { display: block; width: 100%; height: 8px; margin-top: 4px; accent-color: var(--accent); }
 #paramDlg .row-btns { display: flex; justify-content: flex-end; gap: 8px; }
 
 /* 调试提示条警告 */

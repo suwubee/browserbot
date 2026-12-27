@@ -90,7 +90,7 @@
 | `uncheck` | 取消勾选 | 定位 |  |  |
 | `scroll` | 滚动页面，或把元素滚到可见 | 定位(可选) | top / bottom / 像素(+下 -上) |  |
 | `drag` | 拖拽（需 cdp 引擎） | 起点定位 | 终点定位 |  |
-| `upload` | 上传文件（需 cdp 引擎） | <input type=file> 定位 | 本地文件绝对路径，多个用 ; 分隔 |  |
+| `upload` | 选择上传文件（CDP），无需先点击 | 文件输入框、关联标签或上传按钮 | 本机绝对路径或路径数组，面板留空可选文件 | `success` 自动上传后出现的成功提示定位，省略时仅选择文件<br>`failure` 与 success 配合，出现该提示即报错 |
 
 ### 等待/断言
 
@@ -158,7 +158,7 @@
 ## 定位语法
 
 ```
-定位语法（自动穿透 shadow-root 与同源 iframe）：
+定位语法（支持 shadow-root、同源及跨域 iframe）
   #id            id 等于（#:x 包含, #^x 开头, #$x 结尾）
   .cls           含有该 class
   @attr=v        属性等于；@attr:v 包含；@attr^v 开头；@attr$v 结尾；@attr 存在
@@ -170,6 +170,7 @@
   css:div.list > a   CSS 选择器（c: 也可）
   xpath://a[1]       XPath（x: 也可，以 / 开头自动识别）
   A >> B             链式：在 A 内找 B；A 为 iframe 时进入其文档
+  #frame >> #submit  优先查主页面，再查可见子页面。多个 iframe 匹配时使用快照中的完整路径
   A >> nth=2         取第 2 个（-1 为最后一个）
   A >> parent / parent=2 / next / prev / child=1 / children   相对定位：父级、后/前一个兄弟、子元素
   ref:12             AI 快照中的元素编号（仅当次会话有效）

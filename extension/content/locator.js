@@ -268,11 +268,11 @@
     return [];
   }
 
-  function resolve(loc, root) {
+  function resolve(loc, root, stopAtFrame = false) {
     const segs = splitChain(loc);
     if (!segs.length) throw new Error(bbMsg('loc.empty'));
     let cur = null;
-    for (const seg of segs) {
+    for (const [i, seg] of segs.entries()) {
       const p = parseSegment(seg);
       if (p.kind === 'nth') {
         const list = preferVisible(cur || []);
@@ -289,6 +289,10 @@
         continue;
       }
       const scopes = cur || [root || document];
+      // 后台可以按实际子文档投递后续定位，跨域时无需在父页面读取 contentDocument。
+      if (stopAtFrame && scopes.length === 1 && /^I?FRAME$/.test(scopes[0].tagName)) {
+        return { owner: scopes[0], target: segs.slice(i).join(' >> ') };
+      }
       const next = [];
       for (let s of scopes) {
         if (s.nodeType === 1 && /^I?FRAME$/.test(s.tagName)) {
@@ -419,7 +423,7 @@
   }
 
   // 返回 { best, alts }，已带上同源 iframe 前缀链
-  function suggest(el, { max = 5 } = {}) {
+  function suggest(el, { max = 5, local = false } = {}) {
     const uniq = [];
     for (const c of candidates(el)) {
       if (uniq.length >= max) break;
@@ -427,7 +431,7 @@
     }
     const css = 'css:' + cssPath(el);
     if (!uniq.includes(css)) uniq.push(css);
-    const prefix = framePrefix(el);
+    const prefix = local ? '' : framePrefix(el);
     const list = uniq.map((x) => prefix + x);
     return { best: list[0], alts: list.slice(1) };
   }
@@ -464,30 +468,31 @@
   let refs = new Map();
   const INTERACTIVE = 'a[href],button,input:not([type=hidden]),select,textarea,summary,label,[role=button],[role=link],[role=checkbox],[role=radio],[role=tab],[role=menuitem],[role=option],[role=switch],[role=combobox],[role=textbox],[role=searchbox],[contenteditable=""],[contenteditable=true],[onclick],[tabindex]:not([tabindex="-1"])';
 
-  function snapshot({ maxItems = 250, maxText = 4000, budgetMs = 1500 } = {}) {
+  function snapshot({ maxItems = 250, maxText = 4000, budgetMs = 1500, refBase = 0 } = {}) {
     refs = new Map();
     const t0 = performance.now();
     const items = [];
-    let n = 0;
+    let n = refBase;
     const vw = innerWidth, vh = innerHeight;
     for (const el of allElements(document)) {
       if (items.length >= maxItems) break;
       if (!el.matches(INTERACTIVE) || !isVisible(el)) continue;
-      if (el.tagName === 'LABEL' && el.control) continue;
+      if (el.tagName === 'LABEL' && el.control && (el.control.type !== 'file' || isVisible(el.control))) continue;
       const ref = String(++n);
       refs.set(ref, new WeakRef(el));
       const r = el.getBoundingClientRect();
       const item = { ref, tag: el.tagName.toLowerCase(), role: roleOf(el) || undefined, name: accName(el).slice(0, 80) };
       if (el.type && el.tagName === 'INPUT') item.type = el.type;
+      if (el.tagName === 'LABEL' && el.control?.type === 'file') item.type = 'file';
       if (el.placeholder) item.placeholder = el.placeholder.slice(0, 60);
-      if (/^(INPUT|TEXTAREA)$/.test(el.tagName) && el.value && el.type !== 'password') item.value = el.value.slice(0, 60);
+      if (/^(INPUT|TEXTAREA)$/.test(el.tagName) && el.value && !/^(password|file)$/.test(el.type)) item.value = el.value.slice(0, 60);
       if (el.tagName === 'SELECT') item.options = [...el.options].slice(0, 15).map((o) => o.text.trim());
       if ('checked' in el && /^(checkbox|radio)$/.test(el.type)) item.checked = el.checked;
       if (el.disabled) item.disabled = true;
       if (el.tagName === 'A') item.href = (el.getAttribute('href') || '').slice(0, 80);
       if (r.bottom < 0 || r.top > vh || r.right < 0 || r.left > vw) item.offscreen = true;
       // 预算内为元素生成稳定定位，超时后剩余元素只给 ref
-      if (performance.now() - t0 < budgetMs) item.loc = suggest(el, { max: 1 }).best;
+      if (performance.now() - t0 < budgetMs) item.loc = suggest(el, { max: 1, local: true }).best;
       items.push(item);
     }
     return {
@@ -524,7 +529,7 @@
   }
 
   globalThis.BBLocator = {
-    norm, resolve, query, isVisible, suggest, describe, snapshot, accName, roleOf, elText,
+    norm, resolve, query, isVisible, suggest, suggestNoFrame, describe, snapshot, accName, roleOf, elText,
     deepFromPoint, parseSegment, splitChain, collectRoots, shadowOf,
     getRef: (r) => refs.get(String(r))?.deref() || null,
   };

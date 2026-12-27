@@ -401,7 +401,7 @@ async function onStepClick(e) {
     case 'find': {
       if (!s.target) return toast($t('panel.needTarget'));
       try {
-        const r = await call('locate', { target: s.target, tabId: targetTabId() });
+        const r = await call('locate', { target: s.target, tabId: targetTabId(), frame: s.opts?.frame });
         toast(r.count ? $t('panel.matchCount', { n: r.count, visible: r.visible, first: r.items[0] }) : $t('panel.noMatch'), !r.count);
       } catch (err) { toast(err.message, true); }
       return;
@@ -534,10 +534,26 @@ async function runFlow({ startAt, only } = {}) {
     const note = skipped.length ? '\n' + $t('scope.skipped', { n: skipped.length }) : '';
     if (!(await confirmAsk($t('scope.confirm', { name: S.flow.name, n: targets.length }) + '\n' + list + note, $t('tb.run')))) return;
   }
-  let vars;
-  if (S.flow.params?.length && only == null) {
-    vars = await askParams(S.flow);
-    if (!vars) return;
+  // 文件路径留空时只为这次运行补一个参数，不把所选文件保存到流程。
+  const params = only == null ? [...(S.flow.params || [])] : [];
+  const fileTargets = new Map();
+  const steps = S.flow.steps.map((s, i) => {
+    if (s.disabled || s.cmd !== 'upload' || (only != null && i !== only) || i < (startAt || 0)) return s;
+    const param = /^\$\{([\w\p{L}]+)\}$/u.exec(s.value)?.[1];
+    const declared = params.find((p) => p.name === param);
+    if (s.value && (!param || declared?.secret || (S.flow.vars?.[param] != null && !declared))) return s;
+    let name = param || 'upload_' + (i + 1);
+    if (!param) while (params.some((p) => p.name === name) || Object.hasOwn(S.flow.vars || {}, name)) name += '_';
+    if (!fileTargets.has(name)) fileTargets.set(name, new Set());
+    fileTargets.get(name).add(s.target);
+    if (!params.some((p) => p.name === name)) params.push({ name, desc: $t('recx.fileParam') });
+    return { ...s, value: '${' + name + '}' };
+  });
+  let vars, files = [];
+  if (params.length) {
+    const input = await askParams(S.flow, params, fileTargets);
+    if (!input) return;
+    ({ vars, files } = input);
   }
   // 目标标签页正由别的 AI 操作：问要不要接管（接管后它不能再操作这个标签页，直到在设置里释放）。正在运行的交给后台报「已有流程在运行」
   let force = false;
@@ -548,11 +564,16 @@ async function runFlow({ startAt, only } = {}) {
   }
   S.stepState = {};
   renderSteps();
+  const uploads = files.map(([key, list]) => [key, list.map((file) => ({
+    url: URL.createObjectURL(file), name: file.name, type: file.type, lastModified: file.lastModified,
+  }))]);
   try {
     await save(true);
-    await call('run', { flow: S.flow, vars, tabId: targetTabId(), scope: scope || 'tab', startAt, only, force, settings: { engine: $('#engineSel').value } });
+    await call('run', { flow: { ...S.flow, steps }, vars, uploads, tabId: targetTabId(), scope: scope || 'tab', startAt, only, force, settings: { engine: $('#engineSel').value } });
   } catch (e) {
     toast(e.message, true);
+  } finally {
+    for (const [, list] of uploads) for (const item of list) URL.revokeObjectURL(item.url);
   }
 }
 
@@ -682,7 +703,7 @@ function finishRec(recorded) {
 
 // 录制时密码框记成 ${password}（不记下真实密码）：给流程声明保密的输入参数 password，点「运行」时先问；
 // 流程变量里已经设了 password（以前的做法）就不再问
-// 上传的文件同样记成 ${file}：网页和插件都拿不到本机文件的完整路径，运行前由用户填
+// 上传录为 ${file}，运行时可选择文件或填写路径。
 function ensureRecParams(flow) {
   const need = (name, cmd, extra) => {
     if (flow.params?.some((p) => p.name === name) || name in (flow.vars || {})) return false;
@@ -772,6 +793,16 @@ async function startPick(i) {
 function onEvent(e) {
   switch (e.type) {
     case 'run': return onRunEvent(e);
+    case 'uploadProgress': {
+      if (e.runId !== S.runId) return;
+      $('#uploadProgress').hidden = e.percent == null;
+      if (e.percent == null) return;
+      const waiting = e.percent === 'waiting';
+      if (waiting) $('#fileProgress').removeAttribute('value');
+      else $('#fileProgress').value = e.percent;
+      $('#uploadProgress label').textContent = waiting ? $t('run.fileWaiting') : $t('run.fileProgress', { percent: e.percent });
+      return;
+    }
     case 'step':
       if (S.runFlowId !== S.flow?.id || (S.runId && e.runId !== S.runId)) return;
       S.stepState[e.i] = { status: e.status, error: e.error, healed: e.status === 'healed' ? e.target : S.stepState[e.i]?.healed };
@@ -889,6 +920,7 @@ function onRunEvent(e) {
   }
   if ('ok' in e) {
     S.runId = null;
+    $('#uploadProgress').hidden = true;
     if (S.batch) return; // 还有别的标签页要跑，最后一起汇总
     setTimeout(refreshCheckpoint, 300);
     if (S.tab === 'chart') renderChart();
@@ -909,10 +941,12 @@ function onPicked(e) {
   const loc = e.loc;
   if (S.pickFor != null && S.flow.steps[S.pickFor]) {
     const s = S.flow.steps[S.pickFor];
+      if (e.fileInput && s.cmd === 'click') s.cmd = 'upload';
     const p = s.cmd === 'extract' ? locByPlace(e) : e;
     s.target = p.loc;
     if (p.alts?.length) s.targets = p.alts; else delete s.targets;
     if (e.frame) s.opts = { ...(s.opts || {}), frame: e.frame };
+      else if (s.opts?.frame) delete s.opts.frame;
     const i = S.pickFor;
     S.pickFor = null;
     S.pickNew = null;
@@ -923,12 +957,12 @@ function onPicked(e) {
     toast($t('panel.locFilled') + s.target);
     return;
   }
-  // 工具栏拾取：直接追加一个 click 步骤
-  S.flow.steps.push({ cmd: 'click', target: loc, ...(e.alts?.length ? { targets: e.alts } : {}), ...(e.frame ? { opts: { frame: e.frame } } : {}) });
+    // 文件框用 upload，避免普通点击打开系统选择器后无法继续。
+    S.flow.steps.push({ cmd: e.fileInput ? 'upload' : 'click', target: loc, ...(e.alts?.length ? { targets: e.alts } : {}), ...(e.frame ? { opts: { frame: e.frame } } : {}) });
   renderSteps();
   save();
   navigator.clipboard?.writeText(loc).catch(() => {});
-  toast($t('panel.clickAdded') + loc);
+    toast($t(e.fileInput ? 'panel.locFilled' : 'panel.clickAdded') + loc);
 }
 
 function addLog(e) {
@@ -2085,41 +2119,62 @@ async function promptAsk(message, def = '') {
 }
 
 // ---------- 运行参数表单 ----------
-async function askParams(flow) {
+async function askParams(flow, params, fileTargets) {
   const dlg = $('#paramDlg');
+  const os = fileTargets.size && (S.bridgePlat || await bridgePlatform()).os;
+  const example = os === 'win' ? 'D:\\Docs\\sample.pdf' : os === 'mac' ? '/Users/ana/Downloads/sample.pdf' : '/home/ana/Downloads/sample.pdf';
+  $('#paramHint').hidden = params.every((p) => fileTargets.has(p.name));
   $('#paramTitle').textContent = $t('panel.runTitle', { name: flow.name });
-  $('#paramFields').innerHTML = flow.params.map((p, i) => {
+  $('#paramFields').innerHTML = params.map((p, i) => {
     const d = p.secret ? flow.vars?.[p.name] ?? p.default : p.default;
     const v = d === undefined ? '' : typeof d === 'string' ? d : JSON.stringify(d);
+    if (fileTargets.has(p.name)) {
+      const targets = [...fileTargets.get(p.name)].join(' · ');
+      return `<div class="upload-param"><label for="file_${i}">${esc(p.desc || p.name)} <span class="mono">${esc(targets)}</span></label>
+        <div><input id="file_${i}" type="file" multiple data-file="${esc(p.name)}"><button type="button" class="btn ghost" hidden>${esc($t('ckpt.clear'))}</button></div>
+        <input id="param_${i}" data-name="${esc(p.name)}" required value="${esc(v)}" aria-label="${esc($t('run.filePath'))}" placeholder="${example}" spellcheck="false"></div>`;
+    }
     const secret = p.secret ? ` type="password" required autocomplete="off" placeholder="${esc($t('params.secretPh'))}"` : '';
     return `<label>${esc(p.desc || p.name)} <span class="mono">${esc(p.name)}</span><input id="param_${i}" data-name="${esc(p.name)}"${p.secret ? ' data-secret="1"' : ''} value="${esc(v)}" spellcheck="false"${secret}></label>`;
   }).join('');
   $('#paramRemember').checked = false;
-  $('#paramRemember').closest('label').hidden = flow.params.every((p) => p.secret); // 只有密码时没有可保存的默认值
+  $('#paramRemember').closest('label').hidden = !flow.params?.some((p) => !p.secret && !fileTargets.has(p.name));
+  for (const input of $$('#paramFields [data-file]')) {
+    const path = input.closest('.upload-param').querySelector('[data-name]');
+    const clear = input.nextElementSibling;
+    input.onchange = () => {
+      path.disabled = !!input.files.length;
+      clear.hidden = !path.disabled;
+    };
+    clear.onclick = () => { input.value = ''; input.onchange(); path.focus(); };
+  }
   // 输入框里按回车 = 运行（表单的默认按钮是排在前面的「取消」，不处理的话回车会取消）；密码没填时照常提示必填
   $('#paramFields').onkeydown = (e) => {
-    if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
+    if (e.key !== 'Enter' || e.target.tagName !== 'INPUT' || e.target.type === 'file') return;
     e.preventDefault();
     $('#paramRun').click();
   };
   const result = dialogResult(dlg, () => {
     const vars = {};
-    for (const input of $$('#paramFields input')) {
-      let v = input.value;
+    const files = $$('#paramFields [data-file]').filter((el) => el.files.length).map((el) => [el.dataset.file, [...el.files]]);
+    for (const input of $$('#paramFields [data-name]')) {
+      let v = input.disabled ? '' : input.value;
       try { if (!input.dataset.secret && /^(-?\d+(\.\d+)?|true|false|null|\[.*\]|\{.*\})$/s.test(v.trim())) v = JSON.parse(v.trim()); } catch { /* 按字符串 */ }
       vars[input.dataset.name] = v;
     }
-    return { vars, remember: $('#paramRemember').checked };
+    return { vars, files, remember: $('#paramRemember').checked };
   });
   dlg.returnValue = '';
   dlg.showModal();
-  $('#param_0')?.select();
+  if ($('#file_0')) $('#file_0').focus();
+  else $('#param_0')?.select();
   const { value, data } = await result;
+  for (const input of $$('#paramFields [data-file]')) input.value = '';
   if (value !== 'run') return null;
-  if (data.remember) {
-    flow.params = flow.params.map((p) => (p.secret ? p : { ...p, default: data.vars[p.name] })); // 密码不写进流程（流程会被导出、分享）
+  if (data.remember && flow.params) {
+    flow.params = flow.params.map((p) => (p.secret || fileTargets.has(p.name) || !(p.name in data.vars) ? p : { ...p, default: data.vars[p.name] }));
     save();
     renderContract();
   }
-  return data.vars;
+  return data;
 }

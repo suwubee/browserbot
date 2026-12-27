@@ -180,7 +180,7 @@ export function bridgeText(st, enabled) {
 }
 
 // 提示词里列出的常用命令；完整说明在 MCP 工具 browser_run_steps 的描述和开发者 API 页
-const COMMON = ['open', 'click', 'type', 'press', 'select', 'scroll', 'waitFor', 'wait', 'extract', 'scrape', 'set', 'if', 'forEach', 'repeat', 'end', 'listen', 'waitPacket', 'request', 'waitUser', 'appendData', 'export', 'call'];
+const COMMON = ['open', 'click', 'type', 'press', 'select', 'upload', 'scroll', 'waitFor', 'wait', 'extract', 'scrape', 'set', 'if', 'forEach', 'repeat', 'end', 'listen', 'waitPacket', 'request', 'waitUser', 'appendData', 'export', 'call'];
 
 // 命令说明：当前语言的语言包里有就用翻译，否则用 dsl.js 中的中文原文
 export const cmdDoc = (name, field) => tOr(`cmd.${name}.${field}`, field.split('.').reduce((o, k) => o?.[k], COMMANDS[name]) || '');
@@ -224,7 +224,7 @@ export function mcpSnippets({ port = DEFAULT_PORT, token = '', exe = '' } = {}) 
 // 与 bridge/mcp.go 的工具列表保持一致（单元测试会核对名称）
 export const MCP_TOOLS = [
   { name: 'browser_tabs', params: '' },
-  { name: 'browser_snapshot', params: 'tabId?' },
+  { name: 'browser_snapshot', params: 'tabId?, frame?, maxItems?' },
   { name: 'browser_run_steps', params: 'steps, tabId?, vars?' },
   { name: 'browser_screenshot', params: 'tabId?, full?' },
   { name: 'browser_list_flows', params: '' },
@@ -237,7 +237,7 @@ export const MCP_TOOLS = [
 
 // HTTP API（POST /api/<方法>）中对外说明的方法；其余方法供面板内部使用
 export const HTTP_METHODS = [
-  { group: 'page', items: [['tabs', ''], ['snapshot', 'tabId?, maxItems?'], ['screenshot', 'tabId?, full?'], ['read', 'target, prop?, all?, tabId?'], ['locate', 'target, index?, tabId?']] },
+  { group: 'page', items: [['tabs', ''], ['snapshot', 'tabId?, maxItems?, frame?'], ['screenshot', 'tabId?, full?'], ['read', 'target, prop?, all?, tabId?, frame?'], ['locate', 'target, index?, tabId?, frame?']] },
   { group: 'run', items: [['runSteps', 'steps, tabId?, vars?, settings?'], ['run', 'flowId | flow, vars?, tabId?, scope?, sites?, wait?, resume?'], ['stop', 'runId?, all?'], ['pause', 'runId?'], ['resume', 'runId?'], ['state', '']] },
   { group: 'flows', items: [['listFlows', ''], ['getFlow', 'id'], ['saveFlow', 'flow'], ['deleteFlow', 'id'], ['chainFlows', 'flowIds, name?'], ['importFlows', 'data'], ['exportFlows', 'ids?']] },
   { group: 'data', items: [['listDatasets', ''], ['getDataset', 'name'], ['clearDataset', 'name'], ['listVars', ''], ['deleteVar', 'name'], ['history', '']] },

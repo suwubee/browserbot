@@ -58,7 +58,8 @@ function macSigner() {
     return ['--sign', '-'];
   }
 }
-const macSign = hasClang ? macSigner() : null;
+// 临时构建机没有持久签名身份，不创建或修改钥匙串。
+const macSign = hasClang ? (process.env.BROWSERBOT_ADHOC_SIGN === '1' ? ['--sign', '-'] : macSigner()) : null;
 
 const only = process.argv.slice(2);
 mkdirSync(OUT, { recursive: true });

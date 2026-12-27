@@ -1,0 +1,13 @@
+<!doctype html>
+<meta charset="utf-8">
+<p id="same">子页正文</p>
+<input type="password" value="密码内容">
+<iframe id="first" src="http://127.0.0.1:17380/frame2.html" style="display:block;width:480px"></iframe>
+<iframe id="second" src="http://127.0.0.1:17380/frame2.html" style="display:block;width:480px"></iframe>
+<div id="result"></div>
+<script>
+  window.addEventListener('message', (e) => {
+    const f = [...document.querySelectorAll('iframe')].find((x) => x.contentWindow === e.source);
+    if (f) document.querySelector('#result').textContent = f.id + ':' + e.data;
+  });
+</script>

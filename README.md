@@ -99,6 +99,30 @@ page.ele('@name=q').input('browser automation', enter=True)
 rows = page.scrape('css:#b_results > li.b_algo', {'title': 'css:h2', 'link': 'css:h2 a | href'})
 ```
 
+### 7. Work with iframes and file uploads
+
+Use the element picker or `browser_snapshot` to find controls and text in accessible, visible frames, including nested cross-origin frames. A locator searches the main page first. When several frames match, use the full path from the snapshot, such as `#outer >> #second >> #pick`. A `ref` is useful for the current snapshot.
+
+In the side panel, select **Quick add → Upload files**, then pick a file input, its label or a button that opens a file chooser. This adds one `upload` step. Skip the preceding click. In the side panel, leave the value blank to choose files for this run. The selection stays out of the saved flow.
+
+```python
+page.ele('#outer >> #second >> #pick').upload('~/Downloads/sample.pdf')
+```
+
+For MCP and scheduled runs, provide an absolute path on the browser machine. Examples include `D:\\docs\\sample.pdf` in JSON on Windows, `/Users/ana/Downloads/sample.pdf` on macOS and `/home/ana/Downloads/sample.pdf` on Linux. Use an array of paths for multiple files or names containing a semicolon. Upload steps use CDP and may show the debugging banner. Check the site's confirmation after selecting files and submitting the form.
+
+The progress bar shows the transfer from the panel to the page. On sites that upload immediately, you can wait for a new confirmation and stop on an error. Both indicators must be absent or hidden before the step starts. If confirmation times out after file selection, check the site before retrying. BrowserBot skips automatic retries in this case.
+
+```python
+page.ele('#frame >> #pick', timeout=30).upload(
+    '~/Downloads/sample.pdf',
+    success='#frame >> .upload-complete',
+    failure='#frame >> .upload-error',
+)
+```
+
+With bridge 0.2.4, `browser_snapshot` accepts a unique iframe URL fragment in `frame`. Use `maxItems: 0` for text only.
+
 ## Tested and not tested
 
 - Tested on macOS with Chrome: an end-to-end suite that clicks through the real side panel, and a test that restarts an isolated browser. System-level input was also measured with the real mouse and keyboard on one Mac; the automated tests use a simulated driver.

@@ -47,7 +47,7 @@ flowchart TB
     EXP[安全表达式引擎（无 eval）]
   end
   subgraph 感知（内容脚本）
-    LOC[定位引擎<br/>穿透 open/closed shadow-root、同源 iframe]
+    LOC[定位引擎<br/>open/closed shadow-root、同源及跨域 iframe]
     SNAP[页面快照 · 录制器 · 拾取器 · DOM 动作]
   end
   subgraph 动作驱动
@@ -125,7 +125,7 @@ flowchart TB
 | 定位语法（`#` `.` `@` `@@` `@\|` `@!` `text` `tag` `css` `xpath`） | ✅ | 另加 `role:`、链式 `>>`、`nth=` |
 | 相对定位 parent / next / prev / child | ✅ |  |
 | 穿透 shadow-root（含 closed） | ✅ | closed 通过 `chrome.dom.openOrClosedShadowRoot` |
-| 同源 / 跨域 iframe | ✅ | 跨域 iframe 用 `opts.frame` |
+| 同源 / 跨域 iframe | ✅ | 快照、拾取与录制提供完整的 `#outer >> #inner >> #submit` 路径，也支持唯一的 `opts.frame` URL 片段 |
 | 真实输入（isTrusted） | ✅ | 三种驱动，见第 5 节 |
 | 默认不出现调试提示条 | ✅ | 智能引擎 |
 | 遮挡时自动等待 | ✅ | 系统级输入会在目标仍被遮挡时停止点击。CDP 可退回 JS 点击 |
@@ -135,7 +135,7 @@ flowchart TB
 | 请求改写 / 拦截（Fetch 域） | ✗ | 规划 |
 | 带登录态请求 / cookies | ✅ | `request` 在页面环境 fetch |
 | 下载并等待完成 | ✅ | `download` / `waitDownload` |
-| 上传、拖拽、对话框、初始化脚本 | ✅ |  |
+| 上传、拖拽、对话框、初始化脚本 | ✅ | 上传可指定文件框、关联标签或打开文件选择器的按钮 |
 | 截图（元素 / 整页） | ✅ |  |
 | 多标签并行 | ✅ | 每个标签页同时一个运行 |
 | 录制 / 拾取 / 可视化编辑 | ✅ |  |
@@ -154,6 +154,14 @@ flowchart TB
 | 运行报告（HTML） | ✗ | 目前有运行历史与日志，报告规划 |
 
 ---
+
+### 4.1 iframe 和文件上传
+
+`extension/lib/frames.js` 通过 `webNavigation.getAllFrames` 获取活动文档。父子内容脚本分别报告子窗口在 `window.frames` 中的位置，后台按父文档 ID 和位置配对，能区分同一网址的多个框架。快照按可见文档分配文字和元素上限，并给定位加上逐层的 iframe 前缀。每次操作定位后用 `documentId` 投递后续消息，计算输入坐标时逐级累加内容区偏移。浏览器限制访问、隐藏或没有响应的子页面可能不会出现在快照中。
+
+`extension/lib/upload.js` 用 CDP 在目标文档的扩展隔离环境内操作文件控件。传入绝对路径时，先用独立文件框验证可读性，再通过 `DOM.setFileInputFiles` 选择文件。对于自定义按钮，先启用 `Page.setInterceptFileChooserDialog`，只处理目标文档的文件选择事件，等待上限为 3.5 秒，结束后关闭拦截。面板选择的文件通过临时 Blob URL 交给本次运行，按块传输后用 `DataTransfer` 填入文件框并派发合成的 `input` 和 `change` 事件。大文件建议使用绝对路径。网站的后续提交和成功状态需要单独验证。
+
+上传进度只报告面板文件已传到目标文档的字节百分比。配置 `opts.success` 时，执行器先检查结果提示尚未显示，选好文件后等待新提示。若同时配置 `opts.failure`，优先检查错误提示。超过 `opts.timeout` 或网站报告失败后不会自动重发。需要手工点击提交的网站请将提交和结果检查安排在独立步骤中。
 
 ## 5. 调试提示条与输入驱动
 

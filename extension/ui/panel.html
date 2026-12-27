@@ -131,6 +131,7 @@
         <button type="button" class="chip" data-q="open" data-i18n="quick.open" data-i18n-title="quick.openTitle"></button>
         <button type="button" class="chip" data-q="click" data-i18n="quick.click" data-i18n-title="quick.pickTitle"></button>
         <button type="button" class="chip" data-q="type" data-i18n="quick.type" data-i18n-title="quick.pickTitle"></button>
+        <button type="button" class="chip" data-q="upload" data-i18n="quick.upload" data-i18n-title="cmd.upload.desc"></button>
         <button type="button" class="chip" data-q="extract" data-i18n="recx.extract" data-i18n-title="quick.pickTitle"></button>
         <button type="button" class="chip" data-q="waitFor" data-i18n="recx.waitFor" data-i18n-title="quick.pickTitle"></button>
         <button type="button" class="chip" data-q="wait" data-i18n="quick.wait"></button>
@@ -316,6 +317,10 @@
     </section>
   </main>
 
+  <div id="uploadProgress" hidden>
+    <label for="fileProgress" role="status"></label>
+    <progress id="fileProgress" max="100"></progress>
+  </div>
   <footer class="status">
     <span class="dot" id="statusDot"></span>
     <span id="statusText" data-i18n="panel.ready"></span>

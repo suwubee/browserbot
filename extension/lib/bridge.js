@@ -327,4 +327,5 @@ export function bridgeRequest(method, params = {}, timeoutMs = 30000) {
 
 export function onBridgeEvent(fn) {
   eventHandlers.add(fn);
+  return () => eventHandlers.delete(fn);
 }

@@ -78,8 +78,10 @@ func (s *service) tools() []map[string]any {
 	tab := map[string]any{"type": "number", "description": "标签页 ID。省略时用你正在操作的标签页（browser_open_tab 打开的或最近操作过的）；你还没有时用当前活动标签页"}
 	id := map[string]any{"type": "string", "description": "流程 id 或名称"}
 	return []map[string]any{
-		{"name": "browser_snapshot", "description": "获取当前（或指定）标签页的结构化快照：可交互元素列表（带 ref 编号与稳定定位 loc）和页面文本。操作页面前先调用它。",
-			"inputSchema": obj(map[string]any{"tabId": tab})},
+		{"name": "browser_snapshot", "description": "获取页面和可见 iframe 的文本和控件。用 ref 操作本次快照中的元素，保存流程时使用含 iframe 路径的完整 loc。上传文件请直接用 upload 并传用户指定的本机绝对路径。",
+			"inputSchema": obj(map[string]any{"tabId": tab,
+				"frame":    map[string]any{"type": "string", "description": "只查看一个 iframe，填写唯一匹配其 URL 的片段。同网址的多个框架请省略此项，用完整 loc 区分。"},
+				"maxItems": map[string]any{"type": "integer", "minimum": 0, "maximum": 200, "description": "最多列出的控件数量，默认 200。0 只取文本。"}})},
 		{"name": "browser_run_steps", "description": "在用户真实浏览器中执行一组 BrowserBot 步骤（自动等待元素；输入方式由插件设置里的引擎决定）。返回 ok / error / vars（extract、scrape 等写入的变量）。\n步骤格式：{\"cmd\": \"...\", \"target\": \"...\", \"value\": \"...\", \"opts\": {}}。target 可用快照里的 ref:N（仅当次快照有效）或 loc。listen 与 waitPacket 请放在同一次调用中。\n\n命令：\n" + spec + "\n\n" + loc,
 			"inputSchema": obj(map[string]any{"steps": map[string]any{"type": "array", "items": map[string]any{"type": "object"}, "description": "步骤数组"}, "tabId": tab, "vars": map[string]any{"type": "object", "description": "初始变量"}}, "steps")},
 		{"name": "browser_list_flows", "description": "列出插件中已保存的自动化流程（id、名称、步骤数、输入参数 params）。", "inputSchema": obj(map[string]any{})},
@@ -181,7 +183,7 @@ func (s *service) runTool(name string, a map[string]json.RawMessage, agent map[s
 	const long = 10 * time.Minute
 	switch name {
 	case "browser_snapshot":
-		p := pick("tabId")
+		p := pick("tabId", "frame", "maxItems")
 		p["format"] = "text" // 由插件排版成文本
 		r, err := s.call("snapshot", p, long)
 		if err != nil {

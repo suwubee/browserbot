@@ -10,6 +10,8 @@ import { $t, initI18n, trMsg, loadLang, inLang, LANGUAGES } from './i18n/i18n.js
 import * as tags from './lib/tabtags.js';
 import { browserInfo, savePlan, requestRestart, cancelRestart, finishRestart, makeShortcut, captureTab, allowLeave, closeQuietly } from './lib/browser.js';
 import { normalizeScope, inScope } from './lib/scope.js';
+import { pageMessage, pageSnapshot, startCapture, capturePrefix } from './lib/frames.js';
+import { panelUploads } from './lib/upload.js';
 
 const ports = new Set();
 // 运行中的流程：每个标签页同时只跑一个，不同标签页可并行
@@ -103,28 +105,15 @@ async function sharedWindow() {
 }
 
 async function toAllFrames(tabId, msg) {
+  if (msg.bb === 'recStart' || msg.bb === 'pickStart') {
+    try { return await startCapture(tabId, msg); } catch { /* 尚在加载的页面稍后通过 bbHello 取得状态 */ }
+  }
   try {
     await chrome.tabs.sendMessage(tabId, msg);
   } catch {
     await chrome.scripting.executeScript({ target: { tabId, allFrames: true }, files: ['content/human.js', 'content/locator.js', 'content/content.js'] }).catch(() => {});
     await chrome.tabs.sendMessage(tabId, msg).catch(() => {});
   }
-}
-
-async function toTop(tabId, msg) {
-  let r;
-  try {
-    r = await chrome.tabs.sendMessage(tabId, msg, { frameId: 0 });
-  } catch {
-    try {
-      await chrome.scripting.executeScript({ target: { tabId, frameIds: [0] }, files: ['content/human.js', 'content/locator.js', 'content/content.js'] });
-    } catch (e) {
-      throw new Error($t('bg.restrictedPage') + e.message);
-    }
-    r = await chrome.tabs.sendMessage(tabId, msg, { frameId: 0 });
-  }
-  if (!r?.ok) throw new Error(trMsg(r?.error) || $t('bg.pageNoResponse'));
-  return r;
 }
 
 // ---------- 运行 ----------
@@ -141,7 +130,7 @@ function aiDeps(settings) {
 }
 
 // agent：谁在运行（面板里的用户、外部 AI / 脚本、定时任务，匿名为 null）。force：面板里的用户确认接管别人占着的标签页
-async function startRun({ flow, tabId, vars, startAt, only, initLoops, settings: over, agent = null, force = false }) {
+async function startRun({ flow, tabId, vars, uploads, startAt, only, initLoops, settings: over, agent = null, force = false }) {
   const settings = await store.getSettings();
   const tab = await resolveTab(tabId, agent);
   if (runOnTab(tab.id)) throw new Error($t('bg.tabBusy'));
@@ -151,7 +140,7 @@ async function startRun({ flow, tabId, vars, startAt, only, initLoops, settings:
     flow: f, tabId: tab.id, vars, startAt, only, initLoops, nativeAllowed: settings.engine === 'native', agent,
     settings: { engine: settings.engine, human: settings.human, humanPace: settings.humanPace, timeout: settings.timeout, pageLoadTimeout: settings.pageLoadTimeout, stepTimeout: settings.stepTimeout, runTimeout: settings.runTimeout, waitUserTimeout: settings.waitUserTimeout, stepDelay: settings.stepDelay, dialog: settings.dialog, onError: settings.onError, foreground: settings.foreground, keepAttached: settings.keepAttached, aiHeal: settings.aiHeal, ...over },
     deps: {
-      emit: broadcast, getFlow: (n) => store.getFlow(n), ai: aiDeps(settings),
+      emit: broadcast, getFlow: (n) => store.getFlow(n), ai: aiDeps(settings), uploads,
       kv: { get: store.kvGet, set: store.kvSet },
       datasets: { append: store.datasetAppend },
       checkpoint: { save: (c) => store.saveCheckpoint(c).then(() => broadcast({ type: 'checkpoint', flowId: c.flowId, pc: c.pc })), clear: (id) => store.clearCheckpoint(id) },
@@ -228,7 +217,7 @@ async function scopeTabs(scope, agent) {
 
 // 依次运行，不切换用户正在看的标签页。一个标签页失败不影响后面的；停止则全部停止
 const isSched = (agent) => String(agent?.id || '').startsWith('sched:');
-async function runBatch({ flow, scope, vars, settings, agent }) {
+async function runBatch({ flow, scope, vars, uploads, settings, agent }) {
   const { targets, skipped } = await scopeTabs(scope, agent);
   if (!targets.length) throw new Error($t('scope.noTabs') + (scope.type === 'sites' ? scope.sites.join(', ') : ''));
   const batch = { agent, stopped: false };
@@ -249,7 +238,7 @@ async function runBatch({ flow, scope, vars, settings, agent }) {
         if (tab.discarded || tab.status === 'unloaded') { await chrome.tabs.reload(t.tabId); await new Promise((r) => setTimeout(r, 300)); tab = await chrome.tabs.get(t.tabId); } // 休眠的标签页先加载
         if (tab.status !== 'complete') await tabLoaded(t.tabId);
         if (batch.stopped) break;
-        const { done } = await startRun({ flow, tabId: t.tabId, vars, settings, agent });
+        const { done } = await startRun({ flow, tabId: t.tabId, vars, uploads, settings, agent });
         const res = await done;
         const out = Object.fromEntries(Object.entries(res.vars || {}).filter(([k]) => !['$runId', '$tabId', '$url', '$title', '$dialog'].includes(k)));
         results.push({ ...entry, ok: res.ok, ...(res.error ? { error: res.error } : {}), vars: out });
@@ -645,7 +634,7 @@ const API = {
   // 运行流程。wait=true 时等待结束并返回结果（桥接/测试使用）
   // resume=true：从该流程上次中断的位置（含循环进度与变量）继续
   // scope：运行范围（'tab' / 'browser' / 'sites' 或 { type, sites }），省略时用流程自己的；指定了 tabId 或只跑部分步骤时只在一个标签页运行
-  async run({ flow, flowId, tabId, scope, sites, vars, startAt, only, settings, wait = false, resume = false, agent, force }) {
+  async run({ flow, flowId, tabId, scope, sites, vars, uploads, startAt, only, settings, wait = false, resume = false, agent, force }) {
     const f = flow || (await store.getFlow(flowId));
     if (!f) throw new Error($t('bg.flowNotFound'));
     const range = tabId || only != null || startAt || resume ? null : normalizeScope(scope ?? f.scope, sites);
@@ -653,7 +642,7 @@ const API = {
       const nf = normalizeFlow(f);
       const { errors } = validateFlow(nf);
       if (errors.length) throw new Error($t('run.stepError', { n: errors[0].i + 1, msg: errors[0].msg }));
-      const done = runBatch({ flow: nf, scope: range, vars, settings, agent });
+      const done = runBatch({ flow: nf, scope: range, vars, uploads, settings, agent });
       if (wait) return done;
       done.catch((e) => broadcast({ type: 'batch', status: 'end', flowId: nf.id, name: nf.name, ok: false, error: e.message, total: 0, okCount: 0, results: [], ai: !!agent && !tags.isUser(agent) }));
       return { batch: true };
@@ -668,7 +657,7 @@ const API = {
       startAt = c.pc;
       initLoops = c.loops;
     }
-    const { run, done } = await startRun({ flow: f, tabId, vars, startAt, only, initLoops, settings, agent, force });
+    const { run, done } = await startRun({ flow: f, tabId, vars, uploads, startAt, only, initLoops, settings, agent, force });
     if (wait) return done;
     done.catch(() => {});
     return { runId: run.id, tabId: run.tabId };
@@ -718,14 +707,14 @@ const API = {
     picking = null;
     return {};
   },
-  async locate({ target, tabId, index, agent }) {
+  async locate({ target, tabId, index, frame, agent }) {
     const tab = await resolveTab(tabId, agent);
-    const r = await toTop(tab.id, { bb: 'highlight', target, index });
+    const r = await pageMessage(tab.id, { bb: 'highlight', target, index }, frame);
     return { count: r.count, visible: r.visible, items: r.items };
   },
-  async snapshot({ tabId, maxItems, format, agent }) {
+  async snapshot({ tabId, maxItems, format, frame, agent }) {
     const tab = await resolveTab(tabId, agent);
-    const snap = (await toTop(tab.id, { bb: 'snapshot', maxItems })).value;
+    const snap = await pageSnapshot(tab.id, { maxItems: maxItems ?? (format === 'text' ? 200 : 250), maxText: format === 'text' ? 3000 : 4000, frame });
     return format === 'text' ? ai.formatSnapshot(snap) : snap; // MCP 用文本版
   },
   async screenshot({ tabId, full, agent }) {
@@ -756,9 +745,9 @@ const API = {
     await cdp.detach(tab.id);
     return {};
   },
-  async read({ tabId, target, prop, all, agent }) {
+  async read({ tabId, target, prop, all, frame, agent }) {
     const tab = await resolveTab(tabId, agent);
-    return (await toTop(tab.id, { bb: 'read', target, prop, all })).value;
+    return (await pageMessage(tab.id, { bb: 'read', target, prop, all }, frame)).value;
   },
 
   // ---------- AI ----------
@@ -865,7 +854,7 @@ const API = {
   async aiExtract({ instruction, schema, tabId, target, agent }) {
     const s = await store.getSettings();
     const tab = await resolveTab(tabId, agent);
-    const page = await toTop(tab.id, { bb: 'pageText', target, max: 30000 });
+    const page = await pageMessage(tab.id, { bb: 'pageText', target, max: 30000 });
     return ai.extractData(s.ai, { instruction, schema, text: page.value, url: tab.url });
   },
 };
@@ -955,13 +944,13 @@ async function verifyScrapes(cfg, flow, tabId, task) {
   const checks = [];
   for (const st of flow.steps) {
     if (st.cmd !== 'scrape' || !st.target || /\$\{/.test(st.target) || !st.opts?.fields) continue;
-    const trial = async (fields) => (await toTop(tab.id, { bb: 'scrape', target: st.target, fields, limit: 5 })).value;
+    const trial = async (fields) => (await pageMessage(tab.id, { bb: 'scrape', target: st.target, fields, limit: 5 }, st.opts.frame)).value;
     let rows;
     try { rows = await trial(st.opts.fields); } catch { continue; } // 列表不在当前页面上，无法自检
     if (!rows.length) { checks.push({ target: st.target, note: $t('bg.verifyNoItems') }); continue; }
     const empty = emptyFields(rows.length >= 3 ? rows : [...rows, ...rows, ...rows]);
     if (!empty.length) { checks.push({ target: st.target, ok: true, rows: rows.length }); continue; }
-    const html = String((await toTop(tab.id, { bb: 'read', target: st.target, prop: 'html' }).catch(() => ({}))).value || '').slice(0, 8000);
+    const html = String((await pageMessage(tab.id, { bb: 'read', target: st.target, prop: 'html' }, st.opts.frame).catch(() => ({}))).value || '').slice(0, 8000);
     const fix = await ai.fixScrapeFields(cfg, { fields: st.opts.fields, emptyKeys: empty, itemHtml: html, task });
     const merged = { ...st.opts.fields, ...(fix?.fields || {}) };
     const after = await trial(merged).catch(() => []);
@@ -1027,6 +1016,7 @@ async function api(method, params = {}, ctx = {}) {
   // 谁在调用：面板 / 开发者页里的用户，或外部 AI / 脚本（本机服务传来的会话身份、脚本自报的名字，没有就是匿名）。
   // 只有面板里的用户能强行接管别人占着的标签页
   const p = { ...params, agent: ctx.panel ? tags.userAgent() : await tags.agentFrom(params?.agent) };
+  if (method === 'run') p.uploads = ctx.panel && p.uploads?.length ? await panelUploads(p.uploads) : undefined;
   if (ctx.bridge) delete p.force;
   const res = await fn(p);
   // 经本机桥接（脚本 / MCP 客户端）读取设置时隐藏密钥：AI 编程工具不需要知道你的 API Key
@@ -1060,7 +1050,12 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (!msg) return;
   const tabId = sender.tab?.id;
   if (msg.bbHello) {
-    sendResponse({ recording: rec.on && tabId === rec.tabId, rec: recInfo(), picking: picking?.tabId === tabId, i18n: contentStrings(), net: netHookState(tabId) });
+    const state = () => ({ recording: rec.on && tabId === rec.tabId, rec: recInfo(), picking: picking?.tabId === tabId, i18n: contentStrings(), net: netHookState(tabId) });
+    if (sender.frameId && ((rec.on && tabId === rec.tabId) || picking?.tabId === tabId)) {
+      capturePrefix(tabId, sender.documentId).catch(() => '').then((prefix) => sendResponse({ ...state(), prefix }));
+      return true;
+    }
+    sendResponse(state());
     return;
   }
   if (msg.bbEvent === 'rec') {

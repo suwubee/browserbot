@@ -1,0 +1,66 @@
+name: Build release packages
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: stable
+          cache: false
+      - name: Check source and versions
+        run: |
+          npm run test:unit
+          node -e "require('node:assert').strictEqual(require('./package.json').version, require('./extension/manifest.json').version)"
+          cd bridge
+          go test -count=1 ./...
+          go vet ./...
+      - name: Build both macOS architectures with native input
+        if: runner.os == 'macOS'
+        env:
+          BROWSERBOT_ADHOC_SIGN: '1'
+        run: |
+          node tools/build-bridge.mjs darwin-arm64 darwin-amd64
+          for bin in extension/bridge/bin/browserbot-bridge-darwin-*; do
+            codesign --verify --strict "$bin"
+            otool -L "$bin" | grep 'CoreGraphics.framework'
+          done
+          node tools/package.mjs mac
+          echo "CHROME_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" >> "$GITHUB_ENV"
+      - name: Build Linux and Windows packages
+        if: runner.os == 'Linux'
+        run: |
+          node tools/build-bridge.mjs linux-amd64 linux-arm64 windows-amd64
+          node tools/package.mjs linux win
+          echo "CHROME_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"
+      - name: Check packages and run Chrome against the local test site
+        env:
+          ONLY: iframe|智能引擎：常规|上传控件|桥接：扩展|MCP：initialize|远程 CDP
+          BB_TEST_LANG: zh-CN
+        run: |
+          git diff --exit-code -- extension/bridge/version.json
+          for f in dist/*.zip; do unzip -tq "$f"; done
+          "$CHROME_PATH" --version
+          npm run test:e2e
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: packages-${{ runner.os }}
+          path: dist/*.zip
+          if-no-files-found: error
+          retention-days: 7

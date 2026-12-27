@@ -47,7 +47,7 @@
     "noOption": "The dropdown has no option \"{value}\"; available: {options}",
     "badScroll": "Invalid scroll value \"{value}\"",
     "notTable": "The target is not a table",
-    "notFileInput": "The target of upload must be an <input type=file>",
+    "notFileInput": "Use an upload step to select files.",
     "unknownAction": "Unknown action {action}",
     "unknownOp": "Unknown operation {op}",
     "fileMasked": "The full file path is not available while recording: you are asked for file at run time"
@@ -132,7 +132,7 @@
     "badCond": "Cannot parse condition \"{cond}\"",
     "empty": "The locator is empty",
     "relFirst": "{dir} must follow another locator, e.g. text=Username >> next",
-    "crossFrame": "Cannot chain into a cross-origin iframe; put a URL fragment of that iframe in the step's opts.frame instead"
+    "crossFrame": "Select a single iframe before entering its document."
   },
   "run": {
     "stopped": "Stopped",
@@ -172,6 +172,7 @@
     "cdpFallbackDom": "CDP attach failed; this run will use the DOM engine instead: {err}",
     "infobarDetected": "The browser showed its debugging bar. Restart the browser in silent mode to remove it: see the notice in the panel, or \"Restart browser silently\" in Settings.",
     "noIframe": "iframe not found: {frame}",
+    "ambiguousFrame": "Multiple iframes match. Use the full locator from the snapshot.",
     "pageTimeout30": "The page did not respond for 30 seconds (it may be frozen or still loading)",
     "pageNoResponseNav": "The page did not respond (it may be navigating)",
     "cannotInject": "Cannot run scripts on this page (restricted pages such as chrome:// and the Web Store are not supported): {err}",
@@ -198,6 +199,16 @@
     "checkAction": "checking",
     "uncheckAction": "unchecking",
     "filesSelected": "Selected {n} file(s)",
+    "filePath": "Enter an absolute local path or choose files in the panel",
+    "fileUnreadable": "File missing or unreadable. Check the path and permissions.",
+    "fileButton": "The button did not open a file chooser. Target the file input directly with upload.",
+    "fileCount": "Select regular files and check whether the input allows multiple files.",
+    "fileProgress": "Transferring files to the page {percent}%",
+    "fileWaiting": "Waiting for upload confirmation from the page",
+    "fileStale": "An upload result is already visible. Clear it or use a different locator.",
+    "fileRejected": "The page reported an upload error at “{target}”.",
+    "fileUnconfirmed": "Timed out waiting for “{target}”. Check the upload before retrying.",
+    "fileConfirmed": "The page confirmed the upload at “{target}”.",
     "waitStateTimeout": "Timed out waiting for element \"{target}\" to become {state}",
     "assertText": "Assertion failed: element text \"{text}\" does not contain \"{want}\"",
     "assertExpr": "Assertion failed: {expr}",
@@ -990,9 +1001,13 @@
       "value": "end locator"
     },
     "upload": {
-      "desc": "Upload files (needs the cdp engine)",
-      "target": "<input type=file> locator",
-      "value": "absolute local file paths, separated by ;"
+      "desc": "Select files for upload via CDP. Skip the initial click.",
+      "target": "File input, associated label or upload button",
+      "value": "Absolute local path or array of paths. Leave blank in the panel to pick files.",
+      "opts": {
+        "success": "Success indicator shown after automatic upload. Omit to select files only.",
+        "failure": "Use with success. Fail if this indicator appears."
+      }
     },
     "wait": {
       "desc": "Wait a fixed time",
@@ -1222,7 +1237,7 @@
     "flow": "Flow control",
     "ai": "AI"
   },
-  "locatorHelp": "Locator syntax (pierces shadow roots and same-origin iframes automatically):\n  #id            id equals (#:x contains, #^x starts with, #$x ends with)\n  .cls           has the class\n  @attr=v        attribute equals; @attr:v contains; @attr^v starts with; @attr$v ends with; @attr exists\n  @@a=1@@b=2     all conditions (AND); @|a=1@|b=2 any (OR); @!a=1 not\n  text=Login     text equals; text:Login contains; text^ starts with; text$ ends with\n  Login          no prefix = text contains (same as text:); obvious CSS (such as div.item > a) is tried as CSS first, then as text\n  tag:button@@text():Submit@@class:primary   tag + conditions\n  role:button@name=Submit                    ARIA role + accessible name\n  css:div.list > a   CSS selector (c: also works)\n  xpath://a[1]       XPath (x: also works; detected automatically when it starts with /)\n  A >> B             chain: find B inside A; when A is an iframe, enter its document\n  A >> nth=2         take the 2nd match (-1 = the last one)\n  A >> parent / parent=2 / next / prev / child=1 / children   relative: parent, next / previous sibling, children\n  ref:12             element number from the AI snapshot (valid only within that session)",
+  "locatorHelp": "Locator syntax (shadow roots, same-origin and cross-origin iframes)\n  #id            id equals (#:x contains, #^x starts with, #$x ends with)\n  .cls           has the class\n  @attr=v        attribute equals; @attr:v contains; @attr^v starts with; @attr$v ends with; @attr exists\n  @@a=1@@b=2     all conditions (AND); @|a=1@|b=2 any (OR); @!a=1 not\n  text=Login     text equals; text:Login contains; text^ starts with; text$ ends with\n  Login          no prefix = text contains (same as text:); obvious CSS (such as div.item > a) is tried as CSS first, then as text\n  tag:button@@text():Submit@@class:primary   tag + conditions\n  role:button@name=Submit                    ARIA role + accessible name\n  css:div.list > a   CSS selector (c: also works)\n  xpath://a[1]       XPath (x: also works; detected automatically when it starts with /)\n  A >> B             chain: find B inside A; when A is an iframe, enter its document\n  #frame >> #submit  Search the main page first, then visible frames. For multiple matches use the full path from the snapshot.\n  A >> nth=2         take the 2nd match (-1 = the last one)\n  A >> parent / parent=2 / next / prev / child=1 / children   relative: parent, next / previous sibling, children\n  ref:12             element number from the AI snapshot (valid only within that session)",
   "org": {
     "title": "Chain & organize flows",
     "hint": "Tick flows and use ↑↓ to set the order. \"Chain in order\" creates a workflow right away (no AI; each output is passed by name to the next flow's parameter). \"Organize with AI\" removes duplicates, splits the flows into reusable segments and parameterizes them; it shows a plan first and creates nothing until you confirm. The original flows are not changed.",
@@ -1312,12 +1327,13 @@
     "try": "Try it",
     "done": "Done",
     "nameTaken": "A parameter named {name} already exists. Use another name",
-    "fileParam": "Full path of the file to upload"
+    "fileParam": "Choose files or enter a local path"
   },
   "quick": {
     "title": "Quick add",
     "open": "Open page",
     "openTitle": "Filled with the address of the current tab",
+    "upload": "Upload files",
     "click": "Click",
     "type": "Type text",
     "pickTitle": "Click here, then pick the element on the page",

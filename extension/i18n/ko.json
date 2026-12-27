@@ -47,7 +47,7 @@
     "noOption": "드롭다운에 \"{value}\" 옵션이 없습니다. 선택 가능: {options}",
     "badScroll": "잘못된 스크롤 값 \"{value}\"",
     "notTable": "대상이 표가 아닙니다",
-    "notFileInput": "upload 명령의 대상은 <input type=file> 요소여야 합니다",
+    "notFileInput": "upload 단계로 파일을 선택하세요.",
     "unknownAction": "알 수 없는 동작 {action}",
     "unknownOp": "알 수 없는 작업 {op}",
     "fileMasked": "녹화 중에는 파일의 전체 경로를 알 수 없습니다. 실행할 때 file을 묻습니다"
@@ -132,7 +132,7 @@
     "badCond": "조건을 해석할 수 없습니다: \"{cond}\"",
     "empty": "로케이터가 비어 있습니다",
     "relFirst": "{dir} 앞에는 다른 로케이터가 와야 합니다(예: text=사용자 이름 >> next)",
-    "crossFrame": "교차 출처 iframe 안으로는 체인으로 들어갈 수 없습니다. 대신 단계의 opts.frame에 해당 iframe의 URL 일부를 지정하세요"
+    "crossFrame": "먼저 iframe 하나를 지정하세요."
   },
   "run": {
     "stopped": "중지됨",
@@ -172,6 +172,7 @@
     "cdpFallbackDom": "CDP 연결에 실패하여 이번 실행은 DOM 엔진을 대신 사용합니다: {err}",
     "infobarDetected": "브라우저에 디버깅 표시줄이 나타났습니다. 자동 모드로 다시 시작하면 없어집니다. 패널의 안내나 설정의 “자동 모드로 다시 시작”을 참고하세요.",
     "noIframe": "iframe을 찾을 수 없습니다: {frame}",
+    "ambiguousFrame": "여러 iframe이 일치합니다. 스냅샷의 전체 선택 경로를 사용하세요.",
     "pageTimeout30": "페이지가 30초 동안 응답하지 않습니다(멈췄거나 아직 로드 중일 수 있음)",
     "pageNoResponseNav": "페이지가 응답하지 않습니다(페이지 이동 중일 수 있음)",
     "cannotInject": "이 페이지에서는 스크립트를 실행할 수 없습니다(chrome://, 웹 스토어 등 제한된 페이지는 지원되지 않음): {err}",
@@ -198,6 +199,16 @@
     "checkAction": "체크",
     "uncheckAction": "체크 해제",
     "filesSelected": "파일 {n}개 선택됨",
+    "filePath": "로컬 절대 경로를 입력하거나 패널에서 파일을 선택하세요",
+    "fileUnreadable": "파일이 없거나 읽을 수 없습니다. 경로와 권한을 확인하세요.",
+    "fileButton": "버튼이 파일 선택 창을 열지 않았습니다. upload에 파일 입력란을 직접 지정하세요.",
+    "fileCount": "일반 파일을 선택하고 여러 파일 선택이 가능한지 확인하세요.",
+    "fileProgress": "페이지로 파일 전송 중 {percent}%",
+    "fileWaiting": "페이지에서 업로드 결과 확인 대기 중",
+    "fileStale": "이미 결과가 표시되어 있습니다. 표시를 지우거나 다른 로케이터를 사용하세요.",
+    "fileRejected": "페이지에서 업로드 실패 표시 “{target}”을 감지했습니다.",
+    "fileUnconfirmed": "“{target}” 대기 시간이 초과되었습니다. 결과를 확인한 후 다시 시도하세요.",
+    "fileConfirmed": "페이지에서 “{target}”으로 업로드를 확인했습니다.",
     "waitStateTimeout": "요소 \"{target}\"의 {state} 상태 대기 시간 초과",
     "assertText": "어설션 실패: 요소 텍스트 \"{text}\"에 \"{want}\" 텍스트가 포함되어 있지 않습니다",
     "assertExpr": "어설션 실패: {expr}",
@@ -990,9 +1001,13 @@
       "value": "끝 위치 로케이터"
     },
     "upload": {
-      "desc": "파일 업로드(cdp 엔진 필요)",
-      "target": "<input type=file> 로케이터",
-      "value": "로컬 파일 절대 경로(여러 개는 세미콜론(;)으로 구분)"
+      "desc": "업로드할 파일 선택(CDP). 미리 클릭할 필요 없음",
+      "target": "파일 입력란, 연결된 레이블 또는 업로드 버튼",
+      "value": "로컬 절대 경로 또는 경로 배열. 패널에서 비워 두면 파일 선택 가능",
+      "opts": {
+        "success": "자동 업로드 후 나타나는 성공 표시의 로케이터. 생략하면 파일만 선택합니다.",
+        "failure": "success와 함께 사용합니다. 이 표시가 나타나면 실패합니다."
+      }
     },
     "wait": {
       "desc": "일정 시간 대기",
@@ -1222,7 +1237,7 @@
     "flow": "흐름 제어",
     "ai": "AI"
   },
-  "locatorHelp": "로케이터 구문(shadow root와 동일 출처 iframe 안도 자동으로 탐색):\n  #id            id 일치(#:x 포함, #^x 시작 부분 일치, #$x 끝 부분 일치)\n  .cls           해당 클래스가 있음\n  @attr=v        속성 일치; @attr:v 포함; @attr^v 시작 부분 일치; @attr$v 끝 부분 일치; @attr 존재\n  @@a=1@@b=2     모든 조건(AND); @|a=1@|b=2 하나라도(OR); @!a=1 부정\n  text=Login     텍스트 일치; text:Login 포함; text^ 시작 부분 일치; text$ 끝 부분 일치\n  Login          접두사 없음 = 텍스트 포함(text:와 동일); 명확한 CSS(div.item > a 등)는 먼저 CSS로 시도한 뒤 텍스트로 시도\n  tag:button@@text():Submit@@class:primary   태그 + 조건\n  role:button@name=Submit                    ARIA 역할 + 접근 가능한 이름\n  css:div.list > a   CSS 선택자(c:도 가능)\n  xpath://a[1]       XPath(x:도 가능, /로 시작하면 자동 인식)\n  A >> B             체인: A 안에서 B 찾기; A가 iframe이면 해당 문서로 진입\n  A >> nth=2         2번째 일치 항목(-1 = 마지막)\n  A >> parent / parent=2 / next / prev / child=1 / children   상대 위치: 부모, 다음 / 이전 형제, 자식\n  ref:12             AI 스냅샷의 요소 번호(해당 세션 안에서만 유효)",
+  "locatorHelp": "로케이터 구문(shadow root, 동일 및 교차 출처 iframe 지원)\n  #id            id 일치(#:x 포함, #^x 시작 부분 일치, #$x 끝 부분 일치)\n  .cls           해당 클래스가 있음\n  @attr=v        속성 일치; @attr:v 포함; @attr^v 시작 부분 일치; @attr$v 끝 부분 일치; @attr 존재\n  @@a=1@@b=2     모든 조건(AND); @|a=1@|b=2 하나라도(OR); @!a=1 부정\n  text=Login     텍스트 일치; text:Login 포함; text^ 시작 부분 일치; text$ 끝 부분 일치\n  Login          접두사 없음 = 텍스트 포함(text:와 동일); 명확한 CSS(div.item > a 등)는 먼저 CSS로 시도한 뒤 텍스트로 시도\n  tag:button@@text():Submit@@class:primary   태그 + 조건\n  role:button@name=Submit                    ARIA 역할 + 접근 가능한 이름\n  css:div.list > a   CSS 선택자(c:도 가능)\n  xpath://a[1]       XPath(x:도 가능, /로 시작하면 자동 인식)\n  A >> B             체인: A 안에서 B 찾기; A가 iframe이면 해당 문서로 진입\n  #frame >> #submit  기본 페이지부터 검색한 후 표시된 하위 프레임을 검색합니다. 여러 iframe이 일치하면 스냅샷의 전체 경로를 사용하세요.\n  A >> nth=2         2번째 일치 항목(-1 = 마지막)\n  A >> parent / parent=2 / next / prev / child=1 / children   상대 위치: 부모, 다음 / 이전 형제, 자식\n  ref:12             AI 스냅샷의 요소 번호(해당 세션 안에서만 유효)",
   "org": {
     "title": "플로 연결 및 정리",
     "hint": "플로를 체크하고 ↑↓로 순서를 조정하세요. \"순서대로 연결\"은 바로 워크플로를 만듭니다(AI 미사용, 앞 플로의 출력을 이름으로 다음 플로의 매개변수에 전달). \"AI로 정리\"는 중복을 없애고 재사용 가능한 세그먼트로 나누어 매개변수화합니다. 먼저 방안을 보여 주고 확인하기 전에는 아무것도 만들지 않습니다. 원래 플로는 바뀌지 않습니다.",
@@ -1312,12 +1327,13 @@
     "try": "시험 실행",
     "done": "완료",
     "nameTaken": "{name}(이)라는 매개변수가 이미 있습니다. 다른 이름을 사용하세요",
-    "fileParam": "업로드할 파일의 전체 경로"
+    "fileParam": "파일 선택 또는 로컬 경로 입력"
   },
   "quick": {
     "title": "빠른 추가",
     "open": "페이지 열기",
     "openTitle": "현재 탭의 주소가 입력됩니다",
+    "upload": "파일 업로드",
     "click": "클릭",
     "type": "텍스트 입력",
     "pickTitle": "여기를 누른 뒤 페이지에서 요소를 고르세요",

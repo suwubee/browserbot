@@ -47,7 +47,7 @@
     "noOption": "Die Auswahlliste hat keine Option „{value}“; verfügbar: {options}",
     "badScroll": "Ungültiger Scrollwert „{value}“",
     "notTable": "Das Ziel ist keine Tabelle",
-    "notFileInput": "Das Ziel von upload muss ein <input type=file> sein",
+    "notFileInput": "Dateien mit einem upload-Schritt auswählen.",
     "unknownAction": "Unbekannte Aktion {action}",
     "unknownOp": "Unbekannte Operation {op}",
     "fileMasked": "Der vollständige Pfad ist bei der Aufnahme nicht verfügbar: file wird beim Ausführen abgefragt"
@@ -132,7 +132,7 @@
     "badCond": "Bedingung „{cond}“ kann nicht geparst werden",
     "empty": "Der Locator ist leer",
     "relFirst": "{dir} muss auf einen anderen Locator folgen, z. B. text=Benutzername >> next",
-    "crossFrame": "Verkettung in ein ursprungsfremdes iframe ist nicht möglich; tragen Sie stattdessen ein URL-Fragment dieses iframes in opts.frame des Schritts ein"
+    "crossFrame": "Zuerst ein einzelnes iframe auswählen."
   },
   "run": {
     "stopped": "Gestoppt",
@@ -172,6 +172,7 @@
     "cdpFallbackDom": "Anhängen von CDP fehlgeschlagen; dieser Lauf verwendet stattdessen die DOM-Engine: {err}",
     "infobarDetected": "Der Browser hat seine Debugging-Leiste angezeigt. Starten Sie ihn im stillen Modus neu, um sie zu entfernen: siehe Hinweis im Panel oder „Browser still neu starten“ in den Einstellungen.",
     "noIframe": "iframe nicht gefunden: {frame}",
+    "ambiguousFrame": "Mehrere iframes passen. Verwende den vollständigen Selektor aus dem Snapshot.",
     "pageTimeout30": "Die Seite reagiert seit 30 Sekunden nicht (sie hängt möglicherweise oder lädt noch)",
     "pageNoResponseNav": "Die Seite hat nicht reagiert (möglicherweise wird gerade navigiert)",
     "cannotInject": "Auf dieser Seite können keine Skripte ausgeführt werden (geschützte Seiten wie chrome:// und der Chrome Web Store werden nicht unterstützt): {err}",
@@ -198,6 +199,16 @@
     "checkAction": "Setzen des Häkchens",
     "uncheckAction": "Entfernen des Häkchens",
     "filesSelected": "{n} Datei(en) ausgewählt",
+    "filePath": "Absoluten lokalen Pfad eingeben oder Dateien im Panel auswählen",
+    "fileUnreadable": "Datei fehlt oder ist nicht lesbar. Pfad und Berechtigungen prüfen.",
+    "fileButton": "Die Schaltfläche öffnete keine Dateiauswahl. Das Dateifeld direkt mit upload angeben.",
+    "fileCount": "Reguläre Dateien wählen und prüfen, ob eine Mehrfachauswahl möglich ist.",
+    "fileProgress": "Dateien an die Seite übertragen {percent}%",
+    "fileWaiting": "Warte auf Bestätigung der Seite",
+    "fileStale": "Ein Ergebnis ist bereits sichtbar. Entfernen Sie es oder ändern Sie den Locator.",
+    "fileRejected": "Die Seite meldet einen Uploadfehler bei „{target}“.",
+    "fileUnconfirmed": "Zeitüberschreitung bei „{target}“. Prüfen Sie den Upload vor einem neuen Versuch.",
+    "fileConfirmed": "Die Seite bestätigt den Upload bei „{target}“.",
     "waitStateTimeout": "Zeitüberschreitung beim Warten auf den Zustand {state} von Element „{target}“",
     "assertText": "Assertion fehlgeschlagen: Elementtext „{text}“ enthält nicht „{want}“",
     "assertExpr": "Assertion fehlgeschlagen: {expr}",
@@ -990,9 +1001,13 @@
       "value": "Ziel-Locator"
     },
     "upload": {
-      "desc": "Dateien hochladen (benötigt die cdp-Engine)",
-      "target": "Locator des <input type=file>",
-      "value": "absolute lokale Dateipfade, getrennt durch ;"
+      "desc": "Dateien per CDP zum Hochladen auswählen. Kein Klick vorab nötig.",
+      "target": "Dateifeld, zugehöriges Label oder Upload-Schaltfläche",
+      "value": "Absoluter lokaler Pfad oder Pfadliste. Für die Dateiauswahl im Panel leer lassen.",
+      "opts": {
+        "success": "Locator der Erfolgsmeldung nach automatischem Upload. Ohne diese Option nur Dateien auswählen.",
+        "failure": "Mit success verwenden. Fehler, wenn diese Meldung erscheint."
+      }
     },
     "wait": {
       "desc": "Feste Zeit warten",
@@ -1222,7 +1237,7 @@
     "flow": "Ablaufsteuerung",
     "ai": "KI"
   },
-  "locatorHelp": "Locator-Syntax (durchdringt Shadow Roots und iframes gleichen Ursprungs automatisch):\n  #id            id gleich (#:x enthält, #^x beginnt mit, #$x endet mit)\n  .cls           hat die Klasse\n  @attr=v        Attribut gleich; @attr:v enthält; @attr^v beginnt mit; @attr$v endet mit; @attr existiert\n  @@a=1@@b=2     alle Bedingungen (UND); @|a=1@|b=2 eine davon (ODER); @!a=1 nicht\n  text=Login     Text gleich; text:Login enthält; text^ beginnt mit; text$ endet mit\n  Login          ohne Präfix = Text enthält (wie text:); offensichtliches CSS (etwa div.item > a) wird zuerst als CSS versucht, dann als Text\n  tag:button@@text():Submit@@class:primary   Tag + Bedingungen\n  role:button@name=Submit                    ARIA-Rolle + zugänglicher Name\n  css:div.list > a   CSS-Selektor (c: geht auch)\n  xpath://a[1]       XPath (x: geht auch; wird automatisch erkannt, wenn es mit / beginnt)\n  A >> B             Kette: B innerhalb von A suchen; ist A ein iframe, in dessen Dokument wechseln\n  A >> nth=2         den 2. Treffer nehmen (-1 = der letzte)\n  A >> parent / parent=2 / next / prev / child=1 / children   relativ: Elternelement, nächstes / vorheriges Geschwister, Kinder\n  ref:12             Elementnummer aus dem KI-Snapshot (nur innerhalb dieser Sitzung gültig)",
+  "locatorHelp": "Locator-Syntax (Shadow Roots und iframes beliebiger Herkunft)\n  #id            id gleich (#:x enthält, #^x beginnt mit, #$x endet mit)\n  .cls           hat die Klasse\n  @attr=v        Attribut gleich; @attr:v enthält; @attr^v beginnt mit; @attr$v endet mit; @attr existiert\n  @@a=1@@b=2     alle Bedingungen (UND); @|a=1@|b=2 eine davon (ODER); @!a=1 nicht\n  text=Login     Text gleich; text:Login enthält; text^ beginnt mit; text$ endet mit\n  Login          ohne Präfix = Text enthält (wie text:); offensichtliches CSS (etwa div.item > a) wird zuerst als CSS versucht, dann als Text\n  tag:button@@text():Submit@@class:primary   Tag + Bedingungen\n  role:button@name=Submit                    ARIA-Rolle + zugänglicher Name\n  css:div.list > a   CSS-Selektor (c: geht auch)\n  xpath://a[1]       XPath (x: geht auch; wird automatisch erkannt, wenn es mit / beginnt)\n  A >> B             Kette: B innerhalb von A suchen; ist A ein iframe, in dessen Dokument wechseln\n  #frame >> #submit  Zuerst die Hauptseite durchsuchen, dann sichtbare Frames. Bei mehreren Treffern den vollständigen Pfad des Snapshots verwenden.\n  A >> nth=2         den 2. Treffer nehmen (-1 = der letzte)\n  A >> parent / parent=2 / next / prev / child=1 / children   relativ: Elternelement, nächstes / vorheriges Geschwister, Kinder\n  ref:12             Elementnummer aus dem KI-Snapshot (nur innerhalb dieser Sitzung gültig)",
   "org": {
     "title": "Abläufe verketten und ordnen",
     "hint": "Abläufe ankreuzen und mit ↑↓ sortieren. „Der Reihe nach verketten“ erstellt sofort einen Workflow (ohne KI; jede Ausgabe wird per Name an den Parameter des nächsten Ablaufs übergeben). „Mit KI ordnen“ entfernt Doppeltes, teilt in wiederverwendbare Segmente auf und parametrisiert sie; zuerst wird ein Plan angezeigt, erst nach Ihrer Bestätigung wird etwas erstellt. Die ursprünglichen Abläufe bleiben unverändert.",
@@ -1312,12 +1327,13 @@
     "try": "Testen",
     "done": "Fertig",
     "nameTaken": "Es gibt bereits einen Parameter namens {name}. Wählen Sie einen anderen Namen",
-    "fileParam": "Vollständiger Pfad der hochzuladenden Datei"
+    "fileParam": "Dateien auswählen oder lokalen Pfad eingeben"
   },
   "quick": {
     "title": "Schnell hinzufügen",
     "open": "Seite öffnen",
     "openTitle": "Wird mit der Adresse des aktuellen Tabs ausgefüllt",
+    "upload": "Datei hochladen",
     "click": "Klicken",
     "type": "Text eingeben",
     "pickTitle": "Hier klicken, dann das Element auf der Seite wählen",

@@ -1,11 +1,13 @@
 // 流程执行器：解释执行 DSL 步骤。可视化编辑器、AI、外部桥接都通过它运行。
 import * as cdp from './cdp.js';
 import { bridgeRequest, bridgeStatus } from './bridge.js';
-import { COMMANDS, validateFlow, normalizeStep } from './dsl.js';
+import { COMMANDS, validateFlow, normalizeStep, uploadPaths } from './dsl.js';
 import { evaluate, interpolate, interpolateDeep, missingVars, valueOf } from './expr.js';
 import { toCSV, preview } from './util.js';
 import { HOOK_TYPES, normTypes, finishPacket, pickPackets, pktLabel } from './netparse.js';
-import { $t, trMsg, msgKey } from '../i18n/i18n.js';
+import { $t, trMsg } from '../i18n/i18n.js';
+import { pageMessage, pageSnapshot, frameOffset } from './frames.js';
+import { selectFiles } from './upload.js';
 import { sameWindow, barShrink, captureTab } from './browser.js';
 import '../content/human.js';
 
@@ -350,11 +352,16 @@ export class Run {
         await this.refreshBuiltins();
         this.stepAborted = false;
         const limit = this.stepLimit(step);
+        const upload = step.cmd === 'upload' ? new AbortController() : null;
         let timer;
         const out = limit > 0
           ? await Promise.race([
-            this.dispatch(step),
-            new Promise((_, reject) => { timer = setTimeout(() => { this.stepAborted = true; reject(new Error($t('run.stepTimeout', { time: fmtMs(limit) }))); }, limit); }),
+            this.dispatch(step, upload?.signal),
+            new Promise((_, reject) => { timer = setTimeout(() => {
+              this.stepAborted = true;
+              upload?.abort(); // 后续步骤可能重置 stepAborted，旧上传仍须中止
+              reject(Object.assign(new Error($t('run.stepTimeout', { time: fmtMs(limit) })), { noRetry: !!upload }));
+            }, limit); }),
           ]).finally(() => clearTimeout(timer))
           : await this.dispatch(step);
         if (out?.healed) this.emitStep(flow, i, 'healed', { target: out.healed });
@@ -380,7 +387,7 @@ export class Run {
     }
   }
 
-  async dispatch(raw) {
+  async dispatch(raw, signal) {
     const step = normalizeStep(raw);
     if (this.noTab) throw new Error($t('run.noPrevTab'));
     const handler = this['c_' + step.cmd];
@@ -397,6 +404,7 @@ export class Run {
       opts: interpolateDeep(step.opts || {}, this.vars),
       targets: (step.targets || []).map((t) => interpolate(t, this.vars)),
       raw: step,
+      signal,
     };
     return handler.call(this, a);
   }
@@ -560,36 +568,8 @@ export class Run {
     return captureTab(this.tabId, { stay: this.foreground });
   }
 
-  async frameId(frame) {
-    if (!frame) return 0;
-    const frames = await chrome.webNavigation.getAllFrames({ tabId: this.tabId });
-    const f = frames?.find((x) => x.frameId !== 0 && x.url.includes(frame));
-    if (!f) throw new Error($t('run.noIframe', { frame }));
-    return f.frameId;
-  }
-
   async content(op, args = {}, frame) {
-    const frameId = await this.frameId(frame);
-    const msg = { bb: op, ...args };
-    let r;
-    try {
-      r = await withLimit(chrome.tabs.sendMessage(this.tabId, msg, { frameId }), 30000, $t('run.pageTimeout30'));
-    } catch (e) {
-      if (!/Receiving end does not exist|Could not establish connection/i.test(e.message)) throw e;
-      await this.inject(frameId);
-      r = await chrome.tabs.sendMessage(this.tabId, msg, { frameId });
-    }
-    if (!r) throw new Error($t('run.pageNoResponseNav'));
-    if (!r.ok) throw Object.assign(new Error(trMsg(r.error)), { fromPage: true, code: msgKey(r.error) });
-    return r;
-  }
-
-  async inject(frameId = 0) {
-    try {
-      await chrome.scripting.executeScript({ target: { tabId: this.tabId, frameIds: [frameId] }, files: ['content/human.js', 'content/locator.js', 'content/content.js'] });
-    } catch (e) {
-      throw new Error($t('run.cannotInject', { err: e.message }));
-    }
+    return withLimit(pageMessage(this.tabId, { bb: op, ...args }, frame), 30000, $t('run.pageTimeout30'));
   }
 
   // 自动等待：轮询直到元素出现（且可见/可用），依次尝试主定位与备选定位
@@ -610,10 +590,15 @@ export class Run {
               this.log('warn', $t('run.usedAlt', { loc: t }));
               r.healed = t;
             }
-            return { ...r, target: t };
+            // 在同一份文档执行后续动作，避免跨帧使用相同编号的元素句柄。
+            if (r.context) {
+              a.opts = { ...a.opts, frame: r.context.frame };
+              a.target = r.context.target;
+            }
+            return { ...r, target: r.context?.target ?? t };
           }
         } catch (e) {
-          if (e.fromPage && /^loc\./.test(e.code)) throw e; // 定位写法错误，重试也不会成功
+          if (e.noRetry || (e.fromPage && /^loc\./.test(e.code))) throw e;
           last = { error: e.message };
         }
       }
@@ -630,20 +615,26 @@ export class Run {
   }
 
   async tryHeal(a) {
-    const snap = (await this.content('snapshot', { maxItems: 200 })).value;
+    const snap = await pageSnapshot(this.tabId, { maxItems: 200 });
     const r = await this.deps.ai.heal({ step: a.raw, snapshot: snap });
     if (!r?.target) return null;
     const res = await this.content('locate', { target: r.target, scroll: true }, a.opts.frame);
     if (!res.found) return null;
     this.log('warn', $t('run.healed', { from: a.target, to: r.target, reason: r.reason || '' }));
-    return { ...res, target: r.target, healed: r.target };
+    if (res.context) {
+      a.opts = { ...a.opts, frame: res.context.frame };
+      a.target = res.context.target;
+    }
+    return { ...res, target: res.context?.target ?? r.target, healed: r.target };
   }
 
-  async frameOffset(frame) {
-    if (!frame) return { x: 0, y: 0 };
-    const r = await this.content('iframeRect', { frame });
-    if (!r.found) throw new Error($t('run.noIframeTop', { frame }));
-    return { x: r.x, y: r.y };
+  frameOffset(frame) {
+    return frameOffset(this.tabId, frame);
+  }
+
+  async pagePoint(frame, point) {
+    const off = await this.frameOffset(frame);
+    return { ...point, x: point.x + off.x, y: point.y + off.y };
   }
 
   // 元素中心附近的随机点（避开边缘），模拟真人点击
@@ -857,8 +848,10 @@ export class Run {
 
   // 拖拽途中页面收不到 mousemove（只有 dragover），所以按起点校正好的换算走到终点
   async nativeDrag(a) {
+    const dest = { ...a, target: a.value, targets: [] };
     const from = await this.findEl(a);
-    const to = await this.findEl({ ...a, target: a.value, targets: [] }, { scroll: false });
+    const to = await this.findEl(dest, { scroll: false });
+    const end = await this.pagePoint(dest.opts.frame, to.center);
     const off = await this.frameOffset(a.opts.frame);
     await this.armDialogs();
     await this.nativePoint(a, from.center, off, { el: from });
@@ -867,7 +860,7 @@ export class Run {
     try {
       await this.sleep(this.human ? rand(80, 160) : 50);
       const map = await this.nativeMap();
-      const goal = { x: Math.round(map.ox + (to.center.x + off.x) * map.k), y: Math.round(map.oy + (to.center.y + off.y) * map.k) };
+      const goal = { x: Math.round(map.ox + end.x * map.k), y: Math.round(map.oy + end.y * map.k) };
       const cur = await this.input('cursor');
       await this.input('move', { points: [{ x: cur.x + 6, y: cur.y + 6, dt: 30 }, ...(this.human ? H.path({ x: cur.x + 6, y: cur.y + 6 }, goal, { pace: this.pace }) : [{ ...goal, dt: 30 }])] });
       await this.sleep(this.human ? rand(60, 140) : 50);
@@ -1003,10 +996,12 @@ export class Run {
       return;
     }
     if (xy && (await this.useCdp(a))) {
-      await cdp.click(this.tabId, +xy[1], +xy[2], { ...this.feel(), button, clickCount: count });
+      const off = await this.frameOffset(a.opts.frame);
+      await cdp.click(this.tabId, +xy[1] + off.x, +xy[2] + off.y, { ...this.feel(), button, clickCount: count });
       return;
     }
     const el = await this.findEl(a, { enabled: true });
+    if (button === 'left' && el.fileInput) throw new Error($t('content.notFileInput'));
     const doIt = async () => {
       if (!native && !(await this.useCdp(a))) {
         await this.armDialogs();
@@ -1076,6 +1071,7 @@ export class Run {
 
   async c_type(a) {
     const el = await this.findEl(a, { enabled: true });
+    if (el.fileInput) throw new Error($t('content.notFileInput'));
     const text = a.value == null ? '' : String(a.value);
     if (await this.useNative(a)) return this.nativeType(a, el, text);
     if (!(await this.useCdp(a))) {
@@ -1158,12 +1154,12 @@ export class Run {
       return;
     }
     if (!Number.isNaN(delta) && /^[+-]?\d/.test(v) && (await this.useCdp(a))) {
-      let x, y;
-      if (el) ({ x, y } = el.center);
-      else {
-        const info = await this.content('info');
-        x = rand(300, 600); y = Math.min(info.innerHeight / 2, rand(250, 450));
+      let center = el?.center;
+      if (!center) {
+        const info = await this.content('info', {}, a.opts.frame);
+        center = { x: Math.min(info.innerW / 2, rand(300, 600)), y: Math.min(info.innerH / 2, rand(250, 450)) };
       }
+      const { x, y } = await this.pagePoint(a.opts.frame, center);
       await cdp.wheel(this.tabId, x, y, delta, { human: this.human });
       await this.sleep(150);
       return;
@@ -1175,18 +1171,70 @@ export class Run {
   async c_drag(a) {
     if (await this.useNative(a)) return this.nativeDrag(a);
     await this.useCdp(a, true);
+    const dest = { ...a, target: a.value, targets: [] };
     const from = await this.findEl(a);
-    const to = await this.findEl({ ...a, target: a.value, targets: [] }, { scroll: false });
-    await cdp.drag(this.tabId, from.center, to.center, { human: this.human, pace: this.pace });
+    const to = await this.findEl(dest, { scroll: false });
+    const start = await this.pagePoint(a.opts.frame, from.center);
+    const end = await this.pagePoint(dest.opts.frame, to.center);
+    await cdp.drag(this.tabId, start, end, { human: this.human, pace: this.pace });
   }
 
   async c_upload(a) {
+    const param = /^\$\{([^{}]+)\}$/.exec(a.raw.value)?.[1];
+    const picked = param && this.deps.uploads?.get(param);
+    const paths = picked ? null : uploadPaths(a.value, (await chrome.runtime.getPlatformInfo()).os);
+    const { success, failure, frame, timeout = this.settings.timeout } = a.opts;
+    if (failure && !success) throw new Error($t('cmd.upload.opts.failure'));
+    const guard = () => {
+      if (a.signal?.aborted) throw new Error($t('run.stepAborted'));
+      this.guard();
+    };
+    const visible = async (target) => {
+      if (!target) return false;
+      const state = await this.content('state', { target }, frame);
+      if (state.error) throw new Error(trMsg(state.error));
+      return state.visible;
+    };
+    guard();
     await this.useCdp(a, true);
-    const el = await this.findEl(a, { visible: false, scroll: false });
+    const el = await this.findEl(a, { visible: false, enabled: true, scroll: false });
+    // 只接受本次操作后出现的新提示，避免上一份文件的结果被重复使用。
+    if (success && (await visible(failure) || await visible(success))) {
+      throw Object.assign(new Error($t('run.fileStale')), { noRetry: true });
+    }
+    guard();
     const { token } = await this.content('act', { action: 'markUpload', handle: el.handle, target: el.target }, a.opts.frame);
-    const files = String(a.value).split(';').map((s) => s.trim()).filter(Boolean);
-    await cdp.setFiles(this.tabId, token, files);
-    this.log('info', $t('run.filesSelected', { n: files.length }));
+    const progress = (percent) => {
+      if (!a.signal?.aborted) this.emit({ type: 'uploadProgress', percent });
+    };
+    const hide = () => this.emit({ type: 'uploadProgress', percent: null });
+    a.signal?.addEventListener('abort', hide, { once: true });
+    try {
+      guard();
+      await selectFiles(this.tabId, { token, paths, picked, nested: !!a.opts.frame, guard, progress });
+      guard();
+      this.log('info', $t('run.filesSelected', { n: (paths || picked).length }));
+      if (!success) return;
+      progress('waiting');
+      const end = Date.now() + Number(timeout);
+      for (;;) {
+        guard();
+        if (await visible(failure)) throw new Error($t('run.fileRejected', { target: failure }));
+        if (await visible(success)) {
+          this.log('info', $t('run.fileConfirmed', { target: success }));
+          return;
+        }
+        if (!(Date.now() < end)) throw new Error($t('run.fileUnconfirmed', { target: success }));
+        await this.sleep(200);
+      }
+    } catch (e) {
+      // 触发选文件后网站可能已经接收了文件，不能因等待提示失败就重复提交。
+      e.noRetry = true;
+      throw e;
+    } finally {
+      a.signal?.removeEventListener('abort', hide);
+      if (picked || success) progress(null);
+    }
   }
 
   async c_wait(a) { await this.sleep(parseInt(a.value || a.target, 10) || 1000); }
@@ -1196,7 +1244,8 @@ export class Run {
     const end = Date.now() + (a.opts.timeout ?? this.settings.timeout);
     let s = {};
     for (;;) {
-      try { s = await this.content('state', { target: a.target, index: a.opts.index }, a.opts.frame); } catch (e) { s = { error: e.message }; }
+      try { s = await this.content('state', { target: a.target, index: a.opts.index }, a.opts.frame); }
+      catch (e) { if (e.noRetry) throw e; s = { error: e.message }; }
       const ok = { visible: s.visible, hidden: !s.visible, attached: s.attached, detached: s.attached === false, enabled: s.enabled }[want];
       if (ok) return;
       if (Date.now() > end) throw new Error($t('run.waitStateTimeout', { target: a.target, state: want }));
@@ -1287,6 +1336,7 @@ export class Run {
   async c_screenshot(a) {
     let url;
     const el = a.target ? await this.findEl(a) : null;
+    if (el) el.rect = await this.pagePoint(a.opts.frame, el.rect);
     if (await this.useCdp(a, !!a.opts.full)) {
       url = await cdp.screenshot(this.tabId, { clip: el?.rect, full: !!a.opts.full });
     } else {
@@ -1668,7 +1718,7 @@ export class Run {
 
   // ---------- 供 AI 代理使用 ----------
   async snapshot() {
-    return (await this.content('snapshot', { maxItems: 250 })).value;
+    return pageSnapshot(this.tabId, { maxItems: 200, maxText: 3000 });
   }
 
   async screenshotForAi() {

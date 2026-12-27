@@ -30,7 +30,7 @@ export const COMMANDS = {
   uncheck:     { cat: 'act',  target: '定位', desc: '取消勾选' },
   scroll:      { cat: 'act',  target: '定位(可选)', value: 'top / bottom / 像素(+下 -上)', desc: '滚动页面，或把元素滚到可见' },
   drag:        { cat: 'act',  target: '起点定位', value: '终点定位', desc: '拖拽（需 cdp 引擎）' },
-  upload:      { cat: 'act',  target: '<input type=file> 定位', value: '本地文件绝对路径，多个用 ; 分隔', desc: '上传文件（需 cdp 引擎）' },
+  upload:      { cat: 'act',  target: '文件输入框、关联标签或上传按钮', value: '本机绝对路径或路径数组，面板留空可选文件', desc: '选择上传文件（CDP），无需先点击', opts: { success: '自动上传后出现的成功提示定位，省略时仅选择文件', failure: '与 success 配合，出现该提示即报错' } },
 
   // 等待 / 断言
   wait:        { cat: 'wait', value: '毫秒', desc: '固定等待' },
@@ -94,7 +94,7 @@ export const ALIASES = {
   times: 'repeat', captureScreenshot: 'screenshot', '#': 'comment',
 };
 
-export const LOCATOR_HELP = `定位语法（自动穿透 shadow-root 与同源 iframe）：
+export const LOCATOR_HELP = `定位语法（支持 shadow-root、同源及跨域 iframe）
   #id            id 等于（#:x 包含, #^x 开头, #$x 结尾）
   .cls           含有该 class
   @attr=v        属性等于；@attr:v 包含；@attr^v 开头；@attr$v 结尾；@attr 存在
@@ -106,6 +106,7 @@ export const LOCATOR_HELP = `定位语法（自动穿透 shadow-root 与同源 i
   css:div.list > a   CSS 选择器（c: 也可）
   xpath://a[1]       XPath（x: 也可，以 / 开头自动识别）
   A >> B             链式：在 A 内找 B；A 为 iframe 时进入其文档
+  #frame >> #submit  优先查主页面，再查可见子页面。多个 iframe 匹配时使用快照中的完整路径
   A >> nth=2         取第 2 个（-1 为最后一个）
   A >> parent / parent=2 / next / prev / child=1 / children   相对定位：父级、后/前一个兄弟、子元素
   ref:12             AI 快照中的元素编号（仅当次会话有效）`;
@@ -144,6 +145,23 @@ export function normalizeStep(s) {
 function str(v) {
   if (v == null) return '';
   return typeof v === 'string' ? v : JSON.stringify(v);
+}
+
+// 文件路径由浏览器所在的操作系统解析。数组可以保留文件名中的分号。
+export function uploadPaths(value, os) {
+  let paths = value;
+  if (typeof paths === 'string') {
+    if (paths.trim().startsWith('[')) {
+      try { paths = JSON.parse(paths); } catch { throw new Error($t('run.filePath')); }
+    } else {
+      paths = paths.split(/[;\r\n]+/).map((s) => s.trim().replace(/^"(.*)"$/, '$1')).filter(Boolean);
+    }
+  }
+  const valid = (p) => typeof p === 'string' && !p.includes('\0') && (os === 'win'
+    ? /^[a-z]:[\\/]/i.test(p) && !/^[a-z]:[\\/]fakepath[\\/]/i.test(p)
+    : p.startsWith('/'));
+  if (!Array.isArray(paths) || !paths.length || !paths.every(valid)) throw new Error($t('run.filePath'));
+  return paths;
 }
 
 export function convertMacroLocator(t) {

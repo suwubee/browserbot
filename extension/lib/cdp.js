@@ -336,17 +336,6 @@ export async function screenshot(tabId, { clip, full = false } = {}) {
   return 'data:image/png;base64,' + r.data;
 }
 
-export async function setFiles(tabId, token, files) {
-  await attach(tabId);
-  const r = await send(tabId, 'Runtime.evaluate', {
-    expression: `(() => { const find = (root) => { const el = root.querySelector('[data-bb-upload="${token}"]'); if (el) return el;
-      for (const n of root.querySelectorAll('*')) if (n.shadowRoot) { const f = find(n.shadowRoot); if (f) return f; } return null; }; return find(document); })()`,
-  });
-  if (!r.result?.objectId) throw new Error($t('cdp.noFileInput'));
-  await send(tabId, 'DOM.enable').catch(() => {});
-  await send(tabId, 'DOM.setFileInputFiles', { files, objectId: r.result.objectId });
-}
-
 // ---------- 网络监听（listen / waitPacket） ----------
 function toMatcher(p) {
   if (!p) return () => true;

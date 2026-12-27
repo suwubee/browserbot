@@ -47,7 +47,7 @@
     "noOption": "ドロップダウンに選択肢「{value}」がありません。選択可能：{options}",
     "badScroll": "無効なスクロール値「{value}」",
     "notTable": "対象がテーブルではありません",
-    "notFileInput": "upload の対象は <input type=file> である必要があります",
+    "notFileInput": "upload ステップでファイルを選択してください",
     "unknownAction": "不明なアクション {action}",
     "unknownOp": "不明な操作 {op}",
     "fileMasked": "録画中はファイルのフルパスを取得できません。実行時に file を入力します"
@@ -132,7 +132,7 @@
     "badCond": "条件「{cond}」を解析できません",
     "empty": "ロケーターが空です",
     "relFirst": "{dir} は別のロケーターの後に置く必要があります（例：text=ユーザー名 >> next）",
-    "crossFrame": "クロスオリジンの iframe にはチェーンで入れません。代わりにステップの opts.frame にその iframe の URL の一部を指定してください"
+    "crossFrame": "先に iframe を 1 つに絞ってください"
   },
   "run": {
     "stopped": "停止しました",
@@ -172,6 +172,7 @@
     "cdpFallbackDom": "CDP のアタッチに失敗したため、今回の実行では DOM エンジンを使用します：{err}",
     "infobarDetected": "ブラウザにデバッグバーが表示されました。サイレントモードで再起動すると消えます。パネルの案内、または設定の「サイレントで再起動」を参照してください。",
     "noIframe": "iframe が見つかりません：{frame}",
+    "ambiguousFrame": "複数の iframe が一致します。スナップショットの完全なロケーターを使用してください。",
     "pageTimeout30": "ページが 30 秒間応答しません（フリーズしているか、読み込み中の可能性があります）",
     "pageNoResponseNav": "ページが応答しません（ページ遷移中の可能性があります）",
     "cannotInject": "このページではスクリプトを実行できません（chrome:// やウェブストアなどの制限されたページには対応していません）：{err}",
@@ -198,6 +199,16 @@
     "checkAction": "チェック",
     "uncheckAction": "チェック解除",
     "filesSelected": "{n} 個のファイルを選択しました",
+    "filePath": "ローカルの絶対パスを入力するか、パネルでファイルを選択してください",
+    "fileUnreadable": "ファイルが見つからないか読み取れません。パスと権限を確認してください",
+    "fileButton": "ファイル選択画面が開きませんでした。upload でファイル入力欄を直接指定してください",
+    "fileCount": "通常のファイルを選び、複数選択に対応しているか確認してください",
+    "fileProgress": "ページにファイルを転送中 {percent}%",
+    "fileWaiting": "アップロード結果を待っています",
+    "fileStale": "結果がすでに表示されています。表示を消すか別のロケーターを指定してください。",
+    "fileRejected": "アップロード失敗の表示「{target}」を検出しました",
+    "fileUnconfirmed": "「{target}」の待機がタイムアウトしました。結果を確認してから再試行してください。",
+    "fileConfirmed": "「{target}」でアップロードを確認しました",
     "waitStateTimeout": "要素「{target}」が {state} になるのを待機中にタイムアウトしました",
     "assertText": "アサーション失敗：要素のテキスト「{text}」に「{want}」が含まれていません",
     "assertExpr": "アサーション失敗：{expr}",
@@ -990,9 +1001,13 @@
       "value": "終了位置のロケーター"
     },
     "upload": {
-      "desc": "ファイルをアップロード（cdp エンジンが必要）",
-      "target": "<input type=file> のロケーター",
-      "value": "ローカルファイルの絶対パス（複数の場合は ; で区切る）"
+      "desc": "アップロードするファイルを選択（CDP）。事前のクリックは不要",
+      "target": "ファイル入力欄、関連ラベル、アップロードボタン",
+      "value": "ローカル絶対パスまたはパスの配列。パネルでは空欄でファイル選択",
+      "opts": {
+        "success": "自動アップロード後の成功表示のロケーター。省略時はファイル選択のみ",
+        "failure": "success と併用し、この表示が出たらエラーにします"
+      }
     },
     "wait": {
       "desc": "一定時間待機",
@@ -1222,7 +1237,7 @@
     "flow": "フロー制御",
     "ai": "AI"
   },
-  "locatorHelp": "ロケーター構文（shadow root と同一オリジンの iframe 内も自動的に検索）：\n  #id            id が等しい（#:x 含む、#^x 前方一致、#$x 後方一致）\n  .cls           そのクラスを持つ\n  @attr=v        属性が等しい；@attr:v 含む；@attr^v 前方一致；@attr$v 後方一致；@attr 存在する\n  @@a=1@@b=2     すべての条件（AND）；@|a=1@|b=2 いずれか（OR）；@!a=1 否定\n  text=Login     テキストが等しい；text:Login 含む；text^ 前方一致；text$ 後方一致\n  Login          接頭辞なし = テキストを含む（text: と同じ）；明らかな CSS（div.item > a など）はまず CSS として照合し、一致しなければテキストとして照合\n  tag:button@@text():Submit@@class:primary   タグ + 条件\n  role:button@name=Submit                    ARIA ロール + アクセシブル名\n  css:div.list > a   CSS セレクター（c: も可）\n  xpath://a[1]       XPath（x: も可。/ で始まる場合は自動判別）\n  A >> B             チェーン：A の中で B を探す。A が iframe の場合はそのドキュメントに入る\n  A >> nth=2         2 番目の一致を取得（-1 = 最後）\n  A >> parent / parent=2 / next / prev / child=1 / children   相対指定：親、次 / 前の兄弟、子\n  ref:12             AI スナップショットの要素番号（そのセッション内でのみ有効）",
+  "locatorHelp": "ロケーター構文（shadow root、同一および異なるオリジンの iframe に対応）\n  #id            id が等しい（#:x 含む、#^x 前方一致、#$x 後方一致）\n  .cls           そのクラスを持つ\n  @attr=v        属性が等しい；@attr:v 含む；@attr^v 前方一致；@attr$v 後方一致；@attr 存在する\n  @@a=1@@b=2     すべての条件（AND）；@|a=1@|b=2 いずれか（OR）；@!a=1 否定\n  text=Login     テキストが等しい；text:Login 含む；text^ 前方一致；text$ 後方一致\n  Login          接頭辞なし = テキストを含む（text: と同じ）；明らかな CSS（div.item > a など）はまず CSS として照合し、一致しなければテキストとして照合\n  tag:button@@text():Submit@@class:primary   タグ + 条件\n  role:button@name=Submit                    ARIA ロール + アクセシブル名\n  css:div.list > a   CSS セレクター（c: も可）\n  xpath://a[1]       XPath（x: も可。/ で始まる場合は自動判別）\n  A >> B             チェーン：A の中で B を探す。A が iframe の場合はそのドキュメントに入る\n  #frame >> #submit  メインページ、表示中の子フレームの順に検索。複数の iframe に一致する場合はスナップショットの完全なパスを指定\n  A >> nth=2         2 番目の一致を取得（-1 = 最後）\n  A >> parent / parent=2 / next / prev / child=1 / children   相対指定：親、次 / 前の兄弟、子\n  ref:12             AI スナップショットの要素番号（そのセッション内でのみ有効）",
   "org": {
     "title": "フローの連結と整理",
     "hint": "フローにチェックを入れ、↑↓ で順番を調整します。「順番に連結」はすぐにワークフローを作成します（AI は使わず、前のフローの出力を名前で次のフローのパラメーターに渡します）。「AI で整理」は重複を除き、再利用できるセグメントに分けてパラメーター化します。まず案を表示し、確認するまで何も作成しません。元のフローは変更されません。",
@@ -1312,12 +1327,13 @@
     "try": "試しに実行",
     "done": "完了",
     "nameTaken": "{name} という名前のパラメータは既にあります。別の名前にしてください",
-    "fileParam": "アップロードするファイルのフルパス"
+    "fileParam": "ファイルを選択するかローカルパスを入力"
   },
   "quick": {
     "title": "クイック追加",
     "open": "ページを開く",
     "openTitle": "現在のタブのURLが入ります",
+    "upload": "ファイル選択",
     "click": "クリック",
     "type": "文字入力",
     "pickTitle": "ここを押してから、ページ上の要素を選びます",
