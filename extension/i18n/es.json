@@ -370,7 +370,27 @@
       "log": "Resultado de la IA: ${$ai}"
     }
   },
+  "update": {
+    "github": "Versiones en GitHub",
+    "mode": "Actualizaciones de la extensión",
+    "off": "Comprobar manualmente",
+    "notify": "Comprobar a diario y avisar",
+    "autoDownload": "Comprobar a diario y descargar",
+    "check": "Buscar actualizaciones",
+    "checking": "Buscando actualizaciones…",
+    "current": "Versión al día",
+    "available": "Versión {version} disponible",
+    "failed": "No se pudo comprobar. Inténtalo de nuevo o consulta GitHub.",
+    "download": "Descargar ZIP",
+    "show": "Mostrar en la carpeta",
+    "downloadFailed": "Error de descarga. Descarga el ZIP desde GitHub.",
+    "manage": "Gestionar extensiones",
+    "install": "Extrae el ZIP en la carpeta actual de la extensión y reemplaza los archivos. Vuelve a cargar BrowserBot en Extensiones y actualiza las pestañas.",
+    "userOnly": "Solo el panel de la extensión puede buscar y descargar actualizaciones."
+  },
   "panel": {
+    "bgWaiting": "Conectando con la extensión…",
+    "bgRetry": "Reintentar",
     "bgRestarted": "El proceso en segundo plano se reinició; inténtalo de nuevo",
     "groupWorkflows": "Flujos de trabajo",
     "groupSegments": "Segmentos",

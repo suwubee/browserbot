@@ -8,8 +8,13 @@
 </head>
 <!-- 界面文字都在 i18n/<语言>.json：data-i18n（文本）、data-i18n-html（含少量标记）、data-i18n-title / -placeholder / -alt -->
 <body>
+  <div id="backgroundWait" role="status" hidden>
+    <span data-i18n="panel.bgWaiting"></span>
+    <button class="link" type="button" id="retryBackground" data-i18n="panel.bgRetry"></button>
+    <a href="https://github.com/suwubee/browserbot/releases/latest" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
   <header class="top">
-    <div class="brand"><img src="../icons/32.png" alt=""><span>BrowserBot</span></div>
+    <a class="brand" href="https://github.com/suwubee/browserbot/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n-title="update.github"><img src="../icons/32.png" alt="BrowserBot"><span>BrowserBot</span></a>
     <select id="flowSel" data-i18n-title="hdr.flowSel"></select>
     <button class="ico" id="btnNew" data-i18n-title="hdr.new" data-icon="plus"></button>
     <div class="menu-wrap">
@@ -71,7 +76,7 @@
     <button data-tab="code">JSON</button>
     <button data-tab="ai">AI</button>
     <button data-tab="log"><span data-i18n="tabs.log"></span><span class="badge" id="logBadge" hidden></span></button>
-    <button data-tab="settings" data-i18n="tabs.settings"></button>
+    <button data-tab="settings"><span data-i18n="tabs.settings"></span><span id="updateDot" hidden></span></button>
   </nav>
 
   <main>
@@ -215,6 +220,26 @@
     </section>
 
     <section class="pane" id="pane-settings">
+      <section class="updates" aria-labelledby="updateVersion">
+        <div class="update-row">
+          <strong id="updateVersion"></strong>
+          <a href="https://github.com/suwubee/browserbot/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n="update.github"></a>
+        </div>
+        <div class="update-row">
+          <select id="updateMode" data-i18n-aria-label="update.mode">
+            <option value="off" data-i18n="update.off"></option>
+            <option value="notify" data-i18n="update.notify"></option>
+            <option value="download" data-i18n="update.autoDownload"></option>
+          </select>
+          <button type="button" class="btn" id="checkUpdate" data-i18n="update.check"></button>
+        </div>
+        <p class="hint" role="status" id="updateStatus" hidden></p>
+        <div class="update-row" id="updateActions" hidden>
+          <button type="button" class="btn primary" id="getUpdate" hidden></button>
+          <button type="button" class="btn" id="manageExtension" data-i18n="update.manage"></button>
+        </div>
+        <p class="hint" id="updateHelp" hidden data-i18n="update.install"></p>
+      </section>
       <form id="settingsForm" class="settings" autocomplete="off">
         <h3 data-i18n="settings.general"></h3>
         <label><span data-i18n="settings.lang"></span>

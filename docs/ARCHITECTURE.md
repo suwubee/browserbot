@@ -104,7 +104,8 @@ flowchart TB
 | 内容脚本 | `extension/content/content.js` | 869 | DOM 动作（兼容 React / Vue 受控输入）、读取 / 抓取（含正则提取）、录制器、拾取器、高亮、网络挂钩数据 |
 | 网络挂钩 | `extension/content/netHook.js` | 567 | 智能 / DOM 模式的 listen：只在监听期间注册，页面环境挂钩 fetch / XHR / WebSocket / EventSource，流式响应边到边读；停止后恢复原生函数 |
 | 数据包解析 | `extension/lib/netparse.js` | 147 | 两条监听路径共用：JSON / SSE / NDJSON 解析、types 规范化、`pick` 取值 |
-| 面板 | `extension/ui/panel.*` | 1989 | 步骤编辑、JSON、流程图、AI、日志 / 数据 / 持久数据集、设置、约定编辑、断点续跑、运行参数表单、提示条警告 |
+| 面板 | `extension/ui/panel.*`、`panel-port.js` | | 编辑、运行、录制、设置。端口连接后用只读的 state 确认后台就绪，断线时中止在途请求，重连只恢复界面数据 |
+| 插件更新 | `extension/lib/updates.js`、`extension/ui/updates.js` | | GitHub 正式版本检查与按系统下载。检查独立于后台初始化，正常结果缓存 24 小时，失败后间隔至少 1 小时再自动查询 |
 | 本机服务 | `bridge/*.go` → `extension/bridge/bin/` | 约 1500 | Go 单文件程序（各平台约 7 MB，只用标准库）：HTTP API、MCP（HTTP 地址 + stdio）、插件连接、本机消息主机、安装 / 登录启动、按需打开浏览器、静默重启与桌面图标、远程 CDP 代理；token + Origin 校验（见第 9 节） |
 | Python 客户端 | `extension/bridge/browserbot.py` | 354 | 脚本接口（`page.ele(...).input(...)`、`page.listen`） |
 | 测试 | `tests/` | 2029 | 真实 Chrome 测试工具、测试站点、模拟模型服务、真实网站测试 |
@@ -511,6 +512,7 @@ flowchart LR
 - **语言**：简体中文（源语言）、繁體中文、English、Español、Português (Brasil)、Français、Deutsch、日本語、한국어、Русский。设置 →「界面语言 · Language」切换，默认「自动」跟随浏览器界面语言（zh-HK / zh-TW → 繁體，es-419 → Español，不支持的语言 → English）。开发者 API 页右上角也可以切换。
 - **语言包**：`extension/i18n/<代码>.json`，嵌套 JSON，`{name}` 为占位符。缺少的条目依次回退到该语言的 fallback（繁體 → 简体，其余 → English）再到简体中文。新增语言：在 `languages.json` 加一行，复制 `en.json` 翻译，运行 `npm run i18n:check`；浏览器扩展列表里的名称与说明在 `extension/_locales/`（Chrome 按浏览器语言选择）。
 - **覆盖范围**：面板与开发者 API 页（HTML 用 `data-i18n` 系列属性，JS 用 `$t()`）、运行日志与错误、右键菜单、内置演示（名称、说明、注释、数据集名称；切换语言时把未改动过的演示换成新语言版本）、命令说明与定位语法（中文原文仍以 `dsl.js` 为准，`i18n:sync` 同步到中文语言包，其他语言翻译后放在各自语言包的 `cmd` / `cat` / `locatorHelp`）。
+- **启动**。MV3 后台顶层同步注册监听器，`initI18n` 用扩展内的 URL 异步读取语言列表和词典。避免在后台模块依赖中静态导入 JSON，部分 Chromium 版本从磁盘恢复 worker 时会因这种依赖启动失败。首次安装时 API 还会等待演示流程写入完成。
 - **内容脚本**：页面里没有语言包。它们抛出 `§键§参数` 形式的错误，由后台 / 执行器按当前语言翻译；执行器按键名（而不是文字）判断定位写法错误。拾取提示、录制的密码提示由后台在开始时发给页面。
 - **AI**：发给模型的提示词保持中文（便于维护和提示缓存），界面不是简体中文时追加「输出语言」要求，让生成的流程名称、注释、代理的思考与结论使用界面语言。
 - **不翻译**：用户自己写的流程名称、注释和数据；命令名、定位语法、表达式等代码；bridge 终端日志与 MCP 工具描述（面向 AI，保持中文）。

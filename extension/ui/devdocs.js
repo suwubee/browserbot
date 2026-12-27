@@ -2,6 +2,9 @@
 // 面板「设置 → 本机桥接」与开发者 API 页（devapi.html）共用；文字都在语言包的 dev.* / devapi.* / bridgeUi.* 下。
 import { $t, tOr } from '../i18n/i18n.js';
 import { COMMANDS, LOCATOR_HELP } from '../lib/dsl.js';
+import { versionLess } from '../lib/updates.js';
+
+export { versionLess };
 
 export const DEFAULT_PORT = 17310;
 export const mcpUrl = (port = DEFAULT_PORT) => `http://127.0.0.1:${port}/mcp`;
@@ -143,16 +146,6 @@ export const serviceFileOf = (st) => {
 };
 
 export const needsInstall = (st) => ['notInstalled', 'forbidden'].includes(st?.bridge?.service?.state);
-
-// 版本号比较（a < b），按点分数字
-export function versionLess(a, b) {
-  const pa = String(a).split('.').map(Number);
-  const pb = String(b).split('.').map(Number);
-  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
-    if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) < (pb[i] || 0);
-  }
-  return false;
-}
 
 // 已连接的服务比插件包里带的旧时需要更新（服务版本只在服务程序改动时才升，见 tools/build-bridge.mjs）
 let bundled;

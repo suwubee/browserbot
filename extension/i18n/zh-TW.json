@@ -370,7 +370,27 @@
       "log": "AI 結果：${$ai}"
     }
   },
+  "update": {
+    "github": "GitHub 發布頁",
+    "mode": "擴充功能更新方式",
+    "off": "僅手動檢查",
+    "notify": "每天檢查並提醒",
+    "autoDownload": "每天檢查並自動下載",
+    "check": "檢查更新",
+    "checking": "正在檢查更新…",
+    "current": "已是最新版本",
+    "available": "發現新版本 v{version}",
+    "failed": "暫時無法檢查，請稍後重試或開啟 GitHub 發布頁。",
+    "download": "下載更新檔",
+    "show": "在資料夾中顯示",
+    "downloadFailed": "下載失敗，請從 GitHub 發布頁下載。",
+    "manage": "管理擴充功能",
+    "install": "將 ZIP 解壓縮到原擴充功能目錄並覆蓋舊檔。在擴充功能管理頁重新載入 BrowserBot，再重新整理網頁。",
+    "userOnly": "只有擴充功能面板可以檢查和下載更新。"
+  },
   "panel": {
+    "bgWaiting": "正在連線到擴充功能背景服務…",
+    "bgRetry": "立即重試",
     "bgRestarted": "背景程式已重新啟動，請再試一次",
     "groupWorkflows": "工作流程",
     "groupSegments": "片段",

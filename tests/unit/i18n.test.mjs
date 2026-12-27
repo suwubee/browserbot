@@ -7,6 +7,12 @@ import { MCP_TOOLS, buildPrompt, mcpSnippets, installCommand, serviceFileOf, nee
 let n = 0;
 const it = (name, fn) => Promise.resolve(fn()).then(() => { n++; }, (e) => { console.error('✗ ' + name); throw e; });
 
+await it('初始化时从语言列表加载支持的语言和源语言词典', async () => {
+  await initI18n('zh-CN');
+  assert.deepEqual(LANGUAGES, JSON.parse(readFileSync(new URL('../../extension/i18n/languages.json', import.meta.url), 'utf8')));
+  assert.equal(t('panel.ready'), '就绪');
+});
+
 await it('浏览器语言映射到已支持的语言', () => {
   assert.equal(resolveLang('auto', 'zh-CN'), 'zh-CN');
   assert.equal(resolveLang('auto', 'zh-HK'), 'zh-TW');
@@ -19,7 +25,7 @@ await it('浏览器语言映射到已支持的语言', () => {
   assert.equal(resolveLang('xx', 'de-AT'), 'de');
 });
 
-await it('源语言内置；占位符填充；缺失键返回键名', async () => {
+await it('源语言回退；占位符填充；缺失键返回键名', async () => {
   await initI18n('zh-CN');
   assert.equal(getLang(), 'zh-CN');
   assert.equal(t('bg.unknownMethod', { method: 'foo' }), '未知方法 foo');

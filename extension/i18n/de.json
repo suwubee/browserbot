@@ -370,7 +370,27 @@
       "log": "KI-Ergebnis: ${$ai}"
     }
   },
+  "update": {
+    "github": "GitHub-Releases",
+    "mode": "Erweiterungsupdates",
+    "off": "Manuell prüfen",
+    "notify": "Täglich prüfen und benachrichtigen",
+    "autoDownload": "Täglich prüfen und herunterladen",
+    "check": "Nach Updates suchen",
+    "checking": "Suche nach Updates…",
+    "current": "Auf dem neuesten Stand",
+    "available": "Version {version} ist verfügbar",
+    "failed": "Prüfung fehlgeschlagen. Erneut versuchen oder GitHub-Releases öffnen.",
+    "download": "ZIP herunterladen",
+    "show": "Im Ordner anzeigen",
+    "downloadFailed": "Download fehlgeschlagen. ZIP über GitHub-Releases herunterladen.",
+    "manage": "Erweiterungen verwalten",
+    "install": "ZIP im bisherigen Erweiterungsordner entpacken und alte Dateien ersetzen. BrowserBot unter Erweiterungen neu laden, dann die Tabs aktualisieren.",
+    "userOnly": "Nur das Bedienfeld der Erweiterung kann nach Updates suchen und sie herunterladen."
+  },
   "panel": {
+    "bgWaiting": "Verbindung zur Erweiterung wird hergestellt…",
+    "bgRetry": "Erneut versuchen",
     "bgRestarted": "Der Hintergrunddienst wurde neu gestartet; bitte versuchen Sie es erneut",
     "groupWorkflows": "Workflows",
     "groupSegments": "Segmente",

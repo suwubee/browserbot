@@ -370,7 +370,27 @@
       "log": "AI result: ${$ai}"
     }
   },
+  "update": {
+    "github": "GitHub releases",
+    "mode": "Extension updates",
+    "off": "Check manually",
+    "notify": "Check daily and notify",
+    "autoDownload": "Check daily and download",
+    "check": "Check for updates",
+    "checking": "Checking for updates…",
+    "current": "Up to date",
+    "available": "Version {version} is available",
+    "failed": "Couldn’t check for updates. Try again or open GitHub releases.",
+    "download": "Download ZIP",
+    "show": "Show in folder",
+    "downloadFailed": "Download failed. Get the ZIP from GitHub releases.",
+    "manage": "Manage extensions",
+    "install": "Extract the ZIP into the existing extension folder and replace the old files. Reload BrowserBot on the extensions page, then refresh your tabs.",
+    "userOnly": "Only the extension panel can check for and download updates."
+  },
   "panel": {
+    "bgWaiting": "Connecting to the extension…",
+    "bgRetry": "Retry now",
     "bgRestarted": "The background restarted; please try again",
     "groupWorkflows": "Workflows",
     "groupSegments": "Segments",

@@ -831,6 +831,10 @@
       const o = toFrame();
       realPointer = { x: e.clientX + o.x, y: e.clientY + o.y, t: performance.now() };
     }, { capture: true, passive: true });
+    // 路径穿过按钮后还可能移出网页。离开文档时废弃途中的位置，避免据此校准或按下。
+    win.addEventListener('mouseout', (e) => {
+      if (e.isTrusted && !e.relatedTarget) realPointer = null;
+    }, { capture: true, passive: true });
   }
   function watchIme(win) {
     if (imeWins.has(win)) return;

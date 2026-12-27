@@ -370,7 +370,27 @@
       "log": "AI の結果：${$ai}"
     }
   },
+  "update": {
+    "github": "GitHub リリース",
+    "mode": "拡張機能の更新",
+    "off": "手動で確認",
+    "notify": "毎日確認して通知",
+    "autoDownload": "毎日確認して自動ダウンロード",
+    "check": "更新を確認",
+    "checking": "更新を確認中…",
+    "current": "最新バージョンです",
+    "available": "バージョン {version} が利用できます",
+    "failed": "確認できませんでした。再試行するか、GitHub リリースを開いてください。",
+    "download": "ZIP をダウンロード",
+    "show": "フォルダに表示",
+    "downloadFailed": "ダウンロードに失敗しました。GitHub から ZIP を取得してください。",
+    "manage": "拡張機能を管理",
+    "install": "元の拡張機能フォルダに ZIP を展開し、ファイルを上書きします。拡張機能の管理画面で BrowserBot を再読み込みし、各タブを更新してください。",
+    "userOnly": "更新の確認とダウンロードは拡張機能のパネルでのみ行えます。"
+  },
   "panel": {
+    "bgWaiting": "拡張機能に接続しています…",
+    "bgRetry": "再試行",
     "bgRestarted": "バックグラウンドが再起動しました。もう一度お試しください",
     "groupWorkflows": "ワークフロー",
     "groupSegments": "セグメント",

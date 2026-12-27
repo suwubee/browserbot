@@ -51,7 +51,7 @@ jobs:
           echo "CHROME_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"
       - name: Check packages and run Chrome against the local test site
         env:
-          ONLY: iframe|智能引擎：常规|上传控件|桥接：扩展|MCP：initialize|远程 CDP
+          ONLY: 面板启动|iframe|智能引擎：常规|上传控件|桥接：扩展|MCP：initialize|远程 CDP
           BB_TEST_LANG: zh-CN
         run: |
           git diff --exit-code -- extension/bridge/version.json

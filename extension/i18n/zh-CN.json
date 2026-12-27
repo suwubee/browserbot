@@ -370,7 +370,27 @@
       "log": "AI 结果：${$ai}"
     }
   },
+  "update": {
+    "github": "GitHub 发布页",
+    "mode": "扩展更新方式",
+    "off": "仅手动检查",
+    "notify": "每天检查并提醒",
+    "autoDownload": "每天检查并自动下载",
+    "check": "检查更新",
+    "checking": "正在检查更新…",
+    "current": "已是最新版本",
+    "available": "发现新版本 v{version}",
+    "failed": "暂时无法检查，请稍后重试或打开 GitHub 发布页。",
+    "download": "下载更新包",
+    "show": "在文件夹中显示",
+    "downloadFailed": "下载失败，请从 GitHub 发布页下载。",
+    "manage": "管理扩展",
+    "install": "将 ZIP 解压到原扩展目录并覆盖旧文件。在扩展管理页重新加载 BrowserBot，再刷新网页。",
+    "userOnly": "只有插件面板可以检查和下载更新。"
+  },
   "panel": {
+    "bgWaiting": "正在连接扩展后台…",
+    "bgRetry": "立即重试",
     "bgRestarted": "后台已重启，请重试",
     "groupWorkflows": "工作流",
     "groupSegments": "片段",

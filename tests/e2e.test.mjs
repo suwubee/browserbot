@@ -262,7 +262,8 @@ async function openSidePanel(b) {
   assert.ok(t, `侧边栏没有打开${err ? '：' + err : ''}`);
   const { sessionId } = await b.cdp.send('Target.attachToTarget', { targetId: t.targetId, flatten: true });
   const p = { session: sessionId, eval: (e) => b.evalIn(sessionId, e) };
-  for (let i = 0; i < 50 && !(await p.eval("document.readyState === 'complete' && !!document.querySelector('#flowSel option')").catch(() => false)); i++) await sleep(100);
+  // 列表先到，后台的录制、运行状态和目标标签还要再读完才能操作。
+  assert.ok(await waitFor(p, "document.readyState === 'complete' && !!document.querySelector('#flowSel option') && document.querySelector('#backgroundWait').hidden && !document.querySelector('.toolbar').inert"), '侧栏未就绪');
   // 侧边栏里 window.close() 不起作用：用 sidePanel.close（旧版 Chrome 先停用再启用）
   p.close = async () => {
     await b.evalSW('chrome.windows.getLastFocused().then((w) => chrome.sidePanel.close ? chrome.sidePanel.close({ windowId: w.id }) : chrome.sidePanel.setOptions({ enabled: false }).then(() => chrome.sidePanel.setOptions({ enabled: true })))').catch(() => {});
@@ -2782,6 +2783,15 @@ test('系统级输入的保护：确认不了不点、不在前台不动、动�
   const hits = () => t.eval("window.__log.filter((e) => e.type === 'mousedown' || e.type === 'keydown').length");
   const pressed = () => inputOps().filter((o) => o.op === 'button' || o.op === 'key' || o.op === 'text').length;
   try {
+    // 从按钮上移出视口，途中经过的坐标不能再作为目标位置的回执。
+    const pointer = (bb) => b.evalSW(`chrome.tabs.sendMessage(${t.tabId}, { bb: '${bb}', x: 130, y: 82, wait: 50 }, { frameId: 0 })`);
+    await pointer('pointerWatch');
+    await b.cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 130, y: 82 }, t.session);
+    assert.ok((await pointer('pointerSeen')).hit);
+    await b.cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: -16, y: -36 }, t.session);
+    const left = await pointer('pointerSeen');
+    assert.equal(left.hit, false);
+    assert.equal(left.seen, null);
     // 页面收不到鼠标事件（窗口被挡住）：绝不按下，否则会点到挡在上面的窗口
     nativeEnv(t, { drop: true });
     let r = await steps(b, t.tabId, [{ cmd: 'click', target: '#a' }], { human: false });
@@ -3088,6 +3098,56 @@ test('远程 CDP 驱动：经 bridge 与调试端口执行真实输入，不使�
 });
 
 // ---------- 面板 UI ----------
+test('面板启动：首次端口断开后自动加载，重连保留编辑，离线仍能查看更新入口', async ({ b }) => {
+  const saved = await b.evalSW("chrome.storage.local.get(['updateMode', 'updateState'])");
+  const before = await b.api('listFlows');
+  assert.ok(before.length);
+  let p;
+  try {
+    await b.evalSW(`
+      self.__attempts = 0;
+      self.__cut = (port) => {
+        if (port.name !== 'panel') return;
+        if (++__attempts === 1) port.disconnect();
+        else self.__panel = port;
+      };
+      chrome.runtime.onConnect.addListener(__cut);
+      self.__fetchUpdates = self.fetch;
+      self.fetch = (url, opts) => String(url).startsWith('https://api.github.com/repos/suwubee/browserbot/')
+        ? Promise.reject(new Error('offline')) : __fetchUpdates(url, opts);
+      chrome.storage.local.set({updateMode: 'off'})
+    `);
+    p = await b.open(`chrome-extension://${b.extId}/ui/panel.html?mode=tab#settings`);
+    const loaded = "document.querySelector('#backgroundWait')?.hidden && document.querySelector('#flowName').value && document.querySelector('#tabSel').options.length >= 3";
+    assert.ok(await waitFor(p, loaded), '无需用户刷新即可显示流程、设置和目标标签');
+    assert.equal(await b.evalSW('__attempts'), 2);
+    assert.equal(await p.eval("document.querySelector('#flowSel').options.length"), before.length);
+    assert.equal(await p.eval("document.querySelector('.updates a').href"), 'https://github.com/suwubee/browserbot/releases/latest');
+    await p.eval("document.querySelector('#checkUpdate').click()");
+    assert.ok(await waitFor(p, "!document.querySelector('#checkUpdate').disabled && document.querySelector('#updateStatus').textContent.includes('GitHub')"));
+    await p.eval(`
+      document.querySelector('[data-tab=code]').click();
+      document.querySelector('#jsonText').value = 'unsaved';
+      new MutationObserver(() => { if (!document.querySelector('#backgroundWait').hidden) window.sawDisconnect = true; })
+        .observe(document.querySelector('#backgroundWait'), { attributes: true });
+      true
+    `);
+    await b.evalSW('__panel.disconnect()');
+    assert.ok(await waitFor(p, 'window.sawDisconnect && ' + loaded));
+    assert.equal(await p.eval("document.querySelector('#jsonText').value"), 'unsaved');
+    assert.equal(await b.evalSW('__attempts'), 3);
+    assert.equal((await b.api('listFlows')).length, before.length);
+  } finally {
+    if (p) await b.cdp.send('Target.closeTarget', { targetId: p.targetId }).catch(() => {});
+    await b.evalSW(`
+      chrome.runtime.onConnect.removeListener(__cut);
+      self.fetch = self.__fetchUpdates;
+      delete self.__panel; delete self.__cut; delete self.__fetchUpdates; delete self.__attempts;
+      chrome.storage.local.remove(['updateMode','updateState']).then(() => chrome.storage.local.set(${JSON.stringify(saved)}))
+    `);
+  }
+});
+
 test('面板：加载、通过 JSON 编辑流程、选择目标标签并运行', async ({ b }) => {
   const f = await b.open(`${SITE}/form.html`);
   const p = await b.open(`chrome-extension://${b.extId}/ui/panel.html?mode=tab`);

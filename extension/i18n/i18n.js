@@ -2,11 +2,9 @@
 //   await initI18n(settings.lang)        'auto' 跟随浏览器界面语言
 //   t('panel.run')、t('run.stepFailed', { n: 3, err })
 // 缺少的条目依次回退：所选语言 → 该语言的 fallback（默认英文）→ 简体中文。
-// 本模块不在顶层访问 chrome.*，bridge（Node）引用 dsl.js 时也能导入。
-import source from './zh-CN.json' with { type: 'json' };
-import LANGUAGES from './languages.json' with { type: 'json' };
-
-export { LANGUAGES };
+// MV3 后台从磁盘恢复时，静态 import JSON 会使部分 Chromium 的 worker 启动失败。
+// 监听器仍在顶层同步注册，语言列表和词典由 initI18n 在启动时读取。
+export let LANGUAGES = [];
 export const SOURCE_LANG = 'zh-CN';
 
 function flatten(obj, pre = '', out = {}) {
@@ -18,9 +16,9 @@ function flatten(obj, pre = '', out = {}) {
   return out;
 }
 
-const dicts = new Map([[SOURCE_LANG, flatten(source)]]);
+const dicts = new Map();
 let current = SOURCE_LANG;
-let chain = [dicts.get(SOURCE_LANG)];
+let chain = [];
 
 function browserLang() {
   try { return globalThis.chrome?.i18n?.getUILanguage?.() || globalThis.navigator?.language || ''; } catch { return ''; }
@@ -38,31 +36,30 @@ export function resolveLang(pref, uiLang = browserLang()) {
   return codes.find((c) => c.toLowerCase().split('-')[0] === base) || 'en';
 }
 
-async function loadDict(code) {
-  if (dicts.has(code)) return dicts.get(code);
-  let json;
+async function readJson(code) {
   if (globalThis.chrome?.runtime?.getURL) {
     // 扩展内（含 Service Worker，不能用动态 import）
     const res = await fetch(chrome.runtime.getURL(`i18n/${code}.json`));
     if (!res.ok) throw new Error(`${code}: HTTP ${res.status}`);
-    json = await res.json();
-  } else {
-    json = (await import(`./${code}.json`, { with: { type: 'json' } })).default; // Node：bridge 与单元测试
+    return res.json();
   }
-  const d = flatten(json);
+  return (await import(`./${code}.json`, { with: { type: 'json' } })).default; // Node 单元测试
+}
+
+async function loadDict(code) {
+  if (dicts.has(code)) return dicts.get(code);
+  const d = flatten(await readJson(code));
   dicts.set(code, d);
   return d;
 }
 
 export async function initI18n(pref) {
+  if (!LANGUAGES.length) LANGUAGES = await readJson('languages');
   const lang = resolveLang(pref);
   const fallback = langInfo(lang).fallback || (lang === SOURCE_LANG ? null : 'en');
   const order = [lang, fallback, SOURCE_LANG].filter((c, i, a) => c && a.indexOf(c) === i);
-  const list = [];
-  for (const c of order) {
-    try { list.push(await loadDict(c)); } catch { /* 语言包缺失时跳过，继续回退 */ }
-  }
-  chain = list;
+  const list = await Promise.all(order.map((code) => loadDict(code).catch(() => null)));
+  chain = list.filter(Boolean);
   current = lang;
   return lang;
 }
@@ -78,7 +75,7 @@ export function inLang(code, fn) {
   if (!d) return fn();
   const saved = [current, chain];
   current = code;
-  chain = [d, dicts.get(SOURCE_LANG)];
+  chain = [d, dicts.get(SOURCE_LANG)].filter(Boolean);
   try { return fn(); } finally { [current, chain] = saved; }
 }
 

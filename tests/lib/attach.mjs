@@ -5,7 +5,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { Browser } from './harness.mjs';
 
-class WSCDP {
+export class WSCDP {
   constructor(ws) {
     this.ws = ws;
     this.id = 0;

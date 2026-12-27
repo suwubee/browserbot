@@ -370,7 +370,27 @@
       "log": "Résultat de l'IA : ${$ai}"
     }
   },
+  "update": {
+    "github": "Versions sur GitHub",
+    "mode": "Mises à jour de l’extension",
+    "off": "Vérification manuelle",
+    "notify": "Vérifier chaque jour et avertir",
+    "autoDownload": "Vérifier chaque jour et télécharger",
+    "check": "Vérifier les mises à jour",
+    "checking": "Recherche de mises à jour…",
+    "current": "À jour",
+    "available": "Version {version} disponible",
+    "failed": "Vérification impossible. Réessayez ou consultez GitHub.",
+    "download": "Télécharger le ZIP",
+    "show": "Afficher dans le dossier",
+    "downloadFailed": "Échec du téléchargement. Récupérez le ZIP sur GitHub.",
+    "manage": "Gérer les extensions",
+    "install": "Décompressez le ZIP dans le dossier actuel de l’extension et remplacez les fichiers. Rechargez BrowserBot dans Extensions puis actualisez vos onglets.",
+    "userOnly": "Seul le panneau de l’extension peut rechercher et télécharger des mises à jour."
+  },
   "panel": {
+    "bgWaiting": "Connexion à l’extension…",
+    "bgRetry": "Réessayer",
     "bgRestarted": "Le service en arrière-plan a redémarré ; veuillez réessayer",
     "groupWorkflows": "Workflows",
     "groupSegments": "Segments",

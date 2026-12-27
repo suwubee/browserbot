@@ -3,6 +3,8 @@ import { COMMANDS, CATEGORIES, LOCATOR_HELP, normalizeFlow, validateFlow, genId,
 import { toCSV, preview, parseCSV } from '../lib/util.js';
 import { usageText } from '../lib/ai.js';
 import { cmdDoc, buildPrompt, mcpSnippets, mcpUrl, bridgePlatform, runServiceDownload, installCommand, installRunHint, serviceFileOf, needsInstall, serviceOutdated, bridgeText, DEFAULT_PORT } from './devdocs.js';
+import { panelClient } from './panel-port.js';
+import { setupUpdates } from './updates.js';
 import { parseSites, normalizeScope } from '../lib/scope.js';
 import { $t, tOr, initI18n, applyI18n, getLang, LANGUAGES } from '../i18n/i18n.js';
 
@@ -50,30 +52,20 @@ function paintIcons(root = document) {
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 // ---------- 与后台通信 ----------
-let port = null;
-let seq = 0;
-const pending = new Map();
-function connect() {
-  port = chrome.runtime.connect({ name: 'panel' });
-  port.onMessage.addListener((m) => {
-    if (m.event) return onEvent(m.event);
-    const p = pending.get(m.id);
-    if (!p) return;
-    pending.delete(m.id);
-    m.error ? p.reject(new Error(m.error)) : p.resolve(m.result);
-  });
-  port.onDisconnect.addListener(() => {
-    for (const p of pending.values()) p.reject(new Error($t('panel.bgRestarted')));
-    pending.clear();
-    setTimeout(connect, 300);
-  });
-}
-function call(method, params = {}) {
-  return new Promise((resolve, reject) => {
-    const id = ++seq;
-    pending.set(id, { resolve, reject });
-    try { port.postMessage({ id, call: method, params }); } catch (e) { pending.delete(id); reject(e); }
-  });
+let loaded = false;
+const client = panelClient({
+  onReady: loadPanel,
+  onWaiting: (reason) => waiting(true, reason),
+  onEvent: (event) => { if (loaded) onEvent(event); },
+});
+const { call } = client;
+
+function waiting(on, reason) {
+  const bar = $('#backgroundWait');
+  bar.hidden = !on;
+  bar.title = reason || '';
+  if (!loaded) setStatus($t('panel.bgWaiting'));
+  for (const el of $$('body > header, body > .toolbar, body > nav, body > main, body > footer, #recPanel')) el.inert = on;
 }
 
 // ---------- 状态 ----------
@@ -149,7 +141,7 @@ async function loadFlows(selectId) {
   if (known(id)) {
     sel.value = id;
     if (!S.flow || S.flow.id !== id) await openFlow(id);
-  } else if (!S.flows.length) {
+  } else if (!S.flows.length && !S.flow) {
     newFlow();
   } else if (!S.flow) {
     await openFlow(S.flows[0].id);
@@ -172,6 +164,7 @@ async function openFlow(id) {
 
 function newFlow(name) {
   S.flow = { id: genId(), name: name || $t('panel.newFlowName'), desc: '', vars: {}, steps: [] };
+  localStorage.setItem('bb.lastFlow', S.flow.id);
   S.stepState = {};
   S.open.clear();
   hideRecDone();
@@ -1220,7 +1213,10 @@ async function saveSettings(e) {
 
 async function refreshBridge() {
   const st = await call('state').catch(() => null);
-  if (!st) return;
+  if (st) await renderBridge(st);
+}
+
+async function renderBridge(st) {
   const b = st.bridge;
   S.bridgeState = st;
   S.bridgeServer = b.server || null;
@@ -1255,7 +1251,8 @@ function installMsg(text, kind = '', openDownloads = false) {
 // 设置在别处改了（服务告知新的端口 / token、开发者 API 页启用本机桥接）：只同步本机桥接这几项，
 // 不覆盖正在编辑、还没保存的其它设置
 async function syncBridgeFields() {
-  const { bridge } = await call('getSettings');
+  const { bridge } = await call('getSettings').catch(() => ({}));
+  if (!bridge || !S.settings) return;
   S.settings.bridge = bridge;
   const el = $('#settingsForm').elements;
   el['bridge.url'].value = bridge.url || '';
@@ -1400,12 +1397,14 @@ async function onImport(file) {
 }
 
 // ---------- 初始化 ----------
-async function init() {
+function setupPanel() {
   if (new URLSearchParams(location.search).get('mode') === 'tab') document.body.classList.add('tabmode');
   paintIcons();
-  connect();
+  waiting(true);
+  $('#retryBackground').addEventListener('click', () => { client.close(); client.connect(); });
   $('#locHelp').textContent = tOr('locatorHelp', LOCATOR_HELP);
   fillLangOptions();
+  setupUpdates(call);
   setupBridgeUi();
 
   $('#tabs').addEventListener('click', (e) => { const t = e.target.closest('[data-tab]'); if (t) switchTab(t.dataset.tab); });
@@ -1523,6 +1522,7 @@ async function init() {
   });
 
   document.addEventListener('keydown', (e) => {
+    if (!$('#backgroundWait').hidden) return;
     if ((e.metaKey || e.ctrlKey) && e.key === 's') { e.preventDefault(); save(true); }
     if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && S.tab !== 'ai') { e.preventDefault(); runFlow(); }
   });
@@ -1530,17 +1530,38 @@ async function init() {
   $('#tabSel').addEventListener('focus', refreshTabs);
   $('#tabSel').addEventListener('change', onTargetChange);
   $('#tagList').addEventListener('click', releaseTag);
-  chrome.tabs.onActivated.addListener(() => refreshTabs());
+  chrome.tabs.onActivated.addListener(() => { if (loaded) refreshTabs(); });
 
   setupWorkflowUi();
   setupMonitorUi();
   setupOrganizer();
-  S.settings = await call('getSettings');
-  fillSettings();
+  client.connect();
+}
+
+// DOM 事件只绑定一次。初次加载中断时从头读，正常使用中断线时保留未提交的设置和编辑内容。
+async function loadPanel() {
+  if (!loaded) {
+    S.settings = await call('getSettings');
+    fillSettings();
+  } else {
+    await syncBridgeFields();
+    refreshNative();
+    refreshSilent();
+  }
   await loadFlows();
   await refreshTabs();
   const st = await call('state');
-  if (st.running) { S.runId = st.running.id; S.runFlowId = st.running.flowId; setRunning(true, st.running.status === 'paused'); setStatus($t('panel.runningPrefix') + st.running.name, 'running'); }
+  if (st.running) {
+    S.runId = st.running.id;
+    S.runFlowId = st.running.flowId;
+    setRunning(true, st.running.status === 'paused');
+    setStatus($t('panel.runningPrefix') + st.running.name, 'running');
+  } else if (S.status.running) {
+    S.runId = S.batch = null;
+    setRunning(false);
+    $('#uploadProgress').hidden = true;
+    setStatus($t('panel.ready'));
+  }
   if (st.recording) { // 录制中关掉又打开了面板：接着录进原来的流程
     if (st.recording.flowId && S.flow?.id !== st.recording.flowId) await loadFlows(st.recording.flowId);
     S.recBase = Math.min(st.recording.base || 0, S.flow.steps.length);
@@ -1548,14 +1569,19 @@ async function init() {
     renderSteps();
     setRec(true);
     showRecInfo({ n: st.recording.steps.length, paused: st.recording.paused });
-  }
+  } else if (S.recording) setRec(false);
+  const first = !loaded;
+  loaded = true;
+  waiting(false);
+  if (first && !st.running && !st.recording) setStatus($t('panel.ready'));
+  renderBridge(st);
+  refreshDatasets().catch(() => {});
+  if (first && location.hash === '#settings') switchTab('settings');
   const { bbRestarted } = await chrome.storage.session.get('bbRestarted').catch(() => ({}));
   if (bbRestarted) { toast(bbRestarted, false, 8000); chrome.storage.session.remove('bbRestarted'); }
-  refreshBridge();
-  if (location.hash === '#settings') switchTab('settings');
 }
 
-init().catch((e) => toast($t('panel.initFailed') + e.message, true, 8000));
+setupPanel();
 
 // ---------- 片段 / 工作流约定 ----------
 const KIND_LABEL = { segment: $t('common.segmentCap'), workflow: $t('common.workflowCap') };
@@ -2061,7 +2087,6 @@ function setupMonitorUi() {
     await call('clearDataset', { name });
     refreshDatasets();
   });
-  refreshDatasets();
 }
 
 // ---------- 确认 / 输入框 ----------

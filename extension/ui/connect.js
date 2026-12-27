@@ -1,5 +1,6 @@
 // 连接页：本机服务有任务而插件没连上时，会用 chrome-extension://<ID>/ui/connect.html 打开浏览器。
 // 页面让后台启用本机桥接并连上服务；连上后若窗口里还有其它标签页就关闭自己，否则留着显示状态（任务会另开标签页）。
+import { panelClient } from './panel-port.js';
 import { $t, initI18n, applyI18n } from '../i18n/i18n.js';
 
 const settings = (await chrome.storage.local.get('settings')).settings || {};
@@ -7,10 +8,21 @@ await initI18n(settings.lang);
 applyI18n();
 
 const msg = document.getElementById('msg');
-const port = chrome.runtime.connect({ name: 'panel' });
+// 等后台就绪后只发一次启用请求。即使答复丢失，也不重复接管服务。
 const st = await new Promise((resolve) => {
-  port.onMessage.addListener((m) => { if (m.id === 1) resolve(m.error ? { error: m.error } : m.result); });
-  port.postMessage({ id: 1, call: 'bridgeConnectNow', params: {} });
+  let started = false;
+  const client = panelClient({ onReady() {
+    if (started) return;
+    started = true;
+    client.call('bridgeConnectNow').then(finish, (e) => finish({ error: e.message }));
+  } });
+  const timer = setTimeout(() => finish({ error: $t('panel.bgRestarted') }), 30000);
+  function finish(result) {
+    clearTimeout(timer);
+    client.close();
+    resolve(result);
+  }
+  client.connect();
 });
 
 if (st?.status === 'on') {

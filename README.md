@@ -33,6 +33,14 @@ Keep Developer mode on. Chrome disables unpacked extensions without it.
 
 To run from source, load the `extension` folder of this repository. The local service is not stored in git: build it with `npm run build:bridge` (Go 1.22+), or skip it if you do not need MCP, the HTTP API, one-click restart or system-level input.
 
+### Update BrowserBot
+
+The top of **Settings** shows your version, [GitHub releases](https://github.com/suwubee/browserbot/releases/latest) and **Check for updates**. By default, BrowserBot checks for stable releases daily and adds a dot to Settings when an update is available. Choose **Check manually** to turn off automatic checks. Checks use the public GitHub releases API and send no flows, page content or credentials.
+
+Choose **Check daily and download** to save the ZIP for your system in the `BrowserBot` folder under Downloads, or click **Download ZIP** when an update is available. Click **Show in folder**, extract the ZIP into the **existing extension folder** and replace the old files. Open **Manage extensions**, reload BrowserBot and refresh the tabs you want to automate. Unpacked extensions cannot overwrite their own installation folders. Keeping the same folder preserves the extension ID, flows and settings.
+
+Version 0.2.5 fixes a blank panel after installation or a silent restart. Reload the extension once when upgrading from an older version. You can keep the 0.2.4 local service.
+
 ## Tutorial
 
 ### 1. Record your first flow

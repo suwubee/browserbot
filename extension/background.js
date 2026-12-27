@@ -12,6 +12,7 @@ import { browserInfo, savePlan, requestRestart, cancelRestart, finishRestart, ma
 import { normalizeScope, inScope } from './lib/scope.js';
 import { pageMessage, pageSnapshot, startCapture, capturePrefix } from './lib/frames.js';
 import { panelUploads } from './lib/upload.js';
+import { checkUpdates, downloadUpdate } from './lib/updates.js';
 
 const ports = new Set();
 // 运行中的流程：每个标签页同时只跑一个，不同标签页可并行
@@ -471,6 +472,12 @@ const API = {
     return s;
   },
   history: () => store.getHistory(),
+
+  // 仅面板按钮可以主动查询和下载。来源、版本和平台由扩展核对，不接受外部 URL。
+  async extensionUpdate({ agent, download }) {
+    if (!tags.isUser(agent)) throw new Error($t('update.userOnly'));
+    return download ? downloadUpdate() : checkUpdates(true);
+  },
 
   // 本机服务：立即检测 / 启动（「检测」按钮）
   bridgeCheck: (p) => bridgeCheck(!!p?.takeOver),
@@ -1011,6 +1018,8 @@ async function applyLang(lang) {
 
 async function api(method, params = {}, ctx = {}) {
   await boot.catch(() => {});
+  // 首次安装时，演示流程还在写入的空列表会被面板当作「用户没有流程」。
+  if (installing) await installing;
   const fn = API[method];
   if (!fn) throw new Error($t('bg.unknownMethod', { method }));
   // 谁在调用：面板 / 开发者页里的用户，或外部 AI / 脚本（本机服务传来的会话身份、脚本自报的名字，没有就是匿名）。
@@ -1035,14 +1044,23 @@ chrome.runtime.onConnect.addListener((port) => {
   ports.add(port);
   port.onMessage.addListener(async (m) => {
     if (!m?.call) return;
+    const reply = { id: m.id };
     try {
-      const result = await api(m.call, m.params || {}, { panel: true });
-      port.postMessage({ id: m.id, result });
+      reply.result = await api(m.call, m.params || {}, { panel: true });
     } catch (e) {
-      port.postMessage({ id: m.id, error: trMsg(e.message || String(e)) });
+      reply.error = trMsg(e.message || String(e));
+    }
+    // 等待结果期间侧栏可能已关闭，无法序列化的回复也必须让调用方结束等待。
+    if (!ports.has(port)) return;
+    try { port.postMessage(reply); }
+    catch (e) {
+      try { port.postMessage({ id: m.id, error: e.message }); } catch { ports.delete(port); }
     }
   });
-  port.onDisconnect.addListener(() => ports.delete(port));
+  port.onDisconnect.addListener(() => {
+    void chrome.runtime.lastError;
+    ports.delete(port);
+  });
 });
 
 // ---------- 内容脚本消息 ----------
@@ -1051,12 +1069,13 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   const tabId = sender.tab?.id;
   if (msg.bbHello) {
     const state = () => ({ recording: rec.on && tabId === rec.tabId, rec: recInfo(), picking: picking?.tabId === tabId, i18n: contentStrings(), net: netHookState(tabId) });
-    if (sender.frameId && ((rec.on && tabId === rec.tabId) || picking?.tabId === tabId)) {
-      capturePrefix(tabId, sender.documentId).catch(() => '').then((prefix) => sendResponse({ ...state(), prefix }));
-      return true;
-    }
-    sendResponse(state());
-    return;
+    languageReady.then(async () => {
+      if (sender.frameId && ((rec.on && tabId === rec.tabId) || picking?.tabId === tabId)) {
+        const prefix = await capturePrefix(tabId, sender.documentId).catch(() => '');
+        sendResponse({ ...state(), prefix });
+      } else sendResponse(state());
+    });
+    return true;
   }
   if (msg.bbEvent === 'rec') {
     if (rec.on && tabId === rec.tabId) pushRec(msg.step, msg.step.replaceLast || 0);
@@ -1091,11 +1110,14 @@ cdp.onDetach((tabId, reason) => {
 });
 
 // ---------- 安装 / 启动 ----------
+let installing;
 chrome.runtime.onInstalled.addListener(async ({ reason }) => {
   chrome.sidePanel?.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
-  await boot.catch(() => {});
-  // 安装和更新时补充缺少的演示（不覆盖用户改过的版本）
-  if (reason === 'install' || reason === 'update') await seedExamples();
+  // 在第一次 await 之前保存任务，所有先后打开的面板等待同一次安装。
+  if (reason === 'install' || reason === 'update') {
+    installing = boot.catch(() => {}).then(seedExamples).finally(() => { installing = null; });
+    await installing.catch((e) => console.error('BrowserBot examples', e));
+  } else await boot.catch(() => {});
   setupMenus();
 });
 
@@ -1122,8 +1144,16 @@ chrome.tabs.onRemoved.addListener((tabId) => { tags.loadTags().then(() => tags.f
 
 chrome.alarms.create('bb-bridge', { periodInMinutes: 0.5 });
 chrome.alarms.create('bb-tags', { periodInMinutes: 1 });
+// 不等待网络，后台被唤醒时也不推迟已有的检查计划。
+chrome.alarms.get('bb-updates').then((a) => {
+  if (!a) return chrome.alarms.create('bb-updates', { delayInMinutes: 1, periodInMinutes: 60 });
+}).catch(() => {});
+chrome.storage.local.onChanged.addListener(({ updateMode }) => {
+  if (['notify', 'download'].includes(updateMode?.newValue)) checkUpdates().catch(() => {});
+});
 chrome.alarms.onAlarm.addListener((a) => {
   if (a.name === 'bb-bridge') ensureBridge();
+  else if (a.name === 'bb-updates') checkUpdates().catch(() => {});
   else if (a.name === 'bb-tags') tags.sweep().catch(() => {});
   else if (a.name.startsWith('sched:')) runScheduled(a.name.slice(6)).catch((e) => broadcast({ type: 'log', level: 'error', msg: $t('bg.schedError') + e.message, t: Date.now() }));
 });
@@ -1133,10 +1163,13 @@ const tagIdleMs = (s) => Math.max(0.05, Number(s?.tagIdleMin) || 5) * 60000;
 const closeIdleMs = (s) => Math.max(0.05, Number(s?.closeIdleMin) || 30) * 60000;
 
 // 启动：先加载界面语言；API 调用都会等它完成
+const languageReady = (async () => {
+  settingsCache = await store.getSettings().catch(() => store.DEFAULT_SETTINGS);
+  await initI18n(settingsCache.lang).catch(() => {});
+})();
 const boot = (async () => {
   chrome.sidePanel?.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
-  settingsCache = await store.getSettings();
-  await initI18n(settingsCache.lang).catch(() => {});
+  await languageReady;
   tags.configureTags({
     idleMs: tagIdleMs(settingsCache), closeMs: closeIdleMs(settingsCache), close: closeQuietly, onChange: () => broadcast({ type: 'tags' }),
     running: (id) => [...runs.values()].some((r) => r.tabId === id || r.tabStack.includes(id)),

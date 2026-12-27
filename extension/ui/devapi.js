@@ -1,5 +1,6 @@
 // 开发者 API 页：本机服务状态与一次性安装，按当前语言生成 MCP 接入配置、参考提示词、工具 / 方法 / 命令参考。
 import { $t, tOr, initI18n, applyI18n, LANGUAGES } from '../i18n/i18n.js';
+import { panelClient } from './panel-port.js';
 import { COMMANDS, CATEGORIES, LOCATOR_HELP } from '../lib/dsl.js';
 import {
   cmdDoc, buildPrompt, mcpSnippets, mcpUrl, MCP_TOOLS, HTTP_METHODS, curlExample, pythonExample, pythonDirOf,
@@ -15,21 +16,12 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 // 与后台的 RPC（与面板相同的端口协议）
-const port = chrome.runtime.connect({ name: 'panel' });
-let seq = 0;
-const pending = new Map();
-port.onMessage.addListener((m) => {
-  if (['settings', 'bridge'].includes(m.event?.type)) refresh();
-  const p = m.id && pending.get(m.id);
-  if (!p) return;
-  pending.delete(m.id);
-  m.error ? p.reject(new Error(m.error)) : p.resolve(m.result);
+const client = panelClient({
+  onEvent: (event) => { if (['settings', 'bridge'].includes(event.type)) refresh(); },
+  onReady: refresh,
+  onWaiting: () => { $('#stText').textContent = $t('panel.bgWaiting'); },
 });
-const call = (method, params = {}) => new Promise((resolve, reject) => {
-  const id = ++seq;
-  pending.set(id, { resolve, reject });
-  port.postMessage({ id, call: method, params });
-});
+const { call } = client;
 
 let toastTimer;
 function toast(msg, err = false, ms = 2600) {
@@ -46,8 +38,9 @@ const info = { st: null, enabled: false, port: DEFAULT_PORT, token: '', exe: '',
 const realText = {}; // 复制用的完整内容（页面上 token 打码）
 let promptKind = 'mcp';
 
-async function refresh() {
-  const st = await call('state').catch(() => null);
+async function refresh(state) {
+  const st = state || await call('state').catch(() => null);
+  if (!st) return;
   const s = (await chrome.storage.local.get('settings')).settings || {};
   const b = st?.bridge || {};
   Object.assign(info, { st, enabled: !!s.bridge?.enabled, token: s.bridge?.token || '', exe: b.server?.path || b.service?.info?.path || '', pyDir: pythonDirOf(st) });
@@ -181,9 +174,9 @@ $('#btnDownloadPy').addEventListener('click', (e) => busy(e.currentTarget, async
 
 // 等待安装：显示安装框时每 5 秒检测一次，用户在终端装好后页面自动变为「已连接」
 setInterval(() => {
-  if (!document.hidden && !$('#installBox').hidden) call('bridgeCheck').then(refresh, () => {});
+  if (!document.hidden && !$('#installBox').hidden) call('bridgeCheck').then(() => refresh(), () => {});
 }, 5000);
 
 renderStatic();
 render();
-refresh();
+client.connect();
